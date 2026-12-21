@@ -4,6 +4,7 @@ struct SidebarHoverHighlight: View {
     let rect: CGRect?
     @State private var shown = CGRect.zero
     @State private var isVisible = false
+    @State private var travels = 0
     @State private var linger: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -11,6 +12,12 @@ struct SidebarHoverHighlight: View {
         RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
             .fill(Palette.Navigation.hover)
             .frame(width: shown.width, height: shown.height)
+            .keyframeAnimator(initialValue: 1.0, trigger: travels) { pill, scale in
+                pill.scaleEffect(scale)
+            } keyframes: { _ in
+                CubicKeyframe(Motion.selectionDip, duration: Motion.selectionDipDown)
+                SpringKeyframe(1, duration: Motion.selectionDipUp, spring: .smooth)
+            }
             .offset(x: shown.minX, y: shown.minY)
             .opacity(isVisible ? 1 : 0)
             .allowsHitTesting(false)
@@ -30,6 +37,7 @@ struct SidebarHoverHighlight: View {
             return
         }
         if isVisible && !reduceMotion {
+            if rect.minY != shown.minY { travels += 1 }
             withAnimation(Motion.hoverTravel) { shown = rect }
         } else {
             var still = Transaction()
