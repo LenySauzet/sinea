@@ -14,6 +14,7 @@ final class OverlayPanel: NSPanel {
         isOpaque = false
         backgroundColor = .clear
         hasShadow = false
+        appearance = NSAppearance(named: .darkAqua)
         isMovable = false
         animationBehavior = .none
         acceptsMouseMovedEvents = true

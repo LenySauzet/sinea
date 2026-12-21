@@ -1,5 +1,3 @@
-import AppKit
-
 enum SettingsTab: String, CaseIterable, Identifiable {
     case general
     case writing
@@ -8,7 +6,10 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case privacy
     case about
 
-    static let storageKey = "settingsTab"
+    static let groups: [(title: String, tabs: [SettingsTab])] = [
+        ("Settings", [.general, .writing, .trackpad]),
+        ("Data", [.permissions, .privacy]),
+    ]
 
     var id: Self { self }
 
@@ -34,13 +35,11 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         }
     }
 
-    static func open(_ tab: SettingsTab?, with openSettings: () -> Void) {
-        tab?.select()
-        NSApp.activate()
-        openSettings()
+    var previous: SettingsTab? {
+        Self.allCases.firstIndex(of: self).flatMap { $0 > 0 ? Self.allCases[$0 - 1] : nil }
     }
 
-    func select(in defaults: UserDefaults = .standard) {
-        defaults.set(rawValue, forKey: Self.storageKey)
+    var next: SettingsTab? {
+        Self.allCases.firstIndex(of: self).flatMap { $0 + 1 < Self.allCases.count ? Self.allCases[$0 + 1] : nil }
     }
 }

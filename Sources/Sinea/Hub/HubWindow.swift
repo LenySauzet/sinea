@@ -14,14 +14,20 @@ final class HubWindow: NSObject, NSWindowDelegate {
     }
 
     func show(_ section: HubSection? = nil) {
-        if let section { model.section = section }
+        if let section { model.show(section) }
         let window = window ?? makeWindow()
         self.window = window
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }
 
+    func showSettings(_ tab: SettingsTab?) {
+        model.showSettings(tab)
+        show()
+    }
+
     func windowWillClose(_ notification: Notification) {
+        model.showsSettings = false
         window = nil
     }
 

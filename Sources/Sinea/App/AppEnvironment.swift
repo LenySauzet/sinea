@@ -21,7 +21,8 @@ final class AppEnvironment {
     private let dock = DockPresence()
     private lazy var hub: HubWindow = HubWindow(model: HubModel()) { [unowned self] in
         HubView(
-            model: hub.model, settings: settings, activity: activity, personal: personal, permissions: permissions, actions: hubActions)
+            model: hub.model, settings: settings, activity: activity, personal: personal, permissions: permissions, history: history,
+            hotKey: hotKey, data: data, actions: hubActions)
     }
     private lazy var onboarding: OnboardingWindow = OnboardingWindow(model: OnboardingModel()) { [unowned self] in
         OnboardingView(
@@ -42,14 +43,18 @@ final class AppEnvironment {
         data = DataStore(
             personal: personal, traces: traces, flows: flows, sends: sends, phrases: phrases, history: history, stats: stats,
             activity: activity)
-        overlay.menuItems = { [unowned self] openSettings in menuItems(surface: .pill, openSettings: openSettings) }
+        overlay.menuItems = { [unowned self] surface in menuItems(surface: surface) }
         overlay.openHub = { [unowned self] section in openHub(section) }
+        overlay.openSettings = { [unowned self] tab in openSettings(tab) }
     }
 
     func start() {
         Task { await personal.load() }
         Task { await activity.load() }
         dock.start()
+        observe({ [settings] in settings.appearance }) { appearance in
+            NSApp.appearance = appearance.windowAppearance
+        }
         permissions.startObserving()
         overlay.start()
         onboarding.didClose = { [overlay] in overlay.contactObserver = nil }
@@ -82,6 +87,10 @@ final class AppEnvironment {
         hub.show(section)
     }
 
+    func openSettings(_ tab: SettingsTab? = nil) {
+        hub.showSettings(tab)
+    }
+
     var menuBarImage: NSImage {
         menuBarIcon.image(isPaused: overlay.isPaused, needsAttention: AppMenu(state: menuState, actions: AppMenu.Actions()).status != nil)
     }
@@ -98,12 +107,12 @@ final class AppEnvironment {
         )
     }
 
-    func menuItems(surface: AppMenu.Surface, openSettings: @escaping () -> Void) -> [MenuItem] {
-        menu(surface: surface, openSettings: openSettings).items
+    func menuItems(surface: AppMenu.Surface) -> [MenuItem] {
+        menu(surface: surface).items
     }
 
-    private func menu(surface: AppMenu.Surface, openSettings: @escaping () -> Void) -> AppMenu {
-        let showSettings: (SettingsTab?) -> Void = { SettingsTab.open($0, with: openSettings) }
+    private func menu(surface: AppMenu.Surface) -> AppMenu {
+        let showSettings: (SettingsTab?) -> Void = { [unowned self] tab in openSettings(tab) }
         let actions = AppMenu.Actions(
             toggleWidget: { [overlay] in overlay.toggle() },
             togglePause: { [overlay] in overlay.isPaused.toggle() },
@@ -144,9 +153,10 @@ final class AppEnvironment {
             togglePractice: { [overlay] in overlay.toggleRecordingPhrases() },
             exportRecordings: { [overlay] in overlay.exportRecordings() },
             showWelcome: { [unowned self] in showWelcome() },
+            eraseEverything: { [unowned self] in eraseEverything() },
             isPracticing: { [overlay] in overlay.isRecordingPhrases },
             loadPractice: { [phrases] in await PracticeProgress.load(from: phrases, prompts: TypingSession.promptsURL(for: .french)) },
-            status: { [unowned self] openSettings in menu(surface: .menuBar, openSettings: openSettings).status }
+            status: { [unowned self] in menu(surface: .menuBar).status }
         )
     }
 

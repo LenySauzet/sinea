@@ -79,7 +79,9 @@ final class ShellFixture {
     var hubActions = HubActions()
 
     var hubView: HubView {
-        HubView(model: hub, settings: settings, activity: activity, personal: personal, permissions: permissions, actions: hubActions)
+        HubView(
+            model: hub, settings: settings, activity: activity, personal: personal, permissions: permissions, history: history,
+            hotKey: hotKey, data: data, actions: hubActions)
     }
 
     func populateHub() {
@@ -123,12 +125,6 @@ final class ShellFixture {
                 strokes: [TimedStroke(points: [Point(0, 0), Point(1, 0)], times: [0, 14])])
         }
         hubActions.loadPractice = { PracticeProgress(total: 600, records: records) }
-    }
-
-    var settingsView: SettingsView {
-        SettingsView(
-            settings: settings, history: history, hotKey: hotKey, permissions: permissions, data: data, showWelcome: {}, openHub: { _ in },
-            notify: { _ in }, eraseEverything: {})
     }
 
     var onboardingView: OnboardingView {

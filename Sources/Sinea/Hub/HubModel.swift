@@ -7,10 +7,17 @@ final class HubModel {
     private static let rangeKey = "progressRange"
     private static let dismissedKey = "hubDismissedBanners"
     private static let figuresKey = "hubSeenFigures"
+    private static let settingsTabKey = "settingsTab"
 
     var section: HubSection {
         didSet { defaults.set(section.rawValue, forKey: Self.sectionKey) }
     }
+
+    var settingsTab: SettingsTab {
+        didSet { defaults.set(settingsTab.rawValue, forKey: Self.settingsTabKey) }
+    }
+
+    var showsSettings = false
 
     var progressRange: ProgressRange {
         didSet { defaults.set(progressRange.rawValue, forKey: Self.rangeKey) }
@@ -27,8 +34,19 @@ final class HubModel {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         section = defaults.string(forKey: Self.sectionKey).flatMap(HubSection.init(rawValue:)) ?? .progress
+        settingsTab = defaults.string(forKey: Self.settingsTabKey).flatMap(SettingsTab.init(rawValue:)) ?? .general
         progressRange = defaults.string(forKey: Self.rangeKey).flatMap(ProgressRange.init(rawValue:)) ?? .month
         dismissedBanners = Set(defaults.stringArray(forKey: Self.dismissedKey) ?? [])
+    }
+
+    func showSettings(_ tab: SettingsTab? = nil) {
+        if let tab { settingsTab = tab }
+        showsSettings = true
+    }
+
+    func show(_ destination: HubSection) {
+        section = destination
+        showsSettings = false
     }
 
     func isDismissed(_ banner: String) -> Bool {

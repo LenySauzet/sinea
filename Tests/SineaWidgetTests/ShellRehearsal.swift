@@ -27,7 +27,7 @@ struct ShellRehearsal {
     @Test func hubStatusProblem() async {
         let fixture = ShellFixture()
         fixture.populateHub()
-        fixture.hubActions.status = { _ in AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {}) }
+        fixture.hubActions.status = { AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {}) }
         fixture.hub.section = .textShortcuts
         let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
         window.setContentSize(Metrics.Hub.idealSize)
@@ -76,13 +76,14 @@ struct ShellRehearsal {
     @Test(arguments: [false, true]) func settings(dark: Bool) async {
         for tab in SettingsTab.allCases {
             let fixture = tab == .permissions ? ShellFixture(canPostEvents: true, assistant: .turnedOff) : ShellFixture()
+            fixture.populateHub()
             fixture.settings.appearance = dark ? .dark : .light
             if tab == .permissions { fixture.settings.language = .english }
             if tab == .privacy { await fixture.fillData() }
-            tab.select()
-            await ShellStage.film(ShellStage.window(fixture.settingsView, title: tab.title), "settings-\(tab.rawValue)", dark: dark)
+            fixture.hub.section = .progress
+            fixture.hub.showSettings(tab)
+            await filmHub(fixture, "settings-\(tab.rawValue)", dark: dark)
         }
-        SettingsTab.general.select()
     }
 
     @Test func settingsProblems() async {
@@ -92,11 +93,42 @@ struct ShellRehearsal {
         fixture.settings.layout = .qwerty
         fixture.settings.learnsFromWriting = false
         for tab in [SettingsTab.general, .writing] {
-            tab.select()
-            await ShellStage.film(
-                ShellStage.window(fixture.settingsView, title: tab.title), "settings-\(tab.rawValue)-problems", dark: false)
+            fixture.hub.showSettings(tab)
+            await filmHub(fixture, "settings-\(tab.rawValue)-problems", dark: false)
         }
-        SettingsTab.general.select()
+        fixture.hub.showSettings(.general)
+        let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+        window.setFrameAutosaveName("")
+        window.setContentSize(Metrics.Hub.minimumSize)
+        await ShellStage.film(window, "settings-general-narrow", dark: true)
+    }
+
+    @Test(arguments: [false, true]) func sidebarStates(dark: Bool) async {
+        let states: [(String, Interaction)] = [("Rest", .rest), ("Hover", .hovered), ("Pressed", .pressed)]
+        let board = HStack(alignment: .top, spacing: 28) {
+            ForEach(states, id: \.0) { name, state in
+                VStack(alignment: .leading, spacing: 10) {
+                    Text(name).textRole(.overline).foregroundStyle(Palette.Ink.tertiary).padding(.leading, 10)
+                    VStack(alignment: .leading, spacing: 2) {
+                        SidebarRow(title: "Dictionary", symbol: Symbol.dictionary) {}
+                        SidebarRow(title: "Progress", symbol: Symbol.progress, isSelected: true) {}
+                    }
+                    .sidebarSelectionPill()
+                    .environment(\.pinnedInteraction, state)
+                }
+                .frame(width: 200)
+            }
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Palette.Surface.base)
+        await ShellStage.snapshot(board, size: CGSize(width: 740, height: 150), "sidebar-states", dark: dark)
+    }
+
+    private func filmHub(_ fixture: ShellFixture, _ name: String, dark: Bool) async {
+        let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+        window.setContentSize(Metrics.Hub.idealSize)
+        await ShellStage.film(window, name, dark: dark)
     }
 
     @Test func menuStatus() {

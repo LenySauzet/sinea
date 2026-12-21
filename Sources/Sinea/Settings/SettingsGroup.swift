@@ -29,7 +29,7 @@ struct SettingsGroup<Content: View, Footer: View>: View {
                             Rectangle()
                                 .fill(Palette.Line.hairline)
                                 .frame(height: 0.5)
-                                .padding(.leading, Metrics.SettingsWindow.rowInset)
+                                .padding(.leading, Metrics.SettingsPanel.rowInset)
                         }
                     }
                 }

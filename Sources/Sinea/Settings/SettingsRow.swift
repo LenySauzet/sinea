@@ -14,7 +14,7 @@ struct SettingsRow<Label: View, Trailing: View>: View {
             label.frame(maxWidth: .infinity, alignment: .leading)
             trailing
         }
-        .padding(.horizontal, Metrics.SettingsWindow.rowInset)
+        .padding(.horizontal, Metrics.SettingsPanel.rowInset)
         .padding(.vertical, 11)
         .frame(minHeight: 44)
     }

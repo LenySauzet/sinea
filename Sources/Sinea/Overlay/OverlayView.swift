@@ -12,7 +12,6 @@ struct OverlayView: View {
     let settings: SettingsStore
     let actions: OverlayActions
 
-    @Environment(\.openSettings) private var openSettings
     @State private var hintWidth: CGFloat = 0
 
     private var phase: Phase {
@@ -116,11 +115,10 @@ struct OverlayView: View {
 
     private func click() {
         guard let destination = overlay.notice?.destination else { return actions.toggle() }
-        overlay.notice = nil
-        actions.followNotice(destination) { openSettings() }
+        actions.followNotice(destination) { overlay.notice = nil }
     }
 
     private func menu() -> [MenuItem] {
-        actions.menu { openSettings() }
+        actions.menu(.pill)
     }
 }

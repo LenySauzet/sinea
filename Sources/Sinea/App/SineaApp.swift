@@ -11,18 +11,11 @@ struct SineaApp: App {
         } label: {
             Image(nsImage: appDelegate.environment.menuBarImage)
         }
-        Settings {
-            SettingsView(
-                settings: appDelegate.environment.settings,
-                history: appDelegate.environment.history,
-                hotKey: appDelegate.environment.hotKey,
-                permissions: appDelegate.environment.permissions,
-                data: appDelegate.environment.data,
-                showWelcome: appDelegate.environment.showWelcome,
-                openHub: appDelegate.environment.openHub,
-                notify: { appDelegate.environment.overlay.post($0) },
-                eraseEverything: appDelegate.environment.eraseEverything
-            )
+        .commands {
+            CommandGroup(replacing: .appSettings) {
+                Button("Settings…") { appDelegate.environment.openSettings() }
+                    .keyboardShortcut(",")
+            }
         }
     }
 }
@@ -52,9 +45,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 private struct MenuBarContent: View {
     let environment: AppEnvironment
-    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        MenuItemsView(items: environment.menuItems(surface: .menuBar) { openSettings() })
+        MenuItemsView(items: environment.menuItems(surface: .menuBar))
     }
 }

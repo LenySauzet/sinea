@@ -1,29 +1,82 @@
 import SwiftUI
 
 struct SettingsView: View {
+    @Bindable var model: HubModel
     @Bindable var settings: SettingsStore
     let history: HistoryStore
     let hotKey: HotKey
     let permissions: PermissionCenter
     let data: DataStore
     let showWelcome: () -> Void
-    let openHub: (HubSection) -> Void
-    let notify: (String) -> Void
     let eraseEverything: () -> Void
-    @AppStorage(SettingsTab.storageKey) private var tab = SettingsTab.general
+    @State private var toasts = ToastHost()
 
     var body: some View {
-        TabView(selection: $tab) {
-            ForEach(SettingsTab.allCases) { tab in
-                Tab(tab.title, systemImage: tab.symbol, value: tab) {
-                    pane(tab)
-                        .fixedSize(horizontal: false, vertical: true)
+        let shape = RoundedRectangle(cornerRadius: Metrics.SettingsPanel.radius, style: .continuous)
+        HStack(spacing: 0) {
+            SettingsSidebar(selection: $model.settingsTab)
+                .frame(width: Metrics.SettingsPanel.sidebarWidth)
+                .frame(maxHeight: .infinity)
+                .background(Palette.Surface.base)
+            Rectangle()
+                .fill(Palette.Line.hairline)
+                .frame(width: 0.5)
+            page
+        }
+        .background(Palette.Surface.panel)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(Palette.Line.separator, lineWidth: 0.5))
+        .elevation(.sheet)
+        .background {
+            Color.clear
+                .hubShortcut(.escape, modifiers: []) { model.showsSettings = false }
+                .hubShortcut("[") { if let previous = model.settingsTab.previous { model.settingsTab = previous } }
+                .hubShortcut("]") { if let next = model.settingsTab.next { model.settingsTab = next } }
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Settings")
+        .accessibilityAddTraits(.isModal)
+    }
+
+    private var page: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .center, spacing: Space.l) {
+                Text(model.settingsTab.title)
+                    .displayRole(.panel)
+                    .foregroundStyle(Palette.Ink.primary)
+                    .accessibilityAddTraits(.isHeader)
+                Spacer(minLength: 0)
+                Button {
+                    model.showsSettings = false
+                } label: {
+                    Image(systemName: "xmark")
+                }
+                .buttonStyle(.icon())
+                .help("Close Settings (Esc)")
+                .accessibilityLabel("Close Settings")
+            }
+            .padding(.horizontal, Metrics.SettingsPanel.contentInset)
+            .padding(.top, 26)
+            .padding(.bottom, 18)
+            ScrollView {
+                pane(model.settingsTab)
+                    .padding(.horizontal, Metrics.SettingsPanel.contentInset)
+                    .padding(.top, 2)
+                    .padding(.bottom, Metrics.SettingsPanel.contentInset)
+            }
+            .mask {
+                VStack(spacing: 0) {
+                    Rectangle()
+                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
+                        .frame(height: Metrics.SettingsPanel.contentInset)
                 }
             }
+            .id(model.settingsTab)
+            .transition(.opacity)
         }
-        .containerBackground(Palette.Surface.base, for: .window)
-        .windowAppearance(settings.appearance)
-        .onAppear { NSApp.activate() }
+        .animation(Motion.pageOut, value: model.settingsTab)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .toastHost(toasts)
     }
 
     @ViewBuilder
@@ -31,10 +84,14 @@ struct SettingsView: View {
         switch tab {
         case .general: GeneralSettings(settings: settings, hotKey: hotKey, permissions: permissions, showWelcome: showWelcome)
         case .writing: WritingSettings(settings: settings, permissions: permissions)
-        case .trackpad: TrackpadSettings(settings: settings, permissions: permissions) { openHub(.gestures) }
+        case .trackpad: TrackpadSettings(settings: settings, permissions: permissions) { model.show(.gestures) }
         case .permissions: PermissionsSettings(settings: settings, permissions: permissions, notify: notify)
         case .privacy: PrivacySettings(settings: settings, history: history, data: data, notify: notify, eraseEverything: eraseEverything)
-        case .about: AboutSettings { openHub(.gestures) }
+        case .about: AboutSettings { model.show(.gestures) }
         }
+    }
+
+    private func notify(_ message: String) {
+        toasts.show(Toast(message))
     }
 }
