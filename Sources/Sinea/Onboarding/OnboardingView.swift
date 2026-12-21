@@ -13,16 +13,21 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            OnboardingBackdrop(isWelcome: model.step == .welcome)
-            if model.step == .welcome {
-                WelcomeStep(model: model, primary: primary)
-                    .transition(.opacity)
-            } else {
-                frame
+            OnboardingBackdrop(step: model.step)
+            page
+                .id(model.step)
+                .transition(.page(forward: model.isMovingForward, reduceMotion: reduceMotion))
+            VStack(spacing: 0) {
+                StepIndicator(model: model)
+                    .frame(height: Metrics.Onboarding.topBarHeight)
+                Spacer(minLength: 0)
+                if model.step != .welcome {
+                    footer
+                        .transition(.page(forward: true, reduceMotion: reduceMotion))
+                }
             }
         }
-        .frame(width: Metrics.Onboarding.size.width, height: Metrics.Onboarding.size.height)
-        .background(Palette.Surface.base)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
         .environment(\.colorScheme, .dark)
         .tint(Palette.Signal.accent)
@@ -35,10 +40,11 @@ struct OnboardingView: View {
         }
     }
 
-    private var frame: some View {
-        VStack(spacing: 0) {
-            StepIndicator(model: model)
-                .frame(height: Metrics.Onboarding.topBarHeight)
+    @ViewBuilder
+    private var page: some View {
+        if model.step == .welcome {
+            WelcomeStep(model: model, primary: primary)
+        } else {
             VStack(spacing: 0) {
                 VStack(spacing: Space.m) {
                     AccentedText(title, role: .step, color: .white)
@@ -51,15 +57,13 @@ struct OnboardingView: View {
                         .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
-                .padding(.top, Metrics.Onboarding.titleInset)
+                .padding(.top, Metrics.Onboarding.topBarHeight + Metrics.Onboarding.titleInset)
                 stage
                     .frame(width: Metrics.Onboarding.contentWidth)
                     .padding(.top, Space.xl)
                 Spacer(minLength: 0)
             }
-            .id(model.step)
-            .transition(.page(reduceMotion: reduceMotion))
-            footer
+            .padding(.bottom, Metrics.Onboarding.footerHeight)
         }
     }
 

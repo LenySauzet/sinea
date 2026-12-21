@@ -11,8 +11,11 @@ nonisolated extension Metrics {
         static let stepMark = CGSize(width: 6, height: 6)
         static let currentStepMarkWidth: CGFloat = 22
         static let welcomeIcon: CGFloat = 104
-        static let welcomeRibbons = 52
-        static let driftPeriod: Double = 24
-        static let plateFade: CGFloat = 0.62
+        static let footerHeight: CGFloat = 52
+        static let welcomeLift: CGFloat = 70
+        static let silkBleed: CGFloat = 60
+        static let silkGrain: Double = 0.7
+        static let pageBlur: CGFloat = 8
+        static let pageScale: CGFloat = 0.02
     }
 }

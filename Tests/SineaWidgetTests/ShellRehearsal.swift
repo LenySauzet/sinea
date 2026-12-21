@@ -169,6 +169,51 @@ struct ShellRehearsal {
         await film(reduced, "6-done-reduced")
     }
 
+    @Test func onboardingSilk() async {
+        for (index, time) in [0.0, 6.5, 13.0].enumerated() {
+            await ShellStage.snapshot(
+                SilkScene(time: time, depth: 0), size: Metrics.Onboarding.size, "onboarding-silk-time-\(index)", dark: true,
+                settle: .milliseconds(200))
+        }
+        for step in OnboardingStep.allCases {
+            await ShellStage.snapshot(
+                SilkScene(time: 0, depth: Double(step.rawValue)), size: Metrics.Onboarding.size, "onboarding-silk-step-\(step.rawValue)",
+                dark: true, settle: .milliseconds(200))
+        }
+        for step in [OnboardingStep.welcome, .firstSentence] {
+            await ShellStage.snapshot(
+                OnboardingBackdrop(step: step), size: Metrics.Onboarding.size, "onboarding-backdrop-\(step.rawValue)", dark: true,
+                settle: .milliseconds(200))
+        }
+    }
+
+    @Test func onboardingTransitions() async {
+        ShellStage.registerFonts()
+        let fixture = ShellFixture()
+        let window = OnboardingWindow(model: fixture.onboarding) { fixture.onboardingView }.makeWindow()
+        window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
+        window.orderFrontRegardless()
+        try? await Task.sleep(for: .milliseconds(1200))
+        for (name, change) in [("forward", fixture.onboarding.advance), ("back", fixture.onboarding.back)] {
+            change()
+            var elapsed = 0
+            for moment in [40, 120, 220, 380] {
+                try? await Task.sleep(for: .milliseconds(moment - elapsed))
+                elapsed = moment
+                capture(window, "onboarding-transition-\(name)-\(moment)ms")
+            }
+            try? await Task.sleep(for: .milliseconds(900))
+        }
+        window.orderOut(nil)
+    }
+
+    private func capture(_ window: NSWindow, _ name: String) {
+        guard let frame = window.contentView?.superview else { return }
+        let rep = frame.bitmapImageRepForCachingDisplay(in: frame.bounds)!
+        frame.cacheDisplay(in: frame.bounds, to: rep)
+        ShellStage.write(rep, name)
+    }
+
     private func film(
         _ fixture: ShellFixture, _ name: String, at step: OnboardingStep? = nil, settle: Duration = .milliseconds(900),
         prepare: () -> Void = {}

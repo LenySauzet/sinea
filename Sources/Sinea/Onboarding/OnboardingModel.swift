@@ -12,8 +12,14 @@ final class OnboardingModel {
     }
 
     var step: OnboardingStep {
-        didSet { if step != oldValue { isContinueBlocked = false } }
+        didSet {
+            guard step != oldValue else { return }
+            isContinueBlocked = false
+            isMovingForward = step > oldValue
+        }
     }
+
+    private(set) var isMovingForward = true
 
     var isContinueBlocked = false
     var isConfirmingSetUpLater = false
