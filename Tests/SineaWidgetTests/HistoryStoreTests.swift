@@ -34,7 +34,7 @@ struct HistoryStoreTests {
     @Test func menuTitleKeepsTheFirstLineAndShortensIt() {
         #expect("first line\nsecond".menuTitle == "first line")
         let long = String(repeating: "a", count: 60)
-        #expect(long.menuTitle == String(repeating: "a", count: 47) + "…")
-        #expect(String(repeating: "b", count: 48).menuTitle.count == 48)
+        #expect(long.menuTitle == String(repeating: "a", count: 40) + "…")
+        #expect(String(repeating: "b", count: 40).menuTitle.count == 40)
     }
 }

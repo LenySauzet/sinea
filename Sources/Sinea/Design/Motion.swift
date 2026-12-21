@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum Motion {
+nonisolated enum Motion {
     static let morph = Animation.spring(duration: 0.3, bounce: 0.12)
     static let collapse = Animation.spring(duration: 0.26, bounce: 0)
     static let reveal = Animation.spring(duration: 0.3, bounce: 0)

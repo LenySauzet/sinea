@@ -31,7 +31,7 @@ final class HotKey {
         registrationFailed = status != noErr
     }
 
-    private func unregister() {
+    func unregister() {
         if let hotKeyReference { UnregisterEventHotKey(hotKeyReference) }
         hotKeyReference = nil
     }

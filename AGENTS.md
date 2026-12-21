@@ -20,9 +20,9 @@ macOS 26+ menu-bar app: a floating keyboard you write on by swiping on the track
 - `Sources/SineaSimulation`: synthetic traces for tests and the bench.
 - `Sources/SineaAssist`: text clean-up with Apple Foundation Models.
 - `Sources/SineaCore/Activity`: per-day activity (`Day`, `ActivityTotals`, `ActivityLog`) and the derived values for progress screens (buckets, activity grid, personal bests, writing milestones).
-- `Sources/Sinea` (the app): `App` (entry point, wiring, welcome; `App/Menu` holds `AppMenu`, the single menu model rendered both in the menu bar and in the pill's context menu), `Permissions` (`PermissionCenter`: live status, purpose, fallback and System Settings pane of every capability, plus feature availability with reasons), `Data` (`Journal`, `StoredValue` for JSON files written off the main thread, `DataStore` erasing data by `DataCategory`), `Design` (metrics, palette, motion, flow layout), `Overlay` (panel, SwiftUI views, AppKit pointer and key input; `Overlay/Draft` renders the text being written), `Typing` (observable typing state and the `TypingSession` split by concern), `Settings`, `System` (hotkey, event tap, private `MultitouchSupport` via dlopen in `TrackpadSurface`, insertion).
+- `Sources/Sinea` (the app): `App` (entry point, wiring, menu bar icon, `DockPresence` switching to a regular app while a titled window is open; `App/Menu` holds `AppMenu`, the single menu model rendered both in the menu bar and in the pill's context menu), `Hub` (the "Sinea" window: `HubWindow`, `HubView` and one file per sidebar section), `Onboarding` (always-dark welcome window: `OnboardingModel`, `OnboardingView`, one file per step in `Onboarding/Steps`), `Permissions` (`PermissionCenter`: live status, purpose, fallback and System Settings pane of every capability, plus feature availability with reasons), `Data` (`Journal`, `StoredValue` for JSON files written off the main thread, `DataStore` erasing data by `DataCategory`), `Design` (metrics, palette, motion, flow layout, the window tokens of the design contract; `Design/Components` holds views shared by several screens), `Overlay` (panel, SwiftUI views, AppKit pointer and key input; `Overlay/Draft` renders the text being written), `Typing` (observable typing state and the `TypingSession` split by concern), `Settings` (the store and one file per Settings tab), `System` (hotkey, event tap, private `MultitouchSupport` via dlopen in `TrackpadSurface`, insertion).
 - `Sources/SineaBench`: command-line evaluation.
-- `Resources/`: lexicons, test phrases, Flow model files. Loaded with `Bundle.main` and copied by `Scripts/bundle.sh`; they are not SwiftPM resources. Tests read fixtures through `#filePath`.
+- `Resources/`: lexicons, test phrases, Flow model files, the menu bar template icon (`MenuBar`, dedicated 1x and 2x). Loaded with `Bundle.main` and copied by `Scripts/bundle.sh`; they are not SwiftPM resources. Tests read fixtures through `#filePath`.
 - `Training/`: Python pipeline for the Flow network and language model (see `Training/README.md`).
 - `Bench/index.html`: standalone typing-speed bench page.
 
@@ -41,7 +41,7 @@ macOS 26+ menu-bar app: a floating keyboard you write on by swiping on the track
 
 ## Verifying UI without a screen capture
 
-`SINEA_FRAMES=/tmp/sinea-frames swift test --filter WidgetRehearsal` renders the overlay scenes off-screen and writes PNGs to that folder; open them to check visuals. Never take real screen captures, and never launch or kill the installed app, unless asked.
+`SINEA_FRAMES=/tmp/sinea-frames swift test --filter WidgetRehearsal` (overlay) or `--filter ShellRehearsal` (hub, Settings, onboarding, menu bar icon) renders the scenes off-screen and writes PNGs to that folder; open them to check visuals. Never take real screen captures, and never launch or kill the installed app, unless asked.
 
 ## Data
 

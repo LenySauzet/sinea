@@ -1,6 +1,6 @@
 import SwiftUI
 
-enum Palette {
+nonisolated enum Palette {
     static let surface = Color(white: 0.055)
     static let surfaceStroke = Color.white.opacity(0.09)
     static let keyFill = Color.white.opacity(0.065)

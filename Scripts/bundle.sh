@@ -20,9 +20,10 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$root/.build/release/Sinea" "$app/Contents/MacOS/Sinea"
 cp "$root/Support/Info.plist" "$app/Contents/Info.plist"
-xcrun actool "$root/Support/AppIcon.icon" --compile "$app/Contents/Resources" --platform macosx --minimum-deployment-target 26.0 --app-icon AppIcon --output-partial-info-plist "$root/.build/AppIcon.plist" >/dev/null
+xcrun actool "$root/Support/AppIcon.icon" "$root/Support/Assets.xcassets" --compile "$app/Contents/Resources" --platform macosx --minimum-deployment-target 26.0 --app-icon AppIcon --accent-color AccentColor --output-partial-info-plist "$root/.build/AppIcon.plist" >/dev/null
 cp -R "$root/Resources/Lexicons" "$app/Contents/Resources/Lexicons"
 cp -R "$root/Resources/Phrases" "$app/Contents/Resources/Phrases"
+cp -R "$root/Resources/MenuBar" "$app/Contents/Resources/MenuBar"
 mkdir -p "$app/Contents/Resources/Flow"
 xcrun coremlcompiler compile "$root/Resources/Flow/FlowDecoder.mlpackage" "$app/Contents/Resources/Flow" >/dev/null
 cp "$model" "$root/Resources/Flow/weights.json" "$app/Contents/Resources/Flow/"

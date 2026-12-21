@@ -1,0 +1,55 @@
+import Observation
+import SwiftUI
+
+final class HubWindow: NSObject, NSWindowDelegate {
+    static let identifier = NSUserInterfaceItemIdentifier("hub")
+
+    let model: HubModel
+    private let makeView: () -> HubView
+    private(set) var window: NSWindow?
+
+    init(model: HubModel, makeView: @escaping () -> HubView) {
+        self.model = model
+        self.makeView = makeView
+    }
+
+    func show(_ section: HubSection? = nil) {
+        if let section { model.section = section }
+        let window = window ?? makeWindow()
+        self.window = window
+        NSApp.activate()
+        window.makeKeyAndOrderFront(nil)
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        window = nil
+    }
+
+    func makeWindow() -> NSWindow {
+        let hosting = NSHostingController(rootView: makeView())
+        hosting.sceneBridgingOptions = [.toolbars, .title]
+        let window = NSWindow(contentViewController: hosting)
+        window.identifier = Self.identifier
+        window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        window.toolbarStyle = .unified
+        window.isReleasedWhenClosed = false
+        window.isRestorable = false
+        window.contentMinSize = Metrics.Hub.minimumSize
+        window.setContentSize(Metrics.Hub.idealSize)
+        window.delegate = self
+        if !window.setFrameUsingName("Hub") { window.center() }
+        window.setFrameAutosaveName("Hub")
+        showSectionTitle(in: window)
+        return window
+    }
+
+    private func showSectionTitle(in window: NSWindow) {
+        window.title = withObservationTracking {
+            model.section.title
+        } onChange: { [weak self, weak window] in
+            Task { @MainActor in
+                if let window { self?.showSectionTitle(in: window) }
+            }
+        }
+    }
+}

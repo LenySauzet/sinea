@@ -1,0 +1,17 @@
+nonisolated enum Symbol {
+    static let progress = "chart.line.uptrend.xyaxis"
+    static let practice = "scribble.variable"
+    static let dictionary = "character.book.closed"
+    static let shortcuts = "text.append"
+    static let gestures = "hand.draw"
+    static let general = "gearshape"
+    static let writing = "pencil.line"
+    static let trackpad = "rectangle.and.hand.point.up.left"
+    static let permissions = "lock.shield"
+    static let privacy = "hand.raised"
+    static let about = "info.circle"
+    static let granted = "checkmark.circle.fill"
+    static let missing = "exclamationmark.circle.fill"
+    static let notApplicable = "minus.circle"
+    static let attention = "exclamationmark.triangle.fill"
+}

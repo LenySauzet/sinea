@@ -10,6 +10,7 @@ final class SettingsStore {
         static let shortcut = "shortcut"
         static let customWords = "customWords"
         static let showsPill = "showsPill"
+        static let showsMenuBarItem = "showsMenuBarItem"
         static let opensWithSwipe = "opensWithSwipe"
         static let revisesText = "revisesText"
         static let playsHaptics = "playsHaptics"
@@ -40,6 +41,10 @@ final class SettingsStore {
 
     var showsPill: Bool {
         didSet { defaults.set(showsPill, forKey: Key.showsPill) }
+    }
+
+    var showsMenuBarItem: Bool {
+        didSet { defaults.set(showsMenuBarItem, forKey: Key.showsMenuBarItem) }
     }
 
     var opensWithSwipe: Bool {
@@ -83,6 +88,7 @@ final class SettingsStore {
         shortcut = defaults.string(forKey: Key.shortcut).flatMap(Shortcut.init(rawValue:)) ?? .optionSpace
         customWords = defaults.stringArray(forKey: Key.customWords) ?? []
         showsPill = defaults.object(forKey: Key.showsPill) as? Bool ?? true
+        showsMenuBarItem = defaults.object(forKey: Key.showsMenuBarItem) as? Bool ?? true
         opensWithSwipe = defaults.object(forKey: Key.opensWithSwipe) as? Bool ?? true
         revisesText = defaults.object(forKey: Key.revisesText) as? Bool ?? true
         playsHaptics = defaults.object(forKey: Key.playsHaptics) as? Bool ?? true

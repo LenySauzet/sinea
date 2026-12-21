@@ -5,17 +5,21 @@ struct SineaApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
     var body: some Scene {
-        MenuBarExtra("Sinea", systemImage: "keyboard") {
+        @Bindable var settings = appDelegate.environment.settings
+        MenuBarExtra(isInserted: $settings.showsMenuBarItem) {
             MenuBarContent(environment: appDelegate.environment)
+        } label: {
+            Image(nsImage: appDelegate.environment.menuBarIcon.image(isPaused: appDelegate.environment.overlay.isPaused))
         }
         Settings {
             SettingsView(
                 settings: appDelegate.environment.settings,
-                stats: appDelegate.environment.stats,
                 history: appDelegate.environment.history,
                 hotKey: appDelegate.environment.hotKey,
                 permissions: appDelegate.environment.permissions,
-                data: appDelegate.environment.data
+                data: appDelegate.environment.data,
+                showWelcome: appDelegate.environment.showWelcome,
+                openHub: appDelegate.environment.openHub
             )
         }
     }
@@ -34,6 +38,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         environment.start()
     }
 
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        environment.openHub()
+        return false
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         environment.flushWrites()
     }
@@ -44,10 +53,6 @@ private struct MenuBarContent: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        MenuItemsView(
-            items: environment.menuItems {
-                NSApp.activate()
-                openSettings()
-            })
+        MenuItemsView(items: environment.menuItems(surface: .menuBar) { openSettings() })
     }
 }

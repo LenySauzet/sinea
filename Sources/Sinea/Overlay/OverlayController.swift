@@ -101,6 +101,16 @@ final class OverlayController: NSObject {
         overlay.isOpen
     }
 
+    var isPaused: Bool {
+        get { overlay.isPaused }
+        set {
+            guard overlay.isPaused != newValue else { return }
+            overlay.isPaused = newValue
+            if newValue { close() }
+            applyTrackpadReading()
+        }
+    }
+
     var isRecordingPhrases: Bool {
         typing.phrasePrompt != nil
     }
@@ -115,7 +125,7 @@ final class OverlayController: NSObject {
     }
 
     func applyTrackpadReading() {
-        if overlay.isOpen || settings.opensWithSwipe {
+        if overlay.isOpen || opensWithSwipe {
             trackpad.start()
         } else {
             trackpad.stop()
@@ -291,12 +301,16 @@ final class OverlayController: NSObject {
         }
     }
 
+    private var opensWithSwipe: Bool {
+        settings.opensWithSwipe && !overlay.isPaused
+    }
+
     private func receive(_ frame: TrackpadFrame) {
-        if settings.opensWithSwipe, previousFingerCount < openingSwipe.fingerCount, frame.fingers.count >= openingSwipe.fingerCount {
+        if opensWithSwipe, previousFingerCount < openingSwipe.fingerCount, frame.fingers.count >= openingSwipe.fingerCount {
             gestureBelongsToSystem = !overlay.isOpen && SystemOverview.isShowing
         }
         previousFingerCount = frame.fingers.count
-        if settings.opensWithSwipe, openingSwipe.track(fingers: frame.fingers, at: frame.time) {
+        if opensWithSwipe, openingSwipe.track(fingers: frame.fingers, at: frame.time) {
             ignoresTouchesUntilLift = true
             if !gestureBelongsToSystem {
                 haptics.play(.structure)
@@ -346,7 +360,8 @@ final class OverlayController: NSObject {
     }
 
     private func interceptOverPill(_ event: NSEvent) -> Bool {
-        guard event.type == .scrollWheel, event.hasPreciseScrollingDeltas, settings.showsPill, pillFrame.contains(NSEvent.mouseLocation)
+        guard !overlay.isPaused, event.type == .scrollWheel, event.hasPreciseScrollingDeltas, settings.showsPill,
+            pillFrame.contains(NSEvent.mouseLocation)
         else { return false }
         handleSwipe(event)
         return true

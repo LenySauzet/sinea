@@ -14,10 +14,19 @@ final class AppEnvironment {
     let phrases = Journal(name: "phrases", capacity: nil)
     let flows = Journal(name: "flows", capacity: 200_000_000)
     let overlay: OverlayController
-    private let decoders = DecoderStore()
-    private let personal = PersonalStore()
+    let personal = PersonalStore()
     let hotKey = HotKey()
-    private let welcome = WelcomeWindow()
+    let menuBarIcon = MenuBarIcon()
+    private let decoders = DecoderStore()
+    private let dock = DockPresence()
+    private lazy var hub: HubWindow = HubWindow(model: HubModel()) { [unowned self] in
+        HubView(
+            model: hub.model, settings: settings, activity: activity, stats: stats, personal: personal, permissions: permissions,
+            actions: hubActions)
+    }
+    private lazy var onboarding: OnboardingWindow = OnboardingWindow(model: OnboardingModel()) { [unowned self] in
+        OnboardingView(model: onboarding.model, settings: settings, permissions: permissions, actions: onboardingActions)
+    }
 
     init() {
         stats = StatsStore(activity: activity)
@@ -26,23 +35,28 @@ final class AppEnvironment {
             settings: settings, permissions: permissions, decoders: decoders, personal: personal, history: history, stats: stats,
             traces: traces, sends: sends, phrases: phrases, flows: flows)
         data = DataStore(personal: personal, journals: [traces, flows, sends, phrases], history: history, stats: stats, activity: activity)
-        overlay.menuItems = { [unowned self] openSettings in menuItems(openSettings: openSettings) }
+        overlay.menuItems = { [unowned self] openSettings in menuItems(surface: .pill, openSettings: openSettings) }
     }
 
     func start() {
         Task { await personal.load() }
         Task { await activity.load() }
+        dock.start()
         permissions.startObserving()
         overlay.start()
-        welcome.showIfNeeded(settings: settings, permissions: permissions)
+        onboarding.showIfNeeded()
         observe({ [settings, personal] in personal.familiarWords.union(settings.vocabulary) }) { [decoders] words in
             decoders.loadFlow(vocabulary: words)
         }
         observe({ [settings] in (settings.layout, settings.vocabulary) }) { [decoders] layout, words in
             decoders.load(layout: layout, customWords: words)
         }
-        observe({ [settings] in settings.shortcut }) { [hotKey, overlay] shortcut in
-            hotKey.register(shortcut) { overlay.toggle() }
+        observe({ [settings, overlay] in (settings.shortcut, overlay.isPaused) }) { [hotKey, overlay] shortcut, isPaused in
+            if isPaused {
+                hotKey.unregister()
+            } else {
+                hotKey.register(shortcut) { overlay.toggle() }
+            }
         }
         observe({ [settings] in settings.showsPill }) { [overlay] _ in
             overlay.applyPillVisibility()
@@ -53,40 +67,78 @@ final class AppEnvironment {
     }
 
     func showWelcome() {
-        welcome.show(settings: settings, permissions: permissions)
+        onboarding.showAgain()
     }
 
-    func menuItems(openSettings: @escaping () -> Void) -> [MenuItem] {
+    func openHub(_ section: HubSection? = nil) {
+        hub.show(section)
+    }
+
+    func menuItems(surface: AppMenu.Surface, openSettings: @escaping () -> Void) -> [MenuItem] {
+        let showSettings: (SettingsTab?) -> Void = { tab in
+            tab?.select()
+            NSApp.activate()
+            openSettings()
+        }
         let state = AppMenu.State(
             isWidgetOpen: overlay.isOpen,
+            isPaused: overlay.isPaused,
             shortcut: settings.shortcut,
             recentTexts: history.entries,
-            isRecordingPhrases: overlay.isRecordingPhrases,
-            hasRecordings: overlay.hasRecordings,
             attention: permissions.attention,
             hotKeyFailed: hotKey.registrationFailed,
-            wordsToday: activity.today.words
+            today: activity.today
         )
         let actions = AppMenu.Actions(
             toggleWidget: { [overlay] in overlay.toggle() },
-            fix: { [permissions] capability in
-                capability.pane == nil ? openSettings() : permissions.resolve(capability)
+            togglePause: { [overlay] in overlay.isPaused.toggle() },
+            fix: { [unowned self] capability in
+                switch capability {
+                case .trackpadContacts: openHub(.gestures)
+                case .wholeSentenceModel: showSettings(.writing)
+                default: showSettings(.permissions)
+                }
             },
             reinsert: { [overlay] text in overlay.reinsert(text) },
             clearHistory: { [data] in data.erase([.history]) },
-            toggleRecordingPhrases: { [overlay] in overlay.toggleRecordingPhrases() },
-            exportRecordings: { [overlay] in overlay.exportRecordings() },
-            openSettings: openSettings,
-            showWelcome: { [unowned self] in showWelcome() },
-            quit: { NSApp.terminate(nil) }
+            openSettings: showSettings,
+            quit: { NSApp.terminate(nil) },
+            openHub: { [unowned self] in openHub() },
+            practice: { [unowned self] in openHub(.practice) },
+            gestures: { [unowned self] in openHub(.gestures) },
+            help: { [unowned self] in openHub(.gestures) }
         )
-        return AppMenu(state: state, actions: actions).items
+        return AppMenu(state: state, actions: actions, surface: surface).items
     }
 
     func flushWrites() {
         for journal in [traces, sends, phrases, flows] { journal.flush() }
         personal.flush()
         activity.flush()
+    }
+
+    private var hubActions: HubActions {
+        HubActions(
+            openKeyboard: { [overlay] in overlay.open() },
+            togglePractice: { [overlay] in overlay.toggleRecordingPhrases() },
+            exportRecordings: { [overlay] in overlay.exportRecordings() },
+            showWelcome: { [unowned self] in showWelcome() },
+            isPracticing: { [overlay] in overlay.isRecordingPhrases },
+            hasRecordings: { [overlay] in overlay.hasRecordings }
+        )
+    }
+
+    private var onboardingActions: OnboardingActions {
+        OnboardingActions(
+            startWriting: { [unowned self] in
+                onboarding.close()
+                overlay.open()
+            },
+            openHub: { [unowned self] section in
+                onboarding.close()
+                openHub(section)
+            }
+        )
     }
 
     private func observe<Value>(_ read: @escaping @MainActor @Sendable () -> Value, apply: @escaping @MainActor @Sendable (Value) -> Void) {

@@ -1,67 +1,97 @@
+import SineaCore
 import SwiftUI
 
 struct AppMenu {
+    enum Surface {
+        case menuBar
+        case pill
+    }
+
     struct State {
         var isWidgetOpen = false
+        var isPaused = false
         var shortcut = Shortcut.optionSpace
         var recentTexts: [String] = []
-        var isRecordingPhrases = false
-        var hasRecordings = false
         var attention: Capability?
         var hotKeyFailed = false
-        var wordsToday = 0
+        var today = ActivityTotals()
     }
 
     struct Actions {
         var toggleWidget: () -> Void = {}
+        var togglePause: () -> Void = {}
         var fix: (Capability) -> Void = { _ in }
         var reinsert: (String) -> Void = { _ in }
         var clearHistory: () -> Void = {}
-        var toggleRecordingPhrases: () -> Void = {}
-        var exportRecordings: () -> Void = {}
-        var openSettings: () -> Void = {}
-        var showWelcome: () -> Void = {}
+        var openSettings: (SettingsTab?) -> Void = { _ in }
         var quit: () -> Void = {}
         var openHub: (() -> Void)?
         var practice: (() -> Void)?
+        var gestures: (() -> Void)?
         var help: (() -> Void)?
     }
 
     struct Status {
         let message: String
+        let fixTitle: String
         let fix: () -> Void
     }
 
-    static let wordsTodayThreshold = 20
+    static let todayWordsThreshold = 50
 
     let state: State
     let actions: Actions
+    var surface = Surface.menuBar
 
     var status: Status? {
         if let capability = state.attention {
-            return Status(message: capability.problem) { actions.fix(capability) }
+            let fixTitle = capability == .trackpadContacts ? "Learn More…" : "Fix in Settings…"
+            return Status(message: capability.problem, fixTitle: fixTitle) { actions.fix(capability) }
         }
         if state.hotKeyFailed {
-            return Status(message: "\(state.shortcut.title) is used by another app", fix: actions.openSettings)
+            return Status(message: "\(state.shortcut.title) isn’t working", fixTitle: "Choose Another Shortcut…") {
+                actions.openSettings(.general)
+            }
         }
         return nil
     }
 
+    var todayLine: String? {
+        guard state.today.words >= Self.todayWordsThreshold else { return nil }
+        let words = "Today: \(state.today.words.formatted()) words"
+        guard let rate = state.today.firstTryRate else { return words }
+        return "\(words), \(Int((rate * 100).rounded()))% right first try"
+    }
+
     var items: [MenuItem] {
-        var items: [MenuItem] = []
-        if let status {
-            items += [
-                MenuItem(
-                    id: "status", title: "\(status.message) · Fix…", systemImage: "exclamationmark.triangle", kind: .action(status.fix)),
-                .divider("status-divider"),
-            ]
+        switch surface {
+        case .menuBar: statusItems + todayItems + keyboardItems + [.divider("main-divider")] + windowItems + appItems
+        case .pill: keyboardItems + [.divider("main-divider")] + windowItems + appItems
         }
-        items.append(
+    }
+
+    private var statusItems: [MenuItem] {
+        guard let status else { return [] }
+        return [
+            MenuItem(id: "status", title: status.message, systemImage: Symbol.attention, isEnabled: false, kind: .note),
+            MenuItem(id: "status-fix", title: status.fixTitle, kind: .action(status.fix)),
+            .divider("status-divider"),
+        ]
+    }
+
+    private var todayItems: [MenuItem] {
+        guard let todayLine else { return [] }
+        return [MenuItem(id: "today", title: todayLine, isEnabled: false, kind: .note), .divider("today-divider")]
+    }
+
+    private var keyboardItems: [MenuItem] {
+        var items = [
             MenuItem(
-                id: "write", title: state.isWidgetOpen ? "Hide Keyboard" : "Write", shortcut: state.shortcut.keyboardShortcut,
-                kind: .action(actions.toggleWidget)))
-        if state.wordsToday >= Self.wordsTodayThreshold {
-            items.append(MenuItem(id: "today", title: "\(state.wordsToday.formatted()) words today", isEnabled: false, kind: .note))
+                id: "write", title: state.isWidgetOpen ? "Close Keyboard" : "Open Keyboard", shortcut: state.shortcut.keyboardShortcut,
+                kind: .action(actions.toggleWidget))
+        ]
+        if surface == .menuBar {
+            items.append(MenuItem(id: "pause", title: state.isPaused ? "Resume Sinea" : "Pause Sinea", kind: .action(actions.togglePause)))
         }
         if !state.recentTexts.isEmpty {
             let recent = state.recentTexts.enumerated().map { index, text in
@@ -73,31 +103,32 @@ struct AppMenu {
                     kind: .submenu(
                         recent + [
                             .divider("recent-divider"),
-                            MenuItem(id: "clear-history", title: "Clear History", kind: .action(actions.clearHistory)),
+                            MenuItem(id: "clear-history", title: "Clear Recent Texts", kind: .action(actions.clearHistory)),
                         ])
                 ))
         }
-        items.append(.divider("main-divider"))
+        return items
+    }
+
+    private var windowItems: [MenuItem] {
+        var items: [MenuItem] = []
         if let openHub = actions.openHub { items.append(MenuItem(id: "hub", title: "Open Sinea", kind: .action(openHub))) }
+        guard surface == .menuBar else { return items }
         if let practice = actions.practice { items.append(MenuItem(id: "practice", title: "Practice", kind: .action(practice))) }
-        items += [
-            MenuItem(
-                id: "record-phrases", title: "Record Phrases", kind: .toggle(isOn: state.isRecordingPhrases, actions.toggleRecordingPhrases)
-            ),
-            MenuItem(
-                id: "export-recordings", title: "Export Recordings…", isEnabled: state.hasRecordings,
-                kind: .action(actions.exportRecordings)),
-            .divider("settings-divider"),
+        if let gestures = actions.gestures { items.append(MenuItem(id: "gestures", title: "Gestures", kind: .action(gestures))) }
+        return items.isEmpty ? [] : items + [.divider("windows-divider")]
+    }
+
+    private var appItems: [MenuItem] {
+        var items = [
             MenuItem(
                 id: "settings", title: "Settings…", shortcut: KeyboardShortcut(",", modifiers: .command),
-                kind: .action(actions.openSettings)),
-            MenuItem(id: "welcome", title: "Show Welcome", kind: .action(actions.showWelcome)),
+                kind: .action { actions.openSettings(nil) })
         ]
-        if let help = actions.help { items.append(MenuItem(id: "help", title: "Sinea Help", kind: .action(help))) }
-        items += [
+        if surface == .menuBar, let help = actions.help { items.append(MenuItem(id: "help", title: "Sinea Help", kind: .action(help))) }
+        return items + [
             .divider("quit-divider"),
             MenuItem(id: "quit", title: "Quit Sinea", shortcut: KeyboardShortcut("q", modifiers: .command), kind: .action(actions.quit)),
         ]
-        return items
     }
 }

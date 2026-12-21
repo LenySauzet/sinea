@@ -16,6 +16,14 @@ enum Shortcut: String, CaseIterable, Identifiable {
         }
     }
 
+    var keys: [String] {
+        switch self {
+        case .optionSpace: ["⌥", "Space"]
+        case .controlOptionSpace: ["⌃", "⌥", "Space"]
+        case .shiftCommandSpace: ["⇧", "⌘", "Space"]
+        }
+    }
+
     var modifiers: NSEvent.ModifierFlags {
         switch self {
         case .optionSpace: [.option]

@@ -7,6 +7,7 @@ final class OverlayModel {
     private static let noticeDuration = Duration.seconds(4)
 
     var isOpen = false
+    var isPaused = false
     var isPillHovered = false
     var notice: String?
     var pendingRevisions = 0
