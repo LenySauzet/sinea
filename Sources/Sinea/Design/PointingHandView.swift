@@ -1,41 +1,50 @@
 import AppKit
 
 final class PointingHandView: NSView {
+    private static var hovered = Set<ObjectIdentifier>()
     private var area: NSTrackingArea?
-    private var isInside = false
 
     override func updateTrackingAreas() {
         super.updateTrackingAreas()
         if let area { removeTrackingArea(area) }
         let area = NSTrackingArea(
-            rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .activeInKeyWindow, .inVisibleRect], owner: self)
+            rect: .zero, options: [.mouseEnteredAndExited, .mouseMoved, .cursorUpdate, .activeInKeyWindow, .inVisibleRect], owner: self)
         addTrackingArea(area)
         self.area = area
     }
 
     override func mouseEntered(with event: NSEvent) {
-        isInside = true
+        Self.hovered.insert(ObjectIdentifier(self))
         NSCursor.pointingHand.set()
     }
 
     override func mouseMoved(with event: NSEvent) {
-        if isInside { NSCursor.pointingHand.set() }
+        if isHovered { NSCursor.pointingHand.set() }
+    }
+
+    override func cursorUpdate(with event: NSEvent) {
+        if isHovered { NSCursor.pointingHand.set() }
     }
 
     override func mouseExited(with event: NSEvent) {
-        isInside = false
-        NSCursor.arrow.set()
+        leave()
     }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        if window == nil, isInside {
-            isInside = false
-            NSCursor.arrow.set()
-        }
+        if window == nil { leave() }
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         nil
+    }
+
+    private var isHovered: Bool {
+        Self.hovered.contains(ObjectIdentifier(self))
+    }
+
+    private func leave() {
+        guard Self.hovered.remove(ObjectIdentifier(self)) != nil else { return }
+        if Self.hovered.isEmpty { NSCursor.arrow.set() }
     }
 }
