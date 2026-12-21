@@ -24,6 +24,7 @@ xcrun actool "$root/Support/AppIcon.icon" "$root/Support/Assets.xcassets" --comp
 cp -R "$root/Resources/Lexicons" "$app/Contents/Resources/Lexicons"
 cp -R "$root/Resources/Phrases" "$app/Contents/Resources/Phrases"
 cp -R "$root/Resources/MenuBar" "$app/Contents/Resources/MenuBar"
+cp -R "$root/Resources/Brand" "$app/Contents/Resources/Brand"
 cp -R "$root/Resources/Fonts" "$app/Contents/Resources/Fonts"
 mkdir -p "$app/Contents/Resources/Flow"
 xcrun coremlcompiler compile "$root/Resources/Flow/FlowDecoder.mlpackage" "$app/Contents/Resources/Flow" >/dev/null

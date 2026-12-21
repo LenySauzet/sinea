@@ -7,9 +7,8 @@ struct SidebarToggle: View {
     var body: some View {
         Button(action: toggle) {
             Image(systemName: "sidebar.left")
-                .font(.system(size: 13, weight: .regular))
         }
-        .buttonStyle(.icon(.inline))
+        .buttonStyle(.titlebar)
         .richTooltip(title, keys: ["⌃", "⌘", "S"], alignment: .bottom)
         .accessibilityLabel(title)
     }

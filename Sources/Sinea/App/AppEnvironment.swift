@@ -163,6 +163,8 @@ final class AppEnvironment {
             exportRecordings: { [overlay] in overlay.exportRecordings() },
             showWelcome: { [unowned self] in showWelcome() },
             eraseEverything: { [unowned self] in eraseEverything() },
+            togglePause: { [overlay] in overlay.isPaused.toggle() },
+            isPaused: { [overlay] in overlay.isPaused },
             isPracticing: { [overlay] in overlay.isRecordingPhrases },
             loadPractice: { [phrases] in await PracticeProgress.load(from: phrases, prompts: TypingSession.promptsURL(for: .french)) },
             status: { [unowned self] in menu(surface: .menuBar).status }

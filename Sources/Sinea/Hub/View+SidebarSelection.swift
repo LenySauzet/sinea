@@ -8,4 +8,12 @@ extension View {
     func sidebarSelectionPill(width: CGFloat? = nil) -> some View {
         modifier(SidebarSelectionPill(width: width))
     }
+
+    func sidebarHoverSource(_ isHovered: Bool) -> some View {
+        anchorPreference(key: SidebarHoverKey.self, value: .bounds) { isHovered ? $0 : nil }
+    }
+
+    func sidebarHoverPill() -> some View {
+        modifier(SidebarHoverPill())
+    }
 }

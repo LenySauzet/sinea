@@ -13,10 +13,10 @@ struct HubSidebar: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            brand
-                .padding(.top, Metrics.Hub.titlebarHeight - 2)
-                .padding(.leading, 7)
-                .padding(.bottom, 22)
+            SidebarBrand(isCollapsed: isCollapsed, width: rowWidth)
+                .frame(height: Metrics.Hub.sidebarRowHeight)
+                .padding(.top, Metrics.Hub.titlebarHeight + 6)
+                .padding(.bottom, 20)
             sections
             Spacer(minLength: Space.l)
             statusArea
@@ -28,28 +28,12 @@ struct HubSidebar: View {
                 .padding(.bottom, 10)
         }
         .padding(.horizontal, Metrics.Hub.sidebarInset)
+        .sidebarHoverPill()
         .frame(width: isCollapsed ? Metrics.Hub.railWidth : Metrics.Hub.sidebarWidth, alignment: .leading)
     }
 
     private var rowWidth: CGFloat {
         isCollapsed ? Metrics.Hub.railRowWidth : Metrics.Hub.sidebarRowWidth
-    }
-
-    private var brand: some View {
-        HStack(spacing: 9) {
-            Image(nsImage: NSApp.applicationIconImage)
-                .resizable()
-                .interpolation(.high)
-                .frame(width: 24, height: 24)
-                .accessibilityHidden(true)
-            Text("Sinea")
-                .displayRole(.wordmark)
-                .foregroundStyle(Palette.Ink.primary)
-                .fixedSize()
-                .sidebarLabel(isCollapsed)
-                .accessibilityAddTraits(.isHeader)
-        }
-        .frame(width: rowWidth - 7, alignment: .leading)
     }
 
     private var sections: some View {
@@ -85,7 +69,7 @@ struct HubSidebar: View {
             .textRole(.label)
             .foregroundStyle(Palette.Ink.tertiary)
             .fixedSize()
-            .padding(.leading, 10)
+            .padding(.leading, Metrics.Hub.sidebarRowPadding + 2)
             .padding(.bottom, 4)
             .frame(width: rowWidth, alignment: .leading)
             .sidebarLabel(isCollapsed)

@@ -23,12 +23,13 @@ private struct SidebarRowBody<Label: View>: View {
         let shape = RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
         label
             .foregroundStyle(isSelected || state.isHovered ? Palette.Ink.primary : Palette.Ink.secondary)
-            .padding(.horizontal, 10)
+            .padding(.horizontal, Metrics.Hub.sidebarRowPadding)
             .frame(width: width, alignment: .leading)
             .frame(height: Metrics.Hub.sidebarRowHeight)
             .clipShape(shape)
             .background(shape.fill(fill(state)))
             .contentShape(shape)
+            .sidebarHoverSource(state.isHovered)
             .scaleEffect(state.isPressed && !reduceMotion ? 0.985 : 1)
             .animation(state.isPressed ? Motion.pressDown : Motion.pressUp, value: state.isPressed)
             .hoverState($isHovered)
@@ -36,7 +37,6 @@ private struct SidebarRowBody<Label: View>: View {
 
     private func fill(_ state: Interaction) -> Color {
         if isSelected { return state.isPressed ? Palette.Navigation.selectionPressed : .clear }
-        if state.isPressed { return Palette.Navigation.pressed }
-        return state.isHovered ? Palette.Navigation.hover : .clear
+        return state.isPressed ? Palette.Navigation.pressed : .clear
     }
 }

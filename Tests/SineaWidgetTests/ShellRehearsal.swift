@@ -37,6 +37,9 @@ struct ShellRehearsal {
             }
         }
         fixture.hub.section = .progress
+        fixture.hubActions.isPaused = { true }
+        await filmHub(fixture, "sidebar-paused", dark: dark)
+        fixture.hubActions.isPaused = { false }
         fixture.hub.showSettings(.general)
         await filmHub(fixture, "sidebar-settings-collapsed", dark: dark)
         fixture.hub.showsSettings = false
@@ -52,6 +55,133 @@ struct ShellRehearsal {
             await ShellStage.film(
                 window, "sidebar-\(from ? "expanding" : "collapsing")-\(frame)ms", dark: dark, settle: .milliseconds(frame))
         }
+    }
+
+    @Test(arguments: [false, true]) func settingsDismiss(dark: Bool) async {
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        fixture.hub.dismiss(DictionarySection.bannerID)
+        fixture.settings.appearance = dark ? .dark : .light
+        for presence in [1.0, 0.75, 0.5, 0.25, 0.05] {
+            let scene = ZStack {
+                fixture.hubView
+                SettingsOverlay(presence: presence, isPresented: false, dismiss: {}) {
+                    SettingsView(
+                        model: fixture.hub, settings: fixture.settings, history: fixture.history, hotKey: fixture.hotKey,
+                        permissions: fixture.permissions, data: fixture.data, showWelcome: {}, eraseEverything: {})
+                }
+            }
+            await ShellStage.snapshot(scene, size: Metrics.Hub.idealSize, "settings-dismiss-\(Int(presence * 100))", dark: dark)
+        }
+    }
+
+    @Test(arguments: [false, true]) func titlebar(dark: Bool) async {
+        let states: [(String, Interaction)] = [("Rest", .rest), ("Hover", .hovered), ("Pressed", .pressed)]
+        let settings = SettingsStore(defaults: MemoryDefaults())
+        let board = VStack(alignment: .leading, spacing: 56) {
+            ForEach(states, id: \.0) { name, state in
+                HStack(spacing: 24) {
+                    Text(name).textRole(.overline).foregroundStyle(Palette.Ink.tertiary).frame(width: 70, alignment: .leading)
+                    SidebarToggle(isCollapsed: false) {}
+                    HubTitlebarActions(settings: settings, isPaused: false, togglePause: {}, openKeyboard: {})
+                    HubTitlebarActions(settings: settings, isPaused: true, togglePause: {}, openKeyboard: {})
+                }
+                .environment(\.pinnedInteraction, state)
+            }
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Palette.Surface.base)
+        await ShellStage.snapshot(board, size: CGSize(width: 560, height: 300), "titlebar-states", dark: dark)
+    }
+
+    @Test(arguments: [false, true]) func brandOptions(dark: Bool) async {
+        let icon = Self.appIcon()
+        let options: [(String, AnyView)] = [
+            ("A  Mark 22 · SF Semibold 20", AnyView(brand(mark: AnyView(BrandMark()), size: 20, weight: .semibold))),
+            ("B  Icon 30 · SF Semibold 19", AnyView(brand(mark: AnyView(appIcon(icon, size: 30)), size: 19, weight: .semibold))),
+            ("C  Mark 24 · SF Bold 21", AnyView(brand(mark: AnyView(BrandMark(size: 24)), size: 21, weight: .bold))),
+            ("D  Mark 20 · SF Semibold 18", AnyView(brand(mark: AnyView(BrandMark(size: 20)), size: 18, weight: .semibold))),
+            (
+                "Before  Icon 24 · Serif",
+                AnyView(
+                    HStack(spacing: 9) {
+                        appIcon(icon, size: 24)
+                        Text("Sinea").displayRole(.wordmark).foregroundStyle(Palette.Ink.primary)
+                    })
+            ),
+        ]
+        let board = HStack(alignment: .top, spacing: 0) {
+            ForEach(options, id: \.0) { title, view in
+                VStack(alignment: .leading, spacing: 18) {
+                    Text(title).textRole(.caption).foregroundStyle(Palette.Ink.tertiary).padding(.leading, 8)
+                    view.padding(.leading, 8)
+                    VStack(alignment: .leading, spacing: 2) {
+                        SidebarRow(title: "Progress", symbol: Symbol.progress, isSelected: true) {}
+                        SidebarRow(title: "Practice", symbol: Symbol.practice) {}
+                    }
+                    .sidebarSelectionPill()
+                }
+                .frame(width: Metrics.Hub.sidebarRowWidth)
+                .padding(.horizontal, Metrics.Hub.sidebarInset)
+            }
+        }
+        .padding(.vertical, 28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Palette.Surface.base)
+        await ShellStage.snapshot(board, size: CGSize(width: 1100, height: 200), "brand-options", dark: dark)
+    }
+
+    private func brand(mark: AnyView, size: CGFloat, weight: Font.Weight) -> some View {
+        HStack(spacing: 10) {
+            mark
+            Text("Sinea").font(.system(size: size, weight: weight)).tracking(-0.4).foregroundStyle(Palette.Ink.primary)
+        }
+    }
+
+    private func appIcon(_ image: NSImage, size: CGFloat) -> some View {
+        Image(nsImage: image).resizable().interpolation(.high).frame(width: size, height: size)
+    }
+
+    private static func appIcon() -> NSImage {
+        let assets = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Support/AppIcon.icon/Assets")
+        let layers = ["background", "letter"].compactMap { NSImage(contentsOf: assets.appending(path: "\($0).png")) }
+        return NSImage(size: NSSize(width: 256, height: 256), flipped: false) { rect in
+            let tile = rect.insetBy(dx: rect.width * 0.1, dy: rect.width * 0.1)
+            NSBezierPath(roundedRect: tile, xRadius: tile.width * 0.225, yRadius: tile.width * 0.225).addClip()
+            for layer in layers { layer.draw(in: tile) }
+            return true
+        }
+    }
+
+    @Test(arguments: [false, true]) func sidebarHover(dark: Bool) async {
+        let scene = HStack(alignment: .top, spacing: 40) {
+            VStack(alignment: .leading, spacing: 2) {
+                SidebarRow(
+                    title: "Progress", symbol: Symbol.progress, keys: ["⌘", "1"], isSelected: true, width: Metrics.Hub.sidebarRowWidth
+                ) {}
+                SidebarRow(title: "Practice", symbol: Symbol.practice, keys: ["⌘", "2"], width: Metrics.Hub.sidebarRowWidth) {}
+                SidebarRow(title: "Dictionary", symbol: Symbol.dictionary, keys: ["⌘", "3"], width: Metrics.Hub.sidebarRowWidth) {}
+                    .environment(\.pinnedInteraction, .hovered)
+                SidebarRow(title: "Text Shortcuts", symbol: Symbol.shortcuts, keys: ["⌘", "4"], width: Metrics.Hub.sidebarRowWidth) {}
+            }
+            .sidebarSelectionPill(width: Metrics.Hub.sidebarRowWidth)
+            .sidebarHoverPill()
+            VStack(alignment: .leading, spacing: 2) {
+                SidebarRow(
+                    title: "Progress", symbol: Symbol.progress, isSelected: true, isCollapsed: true, width: Metrics.Hub.railRowWidth
+                ) {}
+                SidebarRow(title: "Practice", symbol: Symbol.practice, isCollapsed: true, width: Metrics.Hub.railRowWidth) {}
+                    .environment(\.pinnedInteraction, .hovered)
+                SidebarRow(title: "Dictionary", symbol: Symbol.dictionary, isCollapsed: true, width: Metrics.Hub.railRowWidth) {}
+            }
+            .sidebarSelectionPill(width: Metrics.Hub.railRowWidth)
+            .sidebarHoverPill()
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Palette.Surface.base)
+        await ShellStage.snapshot(scene, size: CGSize(width: 480, height: 200), "sidebar-hover", dark: dark)
     }
 
     @Test func hubSidebarStatusProblem() async {
@@ -153,6 +283,7 @@ struct ShellRehearsal {
                         SidebarRow(title: "Progress", symbol: Symbol.progress, isSelected: true) {}
                     }
                     .sidebarSelectionPill()
+                    .sidebarHoverPill()
                     .environment(\.pinnedInteraction, state)
                 }
                 .frame(width: 200)
@@ -174,6 +305,7 @@ struct ShellRehearsal {
                 .environment(\.pinnedInteraction, .hovered)
             }
             .sidebarSelectionPill(width: Metrics.Hub.railRowWidth)
+            .sidebarHoverPill()
             .frame(width: 200, alignment: .leading)
             VStack(alignment: .leading, spacing: 50) {
                 SidebarToggle(isCollapsed: true) {}

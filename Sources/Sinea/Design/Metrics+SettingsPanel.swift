@@ -9,6 +9,7 @@ nonisolated extension Metrics {
         static let rowInset: CGFloat = 16
         static let groupGap: CGFloat = 22
         static let radius: CGFloat = 18
+        static let restingScale: CGFloat = 0.97
 
         static func fitted(in available: CGSize) -> CGSize {
             CGSize(

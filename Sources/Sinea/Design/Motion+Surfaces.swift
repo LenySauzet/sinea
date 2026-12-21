@@ -7,6 +7,11 @@ nonisolated extension Motion {
     static let pressUp = Animation.spring(duration: 0.34, bounce: 0.35)
     static let focus = Animation.easeOut(duration: 0.12)
     static let selection = Animation.spring(duration: 0.36, bounce: 0.14)
+    static let selectionDip: CGFloat = 0.94
+    static let selectionDipDown: Double = 0.12
+    static let selectionDipUp: Double = 0.3
+    static let hoverTravel = Animation.spring(duration: 0.26, bounce: 0)
+    static let hoverLinger = Duration.milliseconds(60)
     static let segment = Animation.spring(duration: 0.3, bounce: 0.15)
     static let chip = Animation.easeInOut(duration: 0.15)
     static let pageOut = Animation.easeOut(duration: 0.1)
@@ -20,7 +25,7 @@ nonisolated extension Motion {
     static let toastOut = Animation.easeIn(duration: 0.18)
     static let tooltipIn = Animation.easeOut(duration: 0.15)
     static let sheetIn = Animation.spring(duration: 0.36, bounce: 0.12)
-    static let sheetOut = Animation.easeIn(duration: 0.16)
+    static let sheetOut = Animation.smooth(duration: 0.22)
     static let dismiss = Animation.spring(duration: 0.4, bounce: 0)
     static let plateFade = Animation.easeOut(duration: 0.3)
     static let state = Animation.smooth(duration: 0.22)

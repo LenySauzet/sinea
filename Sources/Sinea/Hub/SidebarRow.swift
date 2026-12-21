@@ -16,10 +16,10 @@ struct SidebarRow: View {
         Button(action: action) {
             HStack(spacing: 10) {
                 Image(systemName: symbol)
-                    .font(.system(size: 13, weight: .medium))
+                    .font(.system(size: Metrics.Hub.sidebarSymbol, weight: .regular))
                     .foregroundStyle(isSelected ? AnyShapeStyle(Palette.Signal.accentText) : AnyShapeStyle(.primary))
                     .symbolEffect(.bounce.down, options: .nonRepeating, value: bounces)
-                    .frame(width: 18)
+                    .frame(width: Metrics.Hub.sidebarSymbolWidth)
                 HStack(spacing: 10) {
                     Text(title)
                         .font(.system(size: 13, weight: isSelected ? .semibold : .medium))

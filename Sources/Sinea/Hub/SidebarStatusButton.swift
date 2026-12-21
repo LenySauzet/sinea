@@ -8,8 +8,8 @@ struct SidebarStatusButton: View {
     var body: some View {
         Button(action: status?.fix ?? openKeyboard) {
             Image(systemName: "keyboard")
-                .font(.system(size: 13, weight: .medium))
-                .frame(width: 18)
+                .font(.system(size: Metrics.Hub.sidebarSymbol, weight: .regular))
+                .frame(width: Metrics.Hub.sidebarSymbolWidth)
                 .overlay(alignment: .topTrailing) { badge.offset(x: 4, y: -3) }
         }
         .buttonStyle(SidebarRowStyle(isSelected: false, width: Metrics.Hub.railRowWidth))

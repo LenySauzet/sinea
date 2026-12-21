@@ -34,6 +34,7 @@ struct SettingsSidebar: View {
         .padding(.top, 24)
         .padding(.bottom, 16)
         .sidebarSelectionPill()
+        .sidebarHoverPill()
         .focusable()
         .focused($isFocused)
         .focusEffectDisabled()

@@ -15,6 +15,8 @@ struct HubView: View {
     @State private var toasts = ToastHost()
     @State private var openedSection: HubSection?
     @State private var hasChangedSection = false
+    @State private var isSettingsMounted = false
+    @State private var settingsPresence = 0.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -28,15 +30,11 @@ struct HubView: View {
                 .zIndex(1)
                 panel
             }
-            .overlay(alignment: .topLeading) {
-                SidebarToggle(isCollapsed: model.isSidebarCollapsed, toggle: model.toggleSidebar)
-                    .position(x: Metrics.Hub.sidebarToggleLeading + 13, y: Metrics.Hub.trafficLightsMidY)
-            }
+            .overlay(alignment: .top) { titlebar }
             .animation(reduceMotion ? nil : Motion.sidebar, value: model.isSidebarCollapsed)
             .accessibilityHidden(model.showsSettings)
             settingsOverlay
         }
-        .animation(Motion.adaptive(Motion.sheetIn, reduceMotion: reduceMotion), value: model.showsSettings)
         .ignoresSafeArea()
         .background(Palette.Surface.base.ignoresSafeArea())
         .frame(minWidth: Metrics.Hub.minimumSize.width, minHeight: Metrics.Hub.minimumSize.height)
@@ -49,33 +47,43 @@ struct HubView: View {
         .onChange(of: model.section) { hasChangedSection = true }
     }
 
-    private var settingsOverlay: some View {
-        GeometryReader { proxy in
-            let size = Metrics.SettingsPanel.fitted(in: proxy.size)
-            ZStack {
-                if model.showsSettings {
-                    Palette.Surface.scrim
-                        .contentShape(Rectangle())
-                        .onTapGesture { model.showsSettings = false }
-                        .accessibilityHidden(true)
-                        .transition(.opacity)
-                    SettingsView(
-                        model: model, settings: settings, history: history, hotKey: hotKey, permissions: permissions, data: data,
-                        showWelcome: actions.showWelcome, eraseEverything: actions.eraseEverything
-                    )
-                    .frame(width: size.width, height: size.height)
-                    .transition(panelTransition)
-                }
-            }
-            .frame(width: proxy.size.width, height: proxy.size.height)
+    private var titlebar: some View {
+        HStack(spacing: 0) {
+            SidebarToggle(isCollapsed: model.isSidebarCollapsed, toggle: model.toggleSidebar)
+            Spacer(minLength: 0)
+            HubTitlebarActions(
+                settings: settings, isPaused: actions.isPaused(), togglePause: actions.togglePause, openKeyboard: actions.openKeyboard)
         }
+        .padding(.leading, Metrics.Hub.sidebarToggleLeading)
+        .padding(.trailing, Metrics.Hub.panelInset)
+        .frame(height: Metrics.Hub.trafficLightsMidY * 2)
     }
 
-    private var panelTransition: AnyTransition {
-        if reduceMotion { return .opacity }
-        return .asymmetric(
-            insertion: .scale(scale: 0.97).combined(with: .opacity).animation(Motion.sheetIn),
-            removal: .scale(scale: 0.985).combined(with: .opacity).animation(Motion.sheetOut))
+    private var settingsOverlay: some View {
+        ZStack {
+            if isSettingsMounted {
+                SettingsOverlay(presence: settingsPresence, isPresented: model.showsSettings, dismiss: { model.showsSettings = false }) {
+                    SettingsView(
+                        model: model, settings: settings, history: history, hotKey: hotKey, permissions: permissions, data: data,
+                        showWelcome: actions.showWelcome, eraseEverything: actions.eraseEverything)
+                }
+            }
+        }
+        .onAppear { if model.showsSettings { present() } }
+        .onChange(of: model.showsSettings) { model.showsSettings ? present() : dismissSettings() }
+    }
+
+    private func present() {
+        isSettingsMounted = true
+        withAnimation(Motion.adaptive(Motion.sheetIn, reduceMotion: reduceMotion)) { settingsPresence = 1 }
+    }
+
+    private func dismissSettings() {
+        withAnimation(Motion.adaptive(Motion.sheetOut, reduceMotion: reduceMotion)) {
+            settingsPresence = 0
+        } completion: {
+            if !model.showsSettings { isSettingsMounted = false }
+        }
     }
 
     private var animatesEntrance: Bool {
@@ -98,7 +106,7 @@ struct HubView: View {
         .overlay(shape.strokeBorder(Palette.Line.hairline, lineWidth: 0.5))
         .elevation(.panel)
         .padding([.bottom, .trailing], Metrics.Hub.panelInset)
-        .padding(.top, model.isSidebarCollapsed ? Metrics.Hub.railPanelTop : Metrics.Hub.panelInset)
+        .padding(.top, Metrics.Hub.titlebarHeight)
     }
 
     @ViewBuilder
