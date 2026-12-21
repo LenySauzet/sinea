@@ -5,6 +5,7 @@ struct SidebarHoverHighlight: View {
     @State private var shown = CGRect.zero
     @State private var isVisible = false
     @State private var travels = 0
+    @State private var isLeaving = false
     @State private var linger: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -32,18 +33,29 @@ struct SidebarHoverHighlight: View {
             linger = Task {
                 try? await Task.sleep(for: Motion.hoverLinger)
                 guard !Task.isCancelled else { return }
+                isLeaving = true
                 withAnimation(Motion.adaptive(Motion.hoverOut, reduceMotion: reduceMotion)) { isVisible = false }
             }
             return
         }
-        if isVisible && !reduceMotion {
+        if isVisible && !isLeaving && !reduceMotion && isNeighbour(rect) {
             if rect.minY != shown.minY { travels += 1 }
             withAnimation(Motion.hoverTravel) { shown = rect }
-        } else {
-            var still = Transaction()
-            still.disablesAnimations = true
-            withTransaction(still) { shown = rect }
+            return
         }
-        withAnimation(Motion.adaptive(Motion.hoverIn, reduceMotion: reduceMotion)) { isVisible = true }
+        isLeaving = false
+        var still = Transaction()
+        still.disablesAnimations = true
+        withTransaction(still) {
+            shown = rect
+            isVisible = false
+        }
+        Task { @MainActor in
+            withAnimation(Motion.adaptive(Motion.hoverIn, reduceMotion: reduceMotion)) { isVisible = true }
+        }
+    }
+
+    private func isNeighbour(_ rect: CGRect) -> Bool {
+        abs(rect.minY - shown.minY) <= shown.height * 1.5
     }
 }
