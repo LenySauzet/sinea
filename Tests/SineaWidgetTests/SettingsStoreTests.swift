@@ -19,6 +19,15 @@ struct SettingsStoreTests {
         #expect(settings.customWords == ["Anthropic"])
     }
 
+    @Test func customWordsRememberWhenTheyWereAdded() {
+        let added = Date(timeIntervalSince1970: 1_800_000_000)
+        let settings = SettingsStore(defaults: defaults)
+        settings.addCustomWord("Figma", at: added)
+        #expect(SettingsStore(defaults: defaults).customWordDates == ["Figma": added])
+        settings.removeCustomWord("Figma")
+        #expect(SettingsStore(defaults: defaults).customWordDates.isEmpty)
+    }
+
     @Test func textShortcutReplacesTheSameTriggerWhateverItsCase() {
         let settings = SettingsStore(defaults: defaults)
         settings.addTextShortcut(trigger: "brb", expansion: "be right back")

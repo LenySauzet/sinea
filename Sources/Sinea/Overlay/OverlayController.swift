@@ -121,10 +121,6 @@ final class OverlayController: NSObject {
         typing.phrasePrompt != nil
     }
 
-    var hasRecordings: Bool {
-        FileManager.default.fileExists(atPath: phrases.fileURL.path)
-    }
-
     func start() {
         place()
         applyPillVisibility()
@@ -218,14 +214,14 @@ final class OverlayController: NSObject {
 
     func exportRecordings() {
         let savePanel = NSSavePanel()
-        savePanel.nameFieldStringValue = "Sinea Recordings.jsonl"
-        savePanel.message = "Only the sentences traced in Record Phrases are exported."
+        savePanel.nameFieldStringValue = "Sinea Practice.jsonl"
+        savePanel.message = "Only the sentences traced in Practice are exported. Nothing else leaves this Mac."
         NSApp.activate()
         guard savePanel.runModal() == .OK, let destination = savePanel.url else { return }
         Task {
             await phrases.copy(to: destination)
-            let sentences = await phrases.text().split(whereSeparator: \.isNewline).count
-            overlay.post("Exported \(sentences.formatted()) \(sentences == 1 ? "sentence" : "sentences")", opening: .finder(destination))
+            let count = PhraseRecord.all(in: await phrases.text()).count
+            overlay.post(count == 1 ? "Exported 1 sentence" : "Exported \(count.formatted()) sentences", opening: .finder(destination))
             if typing.phrasePrompt?.isFinished == true {
                 session.stopRecordingPhrases()
                 haptics.play(.structure)

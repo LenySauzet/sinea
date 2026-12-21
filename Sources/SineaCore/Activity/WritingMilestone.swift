@@ -1,35 +1,29 @@
-public enum WritingMilestone: CaseIterable, Sendable {
-    case page
-    case essay
+public enum WritingMilestone: Equatable, Sendable {
+    case bookPages
+    case magazineArticle
     case shortStory
-    case novella
-    case novel
+    case shortNovel
+    case novels(Int)
+
+    private static let wordsPerNovel = 90_000
+    private static let fixedRungs: [WritingMilestone] = [.bookPages, .magazineArticle, .shortStory, .shortNovel]
 
     public var words: Int {
         switch self {
-        case .page: 250
-        case .essay: 1_500
-        case .shortStory: 7_500
-        case .novella: 30_000
-        case .novel: 80_000
+        case .bookPages: 1_000
+        case .magazineArticle: 5_000
+        case .shortStory: 10_000
+        case .shortNovel: 40_000
+        case .novels(let count): count * Self.wordsPerNovel
         }
     }
 
     public static func reached(by words: Int) -> WritingMilestone? {
-        allCases.last { words >= $0.words }
+        ladder(upTo: words).last
     }
 
-    public static func next(after words: Int) -> WritingMilestone? {
-        allCases.first { words < $0.words }
-    }
-
-    public static func equivalent(of words: Int) -> (milestone: WritingMilestone, count: Double)? {
-        reached(by: words).map { ($0, Double(words) / Double($0.words)) }
-    }
-
-    public static func progress(towardNextAfter words: Int) -> Double? {
-        guard let next = next(after: words) else { return nil }
-        let floor = reached(by: words)?.words ?? 0
-        return Double(words - floor) / Double(next.words - floor)
+    public static func ladder(upTo words: Int) -> [WritingMilestone] {
+        let novels = words / wordsPerNovel
+        return fixedRungs.filter { words >= $0.words } + (0..<novels).map { .novels($0 + 1) }
     }
 }

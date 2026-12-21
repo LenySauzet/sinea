@@ -4,5 +4,5 @@ struct HubActions {
     var exportRecordings: () -> Void = {}
     var showWelcome: () -> Void = {}
     var isPracticing: () -> Bool = { false }
-    var hasRecordings: () -> Bool = { false }
+    var loadPractice: () async -> PracticeProgress = { PracticeProgress(total: 0, records: []) }
 }

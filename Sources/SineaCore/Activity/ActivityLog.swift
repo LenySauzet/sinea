@@ -55,8 +55,10 @@ public struct ActivityLog: Codable, Equatable, Sendable {
         guard weeks > 0 else { return ActivityGrid(weeks: []) }
         let offsetInWeek = (last.weekday - firstWeekday + 7) % 7
         let start = last.advanced(by: -offsetInWeek - (weeks - 1) * 7)
+        let thresholds = ActivityGrid.thresholds(forDailyWords: days.values.map(\.words))
         let cells = (start...last).map { day in
-            ActivityGrid.Cell(day: day, words: self[day].words, level: ActivityGrid.level(forWords: self[day].words))
+            ActivityGrid.Cell(
+                day: day, words: self[day].words, level: ActivityGrid.level(forWords: self[day].words, thresholds: thresholds))
         }
         return ActivityGrid(weeks: stride(from: 0, to: cells.count, by: 7).map { Array(cells[$0..<min($0 + 7, cells.count)]) })
     }

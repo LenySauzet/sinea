@@ -9,7 +9,7 @@ public struct PersonalModel: Sendable, Codable, Equatable {
     static let traceSampleCount = 32
     private static let tracesPerWord = 3
 
-    private var wordCounts: [String: Int] = [:]
+    public private(set) var wordCounts: [String: Int] = [:]
     private var pairCounts: [String: Int] = [:]
     private var traces: [String: [[Point]]] = [:]
 
@@ -38,6 +38,13 @@ public struct PersonalModel: Sendable, Codable, Equatable {
         var remembered = traces[word, default: []]
         remembered.append(Polyline.resample(trace, count: Self.traceSampleCount))
         traces[word] = Array(remembered.suffix(Self.tracesPerWord))
+    }
+
+    public mutating func forget(_ word: String) {
+        let word = word.lowercased()
+        wordCounts[word] = nil
+        pairCounts = pairCounts.filter { !$0.key.split(separator: " ").contains { $0 == word } }
+        traces = traces.filter { $0.key.lowercased() != word }
     }
 
     var rememberedTraces: some Sequence<RememberedTrace> {

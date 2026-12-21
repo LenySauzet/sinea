@@ -41,7 +41,7 @@ struct ActivityLogTests {
 
     @Test func gridStartsOnTheFirstWeekdayAndStopsToday() throws {
         var log = ActivityLog()
-        log.add(ActivityTotals(words: 160), on: today)
+        log.add(ActivityTotals(words: 320), on: today)
         let grid = log.grid(endingOn: today, weeks: 20, firstWeekday: 2)
         #expect(grid.weeks.count == 20)
         #expect(grid.weeks.dropLast().allSatisfy { $0.count == 7 })
@@ -58,8 +58,12 @@ struct ActivityLogTests {
             ])
     }
 
-    @Test func levelsFollowFixedBands() {
-        #expect([0, 1, 49, 50, 149, 150, 299, 300, 5_000].map(ActivityGrid.level(forWords:)) == [0, 1, 1, 2, 2, 3, 3, 4, 4])
+    @Test func levelsFollowFixedBandsUntilThereAreThirtyActiveDays() {
+        #expect([0, 1, 99, 100, 299, 300, 699, 700, 5_000].map { ActivityGrid.level(forWords: $0) } == [0, 1, 1, 2, 2, 3, 3, 4, 4])
+        #expect(ActivityGrid.thresholds(forDailyWords: Array(repeating: 2_000, count: 29)) == ActivityGrid.defaultThresholds)
+        let busy = ActivityGrid.thresholds(forDailyWords: (1...30).map { $0 * 100 } + [0, 0])
+        #expect(busy == [1, 385, 1_157, 2_700])
+        #expect(ActivityGrid.thresholds(forDailyWords: Array(repeating: 1, count: 40)) == [1, 2, 3, 4])
     }
 
     @Test func personalBestsPickTheBestQualifyingDay() {
