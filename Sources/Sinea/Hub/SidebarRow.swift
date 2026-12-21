@@ -9,8 +9,6 @@ struct SidebarRow: View {
     var isCollapsed = false
     var width: CGFloat?
     let action: () -> Void
-    @State private var bounces = 0
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         Button(action: action) {
@@ -18,7 +16,6 @@ struct SidebarRow: View {
                 Image(systemName: symbol)
                     .font(.system(size: Metrics.Hub.sidebarSymbol, weight: .regular))
                     .foregroundStyle(isSelected ? AnyShapeStyle(Palette.Signal.accentText) : AnyShapeStyle(.primary))
-                    .symbolEffect(.bounce.down, options: .nonRepeating, value: bounces)
                     .frame(width: Metrics.Hub.sidebarSymbolWidth)
                 HStack(spacing: 10) {
                     Text(title)
@@ -41,8 +38,5 @@ struct SidebarRow: View {
         .sidebarSelectionSource(isSelected)
         .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
-        .onChange(of: isSelected) {
-            if isSelected && !reduceMotion { bounces += 1 }
-        }
     }
 }
