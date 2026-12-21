@@ -8,4 +8,5 @@ struct OverlayActions {
     let placeCaret: (Int) -> Void
     let exportRecordings: () -> Void
     let menu: (_ openSettings: @escaping () -> Void) -> [MenuItem]
+    let followNotice: (_ destination: PillNotice.Destination, _ openSettings: @escaping () -> Void) -> Void
 }

@@ -78,7 +78,7 @@ struct AppMenuTests {
     }
 
     @Test func theKeyboardItemCarriesTheRealShortcut() {
-        let write = AppMenu(state: AppMenu.State(shortcut: .shiftCommandSpace), actions: AppMenu.Actions()).items.first
+        let write = AppMenu(state: AppMenu.State(shortcut: Shortcut(legacy: "shiftCommandSpace")), actions: AppMenu.Actions()).items.first
         #expect(write?.title == "Open Keyboard")
         #expect(write?.shortcut?.key == .space)
         #expect(write?.shortcut?.modifiers == [.shift, .command])
@@ -96,5 +96,31 @@ struct AppMenuTests {
         #expect(toggled == 1)
         let paused = AppMenu(state: AppMenu.State(isPaused: true), actions: actions).items.first { $0.id == "pause" }
         #expect(paused?.title == "Resume Sinea")
+    }
+
+    @Test func theStatusFollowsTheSpecifiedPriority() {
+        let actions = AppMenu.Actions()
+        #expect(
+            AppMenu(state: AppMenu.State(attention: .pasting, hotKeyFailed: true), actions: actions).status?.fixTitle == "Fix in Settings…")
+        let trackpadAndShortcut = AppMenu(state: AppMenu.State(attention: .trackpadContacts, hotKeyFailed: true), actions: actions)
+        #expect(trackpadAndShortcut.status?.message == "⌥ Space isn’t working")
+        #expect(
+            AppMenu(state: AppMenu.State(attention: .trackpadContacts), actions: actions).status?.message
+                == "Trackpad gestures aren’t available")
+        #expect(AppMenu(state: AppMenu.State(shortcut: nil, hotKeyFailed: true), actions: actions).status == nil)
+    }
+
+    @Test func theStatusLineCarriesAColouredWarningSymbol() {
+        let status = AppMenu(state: AppMenu.State(attention: .pasting), actions: AppMenu.Actions()).items.first
+        #expect(status?.systemImage == Symbol.attention)
+        #expect(status?.tint != nil)
+        #expect(status?.image?.isTemplate == false)
+        let plain = MenuItem(id: "plain", systemImage: Symbol.attention, kind: .note)
+        #expect(plain.image?.isTemplate == true)
+    }
+
+    @Test func withoutAShortcutTheKeyboardItemHasNoKeyEquivalent() {
+        let write = AppMenu(state: AppMenu.State(shortcut: nil), actions: AppMenu.Actions()).items.first
+        #expect(write?.shortcut == nil)
     }
 }

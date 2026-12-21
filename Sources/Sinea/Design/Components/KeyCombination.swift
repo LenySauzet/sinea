@@ -9,8 +9,8 @@ struct KeyCombination: View {
         self.keys = keys
     }
 
-    init(_ shortcut: Shortcut) {
-        keys = shortcut.keys
+    init(_ shortcut: Shortcut?) {
+        keys = shortcut?.keys ?? []
     }
 
     var body: some View {

@@ -18,21 +18,19 @@ final class SettingsStore {
         static let detectsLanguage = "detectsLanguage"
         static let learnsFromWriting = "recordsTraces"
         static let tracesPhrases = "tracesPhrases"
+        static let learnsWords = "learnsWords"
     }
 
     var language: Language {
-        didSet {
-            defaults.set(language.rawValue, forKey: Key.language)
-            layout = language.defaultLayout
-        }
+        didSet { defaults.set(language.rawValue, forKey: Key.language) }
     }
 
     var layout: LayoutID {
         didSet { defaults.set(layout.rawValue, forKey: Key.layout) }
     }
 
-    var shortcut: Shortcut {
-        didSet { defaults.set(shortcut.rawValue, forKey: Key.shortcut) }
+    var shortcut: Shortcut? {
+        didSet { defaults.set(shortcut.flatMap { try? JSONEncoder().encode($0) } ?? Data(), forKey: Key.shortcut) }
     }
 
     var customWords: [String] {
@@ -67,6 +65,10 @@ final class SettingsStore {
         didSet { defaults.set(learnsFromWriting, forKey: Key.learnsFromWriting) }
     }
 
+    var learnsWords: Bool {
+        didSet { defaults.set(learnsWords, forKey: Key.learnsWords) }
+    }
+
     var tracesPhrases: Bool {
         didSet { defaults.set(tracesPhrases, forKey: Key.tracesPhrases) }
     }
@@ -85,7 +87,7 @@ final class SettingsStore {
         self.defaults = defaults
         language = defaults.string(forKey: Key.language).flatMap(Language.init(rawValue:)) ?? .french
         layout = defaults.string(forKey: Key.layout).flatMap(LayoutID.init(rawValue:)) ?? .azerty
-        shortcut = defaults.string(forKey: Key.shortcut).flatMap(Shortcut.init(rawValue:)) ?? .optionSpace
+        shortcut = Self.shortcut(from: defaults.object(forKey: Key.shortcut))
         customWords = defaults.stringArray(forKey: Key.customWords) ?? []
         showsPill = defaults.object(forKey: Key.showsPill) as? Bool ?? true
         showsMenuBarItem = defaults.object(forKey: Key.showsMenuBarItem) as? Bool ?? true
@@ -95,7 +97,16 @@ final class SettingsStore {
         detectsLanguage = defaults.object(forKey: Key.detectsLanguage) as? Bool ?? true
         learnsFromWriting = defaults.object(forKey: Key.learnsFromWriting) as? Bool ?? true
         tracesPhrases = defaults.object(forKey: Key.tracesPhrases) as? Bool ?? true
+        learnsWords = defaults.object(forKey: Key.learnsWords) as? Bool ?? true
         textShortcuts = defaults.data(forKey: Key.textShortcuts).flatMap { try? JSONDecoder().decode([TextShortcut].self, from: $0) } ?? []
+    }
+
+    private static func shortcut(from stored: Any?) -> Shortcut? {
+        switch stored {
+        case let data as Data: try? JSONDecoder().decode(Shortcut.self, from: data)
+        case let name as String: Shortcut(legacy: name) ?? .optionSpace
+        default: .optionSpace
+        }
     }
 
     func addCustomWord(_ word: String) {
@@ -126,6 +137,13 @@ extension Language {
     var title: String {
         switch self {
         case .french: "French"
+        case .english: "English"
+        }
+    }
+
+    var nativeTitle: String {
+        switch self {
+        case .french: "Français"
         case .english: "English"
         }
     }

@@ -1,10 +1,15 @@
 import SwiftUI
 
 struct AboutSettings: View {
+    let openHelp: () -> Void
+
+    private var info: [String: Any] {
+        Bundle.main.infoDictionary ?? [:]
+    }
+
     private var version: String {
-        let info = Bundle.main.infoDictionary
-        let short = info?["CFBundleShortVersionString"] as? String ?? "0.1.0"
-        let build = info?["CFBundleVersion"] as? String ?? "1"
+        let short = info["CFBundleShortVersionString"] as? String ?? "0.1.0"
+        let build = info["CFBundleVersion"] as? String ?? "1"
         return "Version \(short) (\(build))"
     }
 
@@ -17,17 +22,47 @@ struct AboutSettings: View {
                         .frame(width: 96, height: 96)
                         .accessibilityHidden(true)
                     Text("Sinea").textRole(.title)
-                    Text(version).textRole(.caption).foregroundStyle(.secondary).textSelection(.enabled)
-                    Text("Write by swiping on your trackpad.").foregroundStyle(.secondary)
+                    Text(version).textRole(.caption).foregroundStyle(Palette.Ink.secondary).textSelection(.enabled)
+                    Text("Write by swiping on your trackpad.").foregroundStyle(Palette.Ink.secondary)
+                    Button("Sinea Help", action: openHelp)
+                        .padding(.top, Space.s)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Space.l)
+            }
+            Section("Acknowledgements") {
+                credit(
+                    "Tatoeba", url: "https://tatoeba.org",
+                    detail: "French sentences for whole-sentence tracing, by the Tatoeba contributors. CC BY 2.0 FR.")
+                credit(
+                    "OpenSubtitles, via OPUS", url: "https://opus.nlpl.eu/OpenSubtitles/corpus/version/OpenSubtitles",
+                    detail: "French subtitles for the sentence model. P. Lison and J. Tiedemann, LREC 2016.")
+                credit(
+                    "FrequencyWords", url: "https://github.com/hermitdave/FrequencyWords",
+                    detail: "English and French word lists, by Hermit Dave. CC BY-SA 4.0.")
+            }
+            Section {
+                credit(
+                    "Licence", url: "https://polyformproject.org/licenses/noncommercial/1.0.0",
+                    detail: "PolyForm Noncommercial 1.0.0. Word lists keep their own licence.")
             } footer: {
-                Text("Licence: PolyForm Noncommercial 1.0.0 · © 2026")
+                Text("© 2026")
                     .textRole(.caption)
-                    .foregroundStyle(.secondary)
+                    .foregroundStyle(Palette.Ink.tertiary)
                     .frame(maxWidth: .infinity)
             }
+        }
+    }
+
+    private func credit(_ title: String, url: String, detail: String) -> some View {
+        LabeledContent {
+            if let link = URL(string: url) {
+                Link(destination: link) { Image(systemName: "arrow.up.right.square") }
+                    .accessibilityLabel("Open \(title) website")
+            }
+        } label: {
+            Text(title)
+            Text(detail)
         }
     }
 }

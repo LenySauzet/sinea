@@ -37,6 +37,7 @@ final class OverlayController: NSObject {
     private var actionsAfterFlow: [() -> Void] = []
 
     var menuItems: (_ openSettings: @escaping () -> Void) -> [MenuItem] = { _ in [] }
+    var openHub: (HubSection) -> Void = { _ in }
 
     init(
         settings: SettingsStore, permissions: PermissionCenter, decoders: DecoderStore, personal: PersonalStore, history: HistoryStore,
@@ -74,7 +75,8 @@ final class OverlayController: NSObject {
                     select: { [weak self] range in self?.session.select(range) },
                     placeCaret: { [weak self] offset in self?.session.placeGlidingCaret(at: offset) },
                     exportRecordings: { [weak self] in self?.exportRecordings() },
-                    menu: { [weak self] openSettings in self?.menuItems(openSettings) ?? [] }
+                    menu: { [weak self] openSettings in self?.menuItems(openSettings) ?? [] },
+                    followNotice: { [weak self] destination, openSettings in self?.follow(destination, openSettings: openSettings) }
                 )
             ))
         capture.handler = self
@@ -201,7 +203,7 @@ final class OverlayController: NSObject {
         if session.isRecordingPhrases {
             session.stopRecordingPhrases()
         } else if let reason = permissions.availability(of: .recordPhrases).reason {
-            overlay.post(reason)
+            overlay.post(reason, opening: settings.learnsFromWriting ? .hub(.practice) : .settings(.privacy))
         } else {
             Task {
                 await session.startRecordingPhrases()
@@ -218,6 +220,8 @@ final class OverlayController: NSObject {
         guard savePanel.runModal() == .OK, let destination = savePanel.url else { return }
         Task {
             await phrases.copy(to: destination)
+            let sentences = await phrases.text().split(whereSeparator: \.isNewline).count
+            overlay.post("Exported \(sentences.formatted()) \(sentences == 1 ? "sentence" : "sentences")", opening: .finder(destination))
             if typing.phrasePrompt?.isFinished == true {
                 session.stopRecordingPhrases()
                 haptics.play(.structure)
@@ -225,9 +229,23 @@ final class OverlayController: NSObject {
         }
     }
 
+    func post(_ text: String, opening destination: PillNotice.Destination? = nil) {
+        overlay.post(text, opening: destination)
+    }
+
     func reinsert(_ text: String) {
         close()
         Task { await delivery.insert(text) }
+    }
+
+    private func follow(_ destination: PillNotice.Destination, openSettings: () -> Void) {
+        switch destination {
+        case .settings(let tab):
+            tab.select()
+            openSettings()
+        case .hub(let section): openHub(section)
+        case .finder(let url): NSWorkspace.shared.activateFileViewerSelecting([url])
+        }
     }
 
     private func importSelection() {
@@ -288,7 +306,7 @@ final class OverlayController: NSObject {
             session.refresh()
         }
         draftBeforeSelection = nil
-        if settings.learnsFromWriting { personal.learn(from: text) }
+        if settings.learnsFromWriting, settings.learnsWords { personal.learn(from: text) }
         delivery.send(text, allowsRevision: revising, tally: tally, confirmedAt: confirmedAt)
     }
 

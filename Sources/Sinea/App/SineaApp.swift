@@ -19,7 +19,9 @@ struct SineaApp: App {
                 permissions: appDelegate.environment.permissions,
                 data: appDelegate.environment.data,
                 showWelcome: appDelegate.environment.showWelcome,
-                openHub: appDelegate.environment.openHub
+                openHub: appDelegate.environment.openHub,
+                notify: { appDelegate.environment.overlay.post($0) },
+                eraseEverything: appDelegate.environment.eraseEverything
             )
         }
     }

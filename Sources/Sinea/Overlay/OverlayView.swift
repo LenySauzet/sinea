@@ -85,7 +85,7 @@ struct OverlayView: View {
             }
             .overlay {
                 if phase != .open {
-                    InteractionArea(onClick: actions.toggle, menu: menu)
+                    InteractionArea(onClick: click, menu: menu)
                         .frame(width: Metrics.pillHoverArea.width, height: Metrics.pillSlotHeight)
                 }
             }
@@ -96,7 +96,7 @@ struct OverlayView: View {
         if overlay.isRevising {
             RevisionLabel()
         } else if let notice = overlay.notice {
-            Text(notice)
+            Text(notice.text)
                 .font(.system(size: 11.5, weight: .medium))
                 .foregroundStyle(Palette.primaryText)
                 .padding(.horizontal, Metrics.pillLabelInset)
@@ -104,11 +104,22 @@ struct OverlayView: View {
             HStack(spacing: 8) {
                 Text("Write")
                     .foregroundStyle(Palette.primaryText)
-                KeyGlyph(content: .text(settings.shortcut.title))
+                if let shortcut = settings.shortcut {
+                    KeyGlyph(content: .text(shortcut.title))
+                }
             }
             .font(.system(size: 11.5, weight: .medium))
             .padding(.leading, Metrics.pillLabelInset)
             .padding(.trailing, Metrics.pillInset)
+        }
+    }
+
+    private func click() {
+        guard let destination = overlay.notice?.destination else { return actions.toggle() }
+        overlay.notice = nil
+        actions.followNotice(destination) {
+            NSApp.activate()
+            openSettings()
         }
     }
 

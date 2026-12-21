@@ -12,6 +12,7 @@ struct MenuItem: Identifiable {
     let id: String
     var title = ""
     var systemImage: String?
+    var tint: Color?
     var shortcut: KeyboardShortcut?
     var isEnabled = true
     let kind: Kind

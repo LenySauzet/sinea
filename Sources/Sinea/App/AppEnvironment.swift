@@ -34,8 +34,11 @@ final class AppEnvironment {
         overlay = OverlayController(
             settings: settings, permissions: permissions, decoders: decoders, personal: personal, history: history, stats: stats,
             traces: traces, sends: sends, phrases: phrases, flows: flows)
-        data = DataStore(personal: personal, journals: [traces, flows, sends, phrases], history: history, stats: stats, activity: activity)
+        data = DataStore(
+            personal: personal, traces: traces, flows: flows, sends: sends, phrases: phrases, history: history, stats: stats,
+            activity: activity)
         overlay.menuItems = { [unowned self] openSettings in menuItems(surface: .pill, openSettings: openSettings) }
+        overlay.openHub = { [unowned self] section in openHub(section) }
     }
 
     func start() {
@@ -57,6 +60,9 @@ final class AppEnvironment {
             } else {
                 hotKey.register(shortcut) { overlay.toggle() }
             }
+        }
+        if hotKey.registrationFailed, let shortcut = settings.shortcut {
+            overlay.post("\(shortcut.title) is taken · click to change", opening: .settings(.general))
         }
         observe({ [settings] in settings.showsPill }) { [overlay] _ in
             overlay.applyPillVisibility()
@@ -111,10 +117,16 @@ final class AppEnvironment {
         return AppMenu(state: state, actions: actions, surface: surface).items
     }
 
+    func eraseEverything() {
+        data.erase(Set(DataCategory.allCases))
+        data.flush()
+        try? FileManager.default.removeItem(at: data.directory)
+        if let domain = Bundle.main.bundleIdentifier { UserDefaults.standard.removePersistentDomain(forName: domain) }
+        NSApp.terminate(nil)
+    }
+
     func flushWrites() {
-        for journal in [traces, sends, phrases, flows] { journal.flush() }
-        personal.flush()
-        activity.flush()
+        data.flush()
     }
 
     private var hubActions: HubActions {

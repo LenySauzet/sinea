@@ -28,7 +28,7 @@ final class WidgetStage {
                 guard let glide = typing.caretGlide else { return }
                 let range = glide.selectionAnchor.map { min($0, offset)..<max($0, offset) } ?? offset..<offset
                 if typing.draft.selection != range { typing.draft.select(range) }
-            }, exportRecordings: {}, menu: { _ in [] })
+            }, exportRecordings: {}, menu: { _ in [] }, followNotice: { _, _ in })
         view = NSHostingView(
             rootView: AnyView(
                 OverlayView(overlay: overlay, typing: typing, settings: settings, actions: actions).background(Color(white: 0.3))))
