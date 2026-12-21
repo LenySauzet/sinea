@@ -42,7 +42,7 @@ struct OverlayView: View {
                     .allowsHitTesting(false)
             }
             .frame(height: phase == .open ? nil : Metrics.pillSlotHeight)
-            .padding(.bottom, phase == .open ? Metrics.screenMargin : Metrics.pillMargin + overlay.dockLift)
+            .padding(.bottom, (phase == .open ? Metrics.screenMargin : Metrics.pillMargin) + overlay.dockLift)
             .animation(overlay.isOpen ? Motion.morph : Motion.settle, value: phase)
             .animation(Motion.settle, value: overlay.draftHeight)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)

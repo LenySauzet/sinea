@@ -34,7 +34,7 @@ struct PanelGeometryTests {
 
     @Test func coversThePanelAndItsHintBar() {
         let geometry = PanelGeometry(windowFrame: NSRect(x: 0, y: 20, width: 800, height: 600), layout: layout)
-        let panel = geometry.panelFrame(draftHeight: 40)
+        let panel = geometry.panelFrame(draftHeight: 40, lift: 0)
         let size = Metrics.panelSize(layout, draftHeight: 40)
         #expect(panel.minY == 20 + Metrics.screenMargin)
         #expect(panel.width == size.width)
@@ -50,6 +50,6 @@ struct PanelGeometryTests {
             width: Metrics.keyboardSize(layout).width,
             height: Metrics.keyboardSize(layout).height
         )
-        #expect(keyboard.contains(geometry.keyboardHome))
+        #expect(keyboard.contains(geometry.keyboardHome(lift: 0)))
     }
 }

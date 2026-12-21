@@ -178,7 +178,7 @@ final class OverlayController: NSObject {
         session.refresh()
         if centeringPointer {
             pointerBeforeOpening = NSEvent.mouseLocation
-            glidePointer(to: geometry.keyboardHome)
+            glidePointer(to: geometry.keyboardHome(lift: overlay.dockLift))
         }
         pointerDidMove()
     }
@@ -429,7 +429,7 @@ final class OverlayController: NSObject {
     }
 
     private var panelFrame: NSRect {
-        geometry.panelFrame(draftHeight: overlay.draftHeight)
+        geometry.panelFrame(draftHeight: overlay.draftHeight, lift: overlay.dockLift)
     }
 
     private func place() {

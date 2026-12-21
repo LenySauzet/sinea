@@ -15,14 +15,15 @@ struct PanelGeometry {
         return NSRect(x: windowFrame.midX - area.width / 2, y: windowFrame.minY + lift, width: area.width, height: area.height)
     }
 
-    func panelFrame(draftHeight: CGFloat) -> NSRect {
+    func panelFrame(draftHeight: CGFloat, lift: CGFloat) -> NSRect {
         let size = Metrics.panelSize(layout, draftHeight: draftHeight)
         let height = size.height + Metrics.islandGap + Metrics.pillSlotHeight
-        return NSRect(x: windowFrame.midX - size.width / 2, y: windowFrame.minY + Metrics.screenMargin, width: size.width, height: height)
+        return NSRect(
+            x: windowFrame.midX - size.width / 2, y: windowFrame.minY + Metrics.screenMargin + lift, width: size.width, height: height)
     }
 
-    var keyboardHome: NSPoint {
-        let keyboardTop = windowFrame.minY + Metrics.screenMargin + Metrics.panelPadding + Metrics.keyboardSize(layout).height
+    func keyboardHome(lift: CGFloat) -> NSPoint {
+        let keyboardTop = windowFrame.minY + lift + Metrics.screenMargin + Metrics.panelPadding + Metrics.keyboardSize(layout).height
         return NSPoint(x: windowFrame.midX, y: keyboardTop - Metrics.keyPitch * 1.5)
     }
 }
