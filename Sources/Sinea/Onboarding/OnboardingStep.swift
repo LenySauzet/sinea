@@ -26,7 +26,7 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Comparable {
         case .trackpad: "Rest three fingers on the trackpad, then swipe down."
         case .firstSentence: "Touch the first letter, slide through the others, lift.\nWhen it’s all there, swipe up with two fingers."
         case .summon: "Use the shortcut or the gesture, in any app."
-        case .done: "Press ⌥ Space or swipe down with three fingers,\nin any app, whenever you want to write."
+        case .done: Self.readyMessage(shortcut: .optionSpace, opensWithSwipe: true)
         }
     }
 
@@ -38,21 +38,49 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Comparable {
         }
     }
 
-    var quietTitle: String? {
+    var readsContacts: Bool {
         switch self {
-        case .permissions: "Set Up Later"
-        case .trackpad: "Skip"
-        case .firstSentence: "Try Again"
-        default: nil
+        case .permissions, .trackpad, .firstSentence: true
+        case .welcome, .summon, .done: false
         }
     }
 
-    var next: OnboardingStep? {
-        OnboardingStep(rawValue: rawValue + 1)
+    var resumeTitle: String {
+        switch self {
+        case .permissions: "Typing into apps"
+        case .trackpad: "Trackpad check"
+        case .firstSentence: "First sentence"
+        case .summon: "Shortcut and startup"
+        case .welcome, .done: title
+        }
     }
 
-    var previous: OnboardingStep? {
-        OnboardingStep(rawValue: rawValue - 1)
+    var resumeDetail: String {
+        switch self {
+        case .permissions: "Let Sinea paste what you send instead of copying it"
+        case .trackpad: "Make sure the three-finger swipe opens Sinea"
+        case .firstSentence: "Trace a sentence and see how Sinea cleans it up"
+        case .summon: "Choose the shortcut and open Sinea at login"
+        case .welcome, .done: message
+        }
+    }
+
+    var resumeSymbol: String {
+        switch self {
+        case .permissions: "keyboard.badge.ellipsis"
+        case .trackpad: Symbol.trackpad
+        case .firstSentence: Symbol.practice
+        case .summon: "command"
+        case .welcome, .done: Symbol.about
+        }
+    }
+
+    static let reducedTitle = "You can finish setting up any time"
+
+    static func readyMessage(shortcut: Shortcut, opensWithSwipe: Bool) -> String {
+        opensWithSwipe
+            ? "Press \(shortcut.title) or swipe down with three fingers,\nin any app, whenever you want to write."
+            : "Press \(shortcut.title) in any app,\nwhenever you want to write."
     }
 
     static func < (lhs: OnboardingStep, rhs: OnboardingStep) -> Bool {

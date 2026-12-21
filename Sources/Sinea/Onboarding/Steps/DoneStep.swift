@@ -6,31 +6,32 @@ struct DoneStep: View {
     let openHub: (HubSection) -> Void
 
     var body: some View {
-        Card(padding: 0) {
-            VStack(spacing: 0) {
-                row(.practice, detail: "A few sentences a day build speed and accuracy")
-                Divider().padding(.leading, Space.l)
-                row(.gestures, detail: "Every swipe, tap and key, with a short demo")
+        VStack(spacing: Space.l) {
+            if model.isReduced {
+                rows(
+                    model.skippedSteps.map { step in
+                        (step.resumeSymbol, step.resumeTitle, step.resumeDetail, { model.resume(step) })
+                    })
+            } else {
+                if let sentence = model.firstSentence {
+                    KeepsakeCard(sentence: sentence)
+                }
+                rows([
+                    (Symbol.practice, HubSection.practice.title, "A few sentences a day build speed and accuracy", { openHub(.practice) }),
+                    (Symbol.gestures, HubSection.gestures.title, "Every swipe, tap and key, with a short demo", { openHub(.gestures) }),
+                ])
             }
         }
     }
 
-    private func row(_ section: HubSection, detail: String) -> some View {
-        Button {
-            openHub(section)
-        } label: {
-            HStack(spacing: Space.m) {
-                Image(systemName: section.symbol).frame(width: 20).foregroundStyle(Palette.Ink.secondary)
-                VStack(alignment: .leading, spacing: Space.xxs) {
-                    Text(section.title).textRole(.headline).foregroundStyle(Palette.Ink.primary)
-                    Text(detail).textRole(.callout).foregroundStyle(Palette.Ink.secondary)
-                }
-                Spacer()
-                Image(systemName: "chevron.right").foregroundStyle(Palette.Ink.tertiary)
+    private func rows(_ items: [(symbol: String, title: String, detail: String, action: () -> Void)]) -> some View {
+        VStack(spacing: 0) {
+            ForEach(Array(items.enumerated()), id: \.offset) { index, item in
+                if index > 0 { Divider().overlay(Palette.Line.separator).padding(.leading, 50) }
+                LinkRow(symbol: item.symbol, title: item.title, detail: item.detail, action: item.action)
             }
-            .padding(Space.l)
-            .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Palette.Surface.card))
+        .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
     }
 }

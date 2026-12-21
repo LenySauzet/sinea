@@ -1,3 +1,4 @@
+import Foundation
 import Testing
 
 @testable import Sinea
@@ -24,16 +25,50 @@ struct OnboardingModelTests {
         #expect(!model.isDone(.trackpad))
     }
 
-    @Test func settingUpLaterLandsOnTheReducedDoneStep() {
+    @Test func skippingLandsOnTheReducedDoneStep() {
         let defaults = MemoryDefaults()
         let model = OnboardingModel(defaults: defaults)
         model.advance()
-        model.performQuietAction()
+        model.advance()
+        model.skipRemaining()
         #expect(model.step == .done)
         #expect(model.isReduced)
+        #expect(model.skippedSteps == [.trackpad, .firstSentence, .summon])
         model.advance()
         #expect(model.isFinished)
         #expect(OnboardingModel(defaults: defaults).isFinished)
+    }
+
+    @Test func settingUpTypingLaterSkipsOnlyThePermission() {
+        let model = OnboardingModel(defaults: MemoryDefaults())
+        model.advance()
+        model.skip()
+        #expect(model.step == .trackpad)
+        #expect(model.skippedSteps == [.permissions])
+        model.back()
+        #expect(model.step == .welcome)
+    }
+
+    @Test func aResumedStepReturnsToTheDoneStep() {
+        let model = OnboardingModel(defaults: MemoryDefaults())
+        model.advance()
+        model.skipRemaining()
+        model.resume(.firstSentence)
+        #expect(model.step == .firstSentence)
+        model.advance()
+        #expect(model.step == .done)
+        #expect(model.skippedSteps == [.permissions, .trackpad, .summon])
+    }
+
+    @Test func finishingEverySkippedStepRestoresTheFullDoneStep() {
+        let model = OnboardingModel(defaults: MemoryDefaults())
+        model.advance()
+        model.skip()
+        #expect(model.isReduced)
+        model.resume(.permissions)
+        model.advance()
+        #expect(!model.isReduced)
+        #expect(model.step == .trackpad)
     }
 
     @Test func showingAgainRestartsButKeepsFinishedSteps() {
@@ -51,6 +86,31 @@ struct OnboardingModelTests {
         model.isContinueBlocked = true
         model.advance()
         #expect(!model.isContinueBlocked)
+    }
+
+    @Test func theFirstSentenceIsKept() {
+        let defaults = MemoryDefaults()
+        let sentence = FirstSentence(
+            traced: "sounds good to me", sent: "Sounds good to me.", isCleaned: true, duration: 4.23, words: 4, rightFirstTime: 3,
+            date: Date(timeIntervalSince1970: 1_800_000_000))
+        OnboardingModel(defaults: defaults).record(sentence)
+        #expect(OnboardingModel(defaults: defaults).firstSentence == sentence)
+        #expect(sentence.durationText == 4.2.formatted(.number.precision(.fractionLength(1))) + " s")
+        #expect(sentence.accuracyText == "3 of 4 words right first time")
+        #expect(
+            FirstSentence(traced: "a", sent: "A.", isCleaned: true, duration: 0, words: 1, rightFirstTime: 1, date: .now).durationText
+                == nil)
+    }
+
+    @Test func theLoginItemIsOfferedOnce() {
+        let defaults = MemoryDefaults()
+        #expect(OnboardingModel(defaults: defaults).offersLoginItem())
+        #expect(!OnboardingModel(defaults: defaults).offersLoginItem())
+    }
+
+    @Test func theReadyMessageNamesTheShortcutAndOnlyAnEnabledGesture() {
+        #expect(OnboardingStep.readyMessage(shortcut: .controlOptionSpace, opensWithSwipe: true).hasPrefix("Press ⌃⌥ Space or swipe down"))
+        #expect(!OnboardingStep.readyMessage(shortcut: .optionSpace, opensWithSwipe: false).contains("swipe"))
     }
 
     @Test func peopleWhoSawTheOldWelcomeAreNotAskedAgain() {

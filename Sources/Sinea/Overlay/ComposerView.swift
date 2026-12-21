@@ -9,6 +9,7 @@ struct ComposerView: View {
     let maximumDraftHeight: CGFloat
     let departure: Departure?
     let actions: OverlayActions
+    var prompt: String?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -49,6 +50,7 @@ struct ComposerView: View {
 
     private var placeholder: String {
         if let prompt = typing.phrasePrompt { return prompt.sentence ?? "All sentences traced. Thank you for helping Sinea learn!" }
+        if let prompt { return prompt }
         return "Point at a letter, tap, trace, lift"
     }
 }

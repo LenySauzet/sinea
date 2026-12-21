@@ -2,13 +2,95 @@ import SwiftUI
 
 struct TrackpadStep: View {
     let model: OnboardingModel
-    let settings: SettingsStore
+    @Bindable var settings: SettingsStore
     let permissions: PermissionCenter
+    let check: TrackpadCheck
+    @Environment(\.appearsActive) private var appearsActive
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private var verdict: TrackpadVerdict {
+        TrackpadVerdict(
+            contacts: permissions.status(of: .trackpadContacts), opensWithSwipe: settings.opensWithSwipe, conflict: check.conflict,
+            hasSwiped: check.hasSwiped)
+    }
 
     var body: some View {
-        Well {
-            EmptyView()
+        VStack(spacing: Space.l) {
+            Well {
+                if verdict == .noTrackpad || verdict == .unavailable {
+                    Image(systemName: "rectangle.slash")
+                        .font(.system(size: 34, weight: .light))
+                        .foregroundStyle(Palette.Ink.onWellSecondary)
+                } else {
+                    TouchStage(check: check)
+                        .padding(.vertical, Space.l)
+                }
+            }
+            .frame(height: Metrics.Onboarding.stageSize.height)
+            result
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .animation(Motion.adaptive(Motion.grant, reduceMotion: reduceMotion), value: verdict)
         }
-        .frame(height: Metrics.Onboarding.stageSize.height)
+        .onChange(of: verdict.allowsContinue(hasSwiped: check.hasSwiped, hasAddressedConflict: check.hasAddressedConflict), initial: true) {
+            model.isContinueBlocked = !$1
+        }
+        .onChange(of: verdict) { previous, verdict in
+            if verdict == .works, previous != .works { Haptics { settings.playsHaptics }.play(.structure) }
+        }
+        .onChange(of: appearsActive) { if $1 { check.checkSystemGestures() } }
+        .onAppear(perform: check.checkSystemGestures)
+    }
+
+    @ViewBuilder
+    private var result: some View {
+        switch verdict {
+        case .waiting:
+            StatusLabel("Waiting for a three-finger swipe down…", status: .checking)
+                .textRole(.callout)
+        case .works:
+            StatusLabel("Three-finger swipe down works.", status: .success)
+                .textRole(.callout)
+                .symbolEffect(.bounce, options: .nonRepeating, value: reduceMotion ? false : check.hasSwiped)
+        case .shortcutOnly:
+            StatusLabel(
+                "Sinea opens with \(settings.shortcut.title). You can turn the gesture back on in Settings › Trackpad.", status: .success
+            )
+            .textRole(.callout)
+        case .noTrackpad:
+            StatusLabel(
+                "Sinea needs a Force Touch trackpad for gestures. You can still open it with \(settings.shortcut.title) and click keys.",
+                status: .neutral
+            )
+            .textRole(.callout)
+        case .unavailable:
+            StatusLabel(
+                "This version of macOS doesn’t share trackpad contacts with Sinea. Open it with \(settings.shortcut.title) and click keys.",
+                status: .warning
+            )
+            .textRole(.callout)
+        case .conflict(let conflict):
+            VStack(alignment: .leading, spacing: Space.m) {
+                StatusLabel(conflict.explanation, status: .warning)
+                    .textRole(.callout)
+                    .fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: Space.s) {
+                    Button(conflict.settingsTitle) {
+                        check.hasAddressedConflict = true
+                        NSWorkspace.shared.open(conflict.settingsURL)
+                    }
+                    .buttonStyle(.secondaryCapsule)
+                    Button("Use \(settings.shortcut.title) Instead") {
+                        check.hasAddressedConflict = true
+                        settings.opensWithSwipe = false
+                    }
+                    .buttonStyle(.secondaryCapsule)
+                    Spacer(minLength: 0)
+                    Button("Check Again", action: check.checkSystemGestures)
+                        .buttonStyle(.quiet)
+                }
+                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
+            }
+        }
     }
 }

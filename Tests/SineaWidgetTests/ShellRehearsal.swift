@@ -1,4 +1,5 @@
 import AppKit
+import SineaCore
 import SwiftUI
 import Testing
 
@@ -26,11 +27,55 @@ struct ShellRehearsal {
 
     @Test func onboarding() async {
         let fixture = ShellFixture()
-        for step in [OnboardingStep.welcome, .permissions, .trackpad, .done] {
-            fixture.onboarding.step = step
-            let window = OnboardingWindow(model: fixture.onboarding) { fixture.onboardingView }.makeWindow()
-            await ShellStage.film(window, "onboarding-\(step.rawValue)-\(step)", dark: true)
+        await film(fixture, "1-welcome")
+        fixture.onboarding.advance()
+        await film(fixture, "2-permissions")
+        await film(ShellFixture(canPostEvents: true), "2-permissions-granted", at: .permissions)
+        await film(ShellFixture(askedBefore: true), "2-permissions-still-denied", at: .permissions)
+        fixture.onboarding.advance()
+        await film(fixture, "3-trackpad") {
+            for (index, time) in stride(from: 0.0, through: 0.12, by: 0.02).enumerated() {
+                let drop = Float(index) * 0.03
+                fixture.trackpad.receive(
+                    TrackpadFrame(fingers: [Point(0.36, 0.7 - drop), Point(0.5, 0.74 - drop), Point(0.64, 0.69 - drop)], time: time))
+            }
         }
+        await film(ShellFixture(conflict: .appExpose), "3-trackpad-conflict", at: .trackpad)
+        await film(ShellFixture(trackpads: 0), "3-trackpad-none", at: .trackpad)
+        let ghost = ShellFixture()
+        ghost.settings.language = .english
+        ghost.settings.layout = .qwerty
+        ghost.sandbox.hasPlayedGhost = false
+        await film(ghost, "4-first-sentence-ghost", at: .firstSentence, settle: .milliseconds(1500))
+        fixture.onboarding.advance()
+        await film(fixture, "4-first-sentence") {
+            fixture.sandbox.typing.draft = Draft(text: "sounds good to me")
+            fixture.sandbox.send()
+            fixture.sandbox.typing.draft = Draft(text: "sounds ")
+            fixture.sandbox.typing.composing = "good"
+        }
+        fixture.onboarding.advance()
+        await film(fixture, "5-summon")
+        fixture.onboarding.advance()
+        fixture.onboarding.record(
+            FirstSentence(
+                traced: "sounds good to me", sent: "Sounds good to me.", isCleaned: true, duration: 4.2, words: 4, rightFirstTime: 4,
+                date: .now))
+        await film(fixture, "6-done")
+        let reduced = ShellFixture()
+        reduced.onboarding.advance()
+        reduced.onboarding.skipRemaining()
+        await film(reduced, "6-done-reduced")
+    }
+
+    private func film(
+        _ fixture: ShellFixture, _ name: String, at step: OnboardingStep? = nil, settle: Duration = .milliseconds(900),
+        prepare: () -> Void = {}
+    ) async {
+        if let step { fixture.onboarding.step = step }
+        let window = OnboardingWindow(model: fixture.onboarding) { fixture.onboardingView }.makeWindow()
+        prepare()
+        await ShellStage.film(window, "onboarding-\(name)", dark: true, settle: settle)
     }
 
     @Test func menuBarIcon() {

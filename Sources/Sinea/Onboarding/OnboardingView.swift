@@ -4,72 +4,98 @@ struct OnboardingView: View {
     @Bindable var model: OnboardingModel
     let settings: SettingsStore
     let permissions: PermissionCenter
+    let trackpad: TrackpadCheck
+    let sandbox: TracingSandbox
     let actions: OnboardingActions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        Group {
+        ZStack(alignment: .top) {
             if model.step == .welcome {
                 WelcomeStep(model: model, primary: primary)
+                    .transition(.opacity)
             } else {
                 frame
             }
         }
         .frame(width: Metrics.Onboarding.size.width, height: Metrics.Onboarding.size.height)
         .background(Palette.Surface.canvas)
+        .ignoresSafeArea()
         .environment(\.colorScheme, .dark)
+        .tint(Palette.Signal.accent)
         .animation(Motion.adaptive(Motion.page, reduceMotion: reduceMotion), value: model.step)
+        .onChange(of: model.step, initial: true) { _, step in
+            actions.readContacts(step.readsContacts)
+        }
+        .sheet(isPresented: $model.isConfirmingSetUpLater) {
+            SetUpLaterSheet(model: model)
+        }
     }
 
     private var frame: some View {
         VStack(spacing: 0) {
             StepIndicator(model: model)
                 .frame(height: Metrics.Onboarding.topBarHeight)
-            VStack(spacing: Space.s) {
-                Text(model.step.title)
-                    .textRole(.display)
-                    .foregroundStyle(Palette.Ink.primary)
-                    .accessibilityAddTraits(.isHeader)
-                Text(model.step.message)
-                    .textRole(.bodyLarge)
-                    .foregroundStyle(Palette.Ink.secondary)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
+            VStack(spacing: 0) {
+                VStack(spacing: Space.s) {
+                    Text(title)
+                        .textRole(.display)
+                        .foregroundStyle(Palette.Ink.primary)
+                        .accessibilityAddTraits(.isHeader)
+                    Text(message)
+                        .textRole(.bodyLarge)
+                        .foregroundStyle(Palette.Ink.secondary)
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .padding(.top, Metrics.Onboarding.titleInset)
+                stage
+                    .frame(width: Metrics.Onboarding.contentWidth)
+                    .padding(.top, Space.xl)
+                Spacer(minLength: 0)
             }
-            .padding(.top, 20)
-            stage
-                .frame(width: Metrics.Onboarding.contentWidth)
-                .padding(.top, Space.xl)
-            Spacer(minLength: 0)
+            .id(model.step)
+            .transition(.page(reduceMotion: reduceMotion))
             footer
         }
-        .id(model.step)
-        .transition(.opacity)
+    }
+
+    private var title: String {
+        model.step == .done && model.isReduced ? OnboardingStep.reducedTitle : model.step.title
+    }
+
+    private var message: String {
+        model.step == .done
+            ? OnboardingStep.readyMessage(shortcut: settings.shortcut, opensWithSwipe: settings.opensWithSwipe)
+            : model.step.message
     }
 
     @ViewBuilder
     private var stage: some View {
         switch model.step {
         case .welcome: EmptyView()
-        case .permissions: PermissionsStep(model: model, permissions: permissions)
-        case .trackpad: TrackpadStep(model: model, settings: settings, permissions: permissions)
-        case .firstSentence: FirstSentenceStep(model: model, settings: settings)
-        case .summon: SummonStep(settings: settings, permissions: permissions)
-        case .done: DoneStep(model: model, settings: settings, openHub: actions.openHub)
+        case .permissions: PermissionsStep(model: model, settings: settings, permissions: permissions, trackpad: trackpad)
+        case .trackpad: TrackpadStep(model: model, settings: settings, permissions: permissions, check: trackpad)
+        case .firstSentence:
+            FirstSentenceStep(model: model, settings: settings, permissions: permissions, sandbox: sandbox, trackpad: trackpad)
+        case .summon: SummonStep(model: model, settings: settings, permissions: permissions, isKeyboardOpen: actions.isKeyboardOpen)
+        case .done: DoneStep(model: model, settings: settings, openHub: openHub)
         }
     }
 
     private var footer: some View {
         HStack(spacing: Space.m) {
-            Button("Back", action: model.back)
-                .buttonStyle(.quiet)
+            if model.step != .done {
+                Button("Back", action: model.back)
+                    .buttonStyle(.quiet)
+            }
             Spacer()
-            if let quiet = model.step.quietTitle {
-                Button(quiet, action: model.performQuietAction)
+            if let quiet = quietAction {
+                Button(quiet.title, action: quiet.perform)
                     .buttonStyle(.quiet)
             }
             Button(model.step.primaryTitle, action: primary)
-                .buttonStyle(.primaryCapsule)
+                .buttonStyle(CapsuleButtonStyle(kind: .primary, minWidth: model.step == .done ? 120 : 0))
                 .keyboardShortcut(.defaultAction)
                 .disabled(model.isContinueBlocked)
         }
@@ -77,12 +103,29 @@ struct OnboardingView: View {
         .padding(.bottom, Metrics.Onboarding.footerInset.height)
     }
 
-    private func primary() {
-        if model.step == .done {
-            model.advance()
-            actions.startWriting()
-        } else {
-            model.advance()
+    private var quietAction: (title: String, perform: () -> Void)? {
+        switch model.step {
+        case .permissions where !permissions.status(of: .pasting).isGranted:
+            ("Set Up Later", { model.isConfirmingSetUpLater = true })
+        case .trackpad:
+            ("Skip", model.skipRemaining)
+        case .firstSentence where sandbox.traced != nil:
+            ("Try Again", sandbox.tryAgain)
+        case .firstSentence where model.firstSentence == nil:
+            ("Skip", model.skipRemaining)
+        default:
+            nil
         }
+    }
+
+    private func openHub(_ section: HubSection) {
+        model.advance()
+        actions.openHub(section)
+    }
+
+    private func primary() {
+        let finishes = model.step == .done
+        model.advance()
+        if finishes { actions.startWriting() }
     }
 }

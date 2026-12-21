@@ -6,12 +6,12 @@ import SwiftUI
 enum ShellStage {
     nonisolated static let output = WidgetStage.output
 
-    static func film(_ window: NSWindow, _ name: String, dark: Bool) async {
+    static func film(_ window: NSWindow, _ name: String, dark: Bool, settle: Duration = .milliseconds(900)) async {
         _ = NSApplication.shared
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
         window.orderFrontRegardless()
-        try? await Task.sleep(for: .milliseconds(900))
+        try? await Task.sleep(for: settle)
         guard let frame = window.contentView?.superview else { return }
         frame.layoutSubtreeIfNeeded()
         let base = frame.bitmapImageRepForCachingDisplay(in: frame.bounds)!

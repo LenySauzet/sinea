@@ -38,6 +38,10 @@ final class OverlayController: NSObject {
 
     var menuItems: (_ openSettings: @escaping () -> Void) -> [MenuItem] = { _ in [] }
 
+    var contactObserver: ((TrackpadFrame) -> Void)? {
+        didSet { applyTrackpadReading() }
+    }
+
     init(
         settings: SettingsStore, permissions: PermissionCenter, decoders: DecoderStore, personal: PersonalStore, history: HistoryStore,
         stats: StatsStore, traces: Journal, sends: Journal, phrases: Journal, flows: Journal
@@ -125,7 +129,7 @@ final class OverlayController: NSObject {
     }
 
     func applyTrackpadReading() {
-        if overlay.isOpen || opensWithSwipe {
+        if overlay.isOpen || opensWithSwipe || contactObserver != nil {
             trackpad.start()
         } else {
             trackpad.stop()
@@ -306,6 +310,10 @@ final class OverlayController: NSObject {
     }
 
     private func receive(_ frame: TrackpadFrame) {
+        if let contactObserver, !overlay.isOpen {
+            contactObserver(frame)
+            return
+        }
         if opensWithSwipe, previousFingerCount < openingSwipe.fingerCount, frame.fingers.count >= openingSwipe.fingerCount {
             gestureBelongsToSystem = !overlay.isOpen && SystemOverview.isShowing
         }

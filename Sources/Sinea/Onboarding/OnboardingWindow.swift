@@ -6,6 +6,7 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
     let model: OnboardingModel
     private let makeView: () -> OnboardingView
     private(set) var window: NSWindow?
+    var didClose: () -> Void = {}
 
     init(model: OnboardingModel, makeView: @escaping () -> OnboardingView) {
         self.model = model
@@ -35,10 +36,13 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         window = nil
+        didClose()
     }
 
     func makeWindow() -> NSWindow {
-        let window = NSWindow(contentViewController: NSHostingController(rootView: makeView()))
+        let hosting = NSHostingController(rootView: makeView())
+        hosting.sizingOptions = []
+        let window = NSWindow(contentViewController: hosting)
         window.identifier = Self.identifier
         window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
@@ -46,6 +50,7 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
         window.title = "Welcome to Sinea"
         window.appearance = NSAppearance(named: .darkAqua)
         window.backgroundColor = NSColor(Palette.Surface.canvas)
+        window.setContentSize(Metrics.Onboarding.size)
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.delegate = self

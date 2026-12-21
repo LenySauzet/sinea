@@ -18,8 +18,10 @@ final class ShellFixture {
     let data: DataStore
     let hub = HubModel(defaults: MemoryDefaults())
     let onboarding = OnboardingModel(defaults: MemoryDefaults())
+    let trackpad: TrackpadCheck
+    let sandbox: TracingSandbox
 
-    init(canPostEvents: Bool = false) {
+    init(canPostEvents: Bool = false, askedBefore: Bool = false, trackpads: Int = 1, conflict: TrackpadConflict? = nil) {
         activity = ActivityStore(directory: directory)
         stats = StatsStore(activity: activity, defaults: MemoryDefaults())
         personal = PersonalStore(directory: directory)
@@ -28,7 +30,7 @@ final class ShellFixture {
             requestPostEvents: {},
             isAccessibilityTrusted: { canPostEvents },
             requestAccessibilityTrust: {},
-            trackpadCount: { 1 },
+            trackpadCount: { trackpads },
             assistant: { .available },
             hasFlowModel: { true },
             hasPhrasePrompts: { $0 == .french },
@@ -37,7 +39,15 @@ final class ShellFixture {
             open: { _ in },
             operatingSystem: OperatingSystemVersion(majorVersion: 27, minorVersion: 3, patchVersion: 0)
         )
-        permissions = PermissionCenter(settings: settings, probe: probe, defaults: MemoryDefaults())
+        let permissionDefaults = MemoryDefaults()
+        if askedBefore { permissionDefaults.set([Capability.pasting.rawValue], forKey: "askedCapabilities") }
+        permissions = PermissionCenter(settings: settings, probe: probe, defaults: permissionDefaults)
+        trackpad = TrackpadCheck { conflict }
+        let journal = Journal(name: "traces", directory: directory)
+        sandbox = TracingSandbox(
+            settings: settings, permissions: permissions, decoders: DecoderStore(), personal: personal, stats: stats, traces: journal,
+            phrases: journal, flows: journal, cleanUp: { text in text.prefix(1).uppercased() + text.dropFirst() + "." })
+        sandbox.hasPlayedGhost = true
         data = DataStore(
             directory: directory, personal: personal, journals: [Journal(name: "traces", directory: directory)], history: history,
             stats: stats, activity: activity)
@@ -55,6 +65,8 @@ final class ShellFixture {
     }
 
     var onboardingView: OnboardingView {
-        OnboardingView(model: onboarding, settings: settings, permissions: permissions, actions: OnboardingActions())
+        OnboardingView(
+            model: onboarding, settings: settings, permissions: permissions, trackpad: trackpad, sandbox: sandbox,
+            actions: OnboardingActions())
     }
 }

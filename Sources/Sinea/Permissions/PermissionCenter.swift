@@ -33,6 +33,10 @@ final class PermissionCenter {
         observers.forEach(NotificationCenter.default.removeObserver)
     }
 
+    var operatingSystem: OperatingSystemVersion {
+        probe.operatingSystem
+    }
+
     var accessibilityPaneName: String {
         SystemSettingsPane.accessibility.name(on: probe.operatingSystem)
     }

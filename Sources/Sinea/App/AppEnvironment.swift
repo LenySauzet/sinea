@@ -25,8 +25,14 @@ final class AppEnvironment {
             actions: hubActions)
     }
     private lazy var onboarding: OnboardingWindow = OnboardingWindow(model: OnboardingModel()) { [unowned self] in
-        OnboardingView(model: onboarding.model, settings: settings, permissions: permissions, actions: onboardingActions)
+        OnboardingView(
+            model: onboarding.model, settings: settings, permissions: permissions, trackpad: trackpadCheck, sandbox: tracingSandbox,
+            actions: onboardingActions)
     }
+    private lazy var trackpadCheck = TrackpadCheck()
+    private lazy var tracingSandbox = TracingSandbox(
+        settings: settings, permissions: permissions, decoders: decoders, personal: personal, stats: stats, traces: traces,
+        phrases: phrases, flows: flows)
 
     init() {
         stats = StatsStore(activity: activity)
@@ -44,6 +50,7 @@ final class AppEnvironment {
         dock.start()
         permissions.startObserving()
         overlay.start()
+        onboarding.didClose = { [overlay] in overlay.contactObserver = nil }
         onboarding.showIfNeeded()
         observe({ [settings, personal] in personal.familiarWords.union(settings.vocabulary) }) { [decoders] words in
             decoders.loadFlow(vocabulary: words)
@@ -137,7 +144,11 @@ final class AppEnvironment {
             openHub: { [unowned self] section in
                 onboarding.close()
                 openHub(section)
-            }
+            },
+            readContacts: { [unowned self] reads in
+                overlay.contactObserver = reads ? { [trackpadCheck] frame in trackpadCheck.receive(frame) } : nil
+            },
+            isKeyboardOpen: { [overlay] in overlay.isOpen }
         )
     }
 
