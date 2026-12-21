@@ -3,8 +3,11 @@ import SwiftUI
 struct SidebarRow: View {
     let title: String
     let symbol: String
-    var shortcut: String?
+    var keys: [String] = []
+    var showsKeys = false
     var isSelected = false
+    var isCollapsed = false
+    var width: CGFloat?
     let action: () -> Void
     @State private var bounces = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,19 +20,26 @@ struct SidebarRow: View {
                     .foregroundStyle(isSelected ? AnyShapeStyle(Palette.Signal.accentText) : AnyShapeStyle(.primary))
                     .symbolEffect(.bounce.down, options: .nonRepeating, value: bounces)
                     .frame(width: 18)
-                Text(title)
-                    .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
-                    .lineLimit(1)
-                Spacer(minLength: 0)
-                if let shortcut {
-                    Text(shortcut)
-                        .textRole(.caption)
-                        .foregroundStyle(Palette.Ink.tertiary)
+                HStack(spacing: 10) {
+                    Text(title)
+                        .font(.system(size: 13, weight: isSelected ? .semibold : .medium))
+                        .lineLimit(1)
+                        .fixedSize()
+                    Spacer(minLength: 0)
+                    if showsKeys {
+                        Text(keys.joined())
+                            .textRole(.caption)
+                            .foregroundStyle(Palette.Ink.tertiary)
+                            .fixedSize()
+                    }
                 }
+                .sidebarLabel(isCollapsed)
             }
         }
-        .buttonStyle(SidebarRowStyle(isSelected: isSelected))
+        .buttonStyle(SidebarRowStyle(isSelected: isSelected, width: width))
+        .richTooltip(title, keys: keys, alignment: .trailing, isEnabled: isCollapsed)
         .sidebarSelectionSource(isSelected)
+        .accessibilityLabel(title)
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .onChange(of: isSelected) {
             if isSelected && !reduceMotion { bounces += 1 }

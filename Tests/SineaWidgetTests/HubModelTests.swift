@@ -18,6 +18,15 @@ struct HubModelTests {
         #expect(HubModel(defaults: defaults).progressRange == .allTime)
     }
 
+    @Test func remembersWhetherTheSidebarIsCollapsed() {
+        let defaults = MemoryDefaults()
+        #expect(!HubModel(defaults: defaults).isSidebarCollapsed)
+        HubModel(defaults: defaults).toggleSidebar()
+        #expect(HubModel(defaults: defaults).isSidebarCollapsed)
+        HubModel(defaults: defaults).toggleSidebar()
+        #expect(!HubModel(defaults: defaults).isSidebarCollapsed)
+    }
+
     @Test func sectionsAreNumberedForCommandShortcuts() {
         #expect(HubSection.allCases.map(\.number) == [1, 2, 3, 4, 5])
         #expect(HubSection.gestures.keyEquivalent == "5")

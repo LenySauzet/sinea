@@ -16,6 +16,12 @@ struct SineaApp: App {
                 Button("Settings…") { appDelegate.environment.openSettings() }
                     .keyboardShortcut(",")
             }
+            CommandGroup(before: .sidebar) {
+                Button(appDelegate.environment.isHubSidebarCollapsed ? "Show Sidebar" : "Hide Sidebar") {
+                    appDelegate.environment.toggleHubSidebar()
+                }
+                .keyboardShortcut("s", modifiers: [.control, .command])
+            }
         }
     }
 }

@@ -5,7 +5,7 @@ extension View {
         anchorPreference(key: SidebarSelectionKey.self, value: .bounds) { isSelected ? $0 : nil }
     }
 
-    func sidebarSelectionPill() -> some View {
-        modifier(SidebarSelectionPill())
+    func sidebarSelectionPill(width: CGFloat? = nil) -> some View {
+        modifier(SidebarSelectionPill(width: width))
     }
 }

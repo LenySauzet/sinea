@@ -4,33 +4,42 @@ struct RichTooltip: ViewModifier {
     let text: String
     var keys: [String] = []
     var alignment = Alignment.top
+    var isEnabled = true
     @State private var isShown = false
     @State private var pending: Task<Void, Never>?
     @Environment(\.pinnedInteraction) private var pinned
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func body(content: Content) -> some View {
-        let shown = pinned?.isHovered ?? isShown
+        let shown = isEnabled && (pinned?.isHovered ?? isShown)
+        let beside = alignment == .trailing
         let above = alignment.vertical != .bottom
-        let lift = TooltipBubble.height + 6
+        let lift = beside ? 0 : TooltipBubble.height + 6
         content
-            .onHover { hovering in hovering ? schedule() : hide() }
+            .onHover { hovering in hovering && isEnabled ? schedule() : hide() }
             .simultaneousGesture(TapGesture().onEnded { hide() })
             .onDisappear { hide() }
             .overlay(alignment: alignment) {
                 if shown {
                     TooltipBubble(text: text, keys: keys)
                         .fixedSize()
-                        .offset(y: above ? -lift : lift)
+                        .frame(width: beside ? 0 : nil, alignment: .leading)
+                        .offset(x: beside ? 8 : 0, y: above ? -lift : lift)
                         .transition(
-                            reduceMotion ? .opacity : .opacity.combined(with: .offset(y: above ? 4 : -4)).animation(Motion.tooltipIn)
+                            reduceMotion
+                                ? .opacity : .opacity.combined(with: drift(beside: beside, above: above)).animation(Motion.tooltipIn)
                         )
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
             }
             .zIndex(shown ? 1 : 0)
-            .accessibilityHint(text)
+            .accessibilityHint(isEnabled ? text : "")
+    }
+
+    private func drift(beside: Bool, above: Bool) -> AnyTransition {
+        if beside { return .offset(x: -4) }
+        return .offset(y: above ? 4 : -4)
     }
 
     private func schedule() {

@@ -8,6 +8,7 @@ final class HubModel {
     private static let dismissedKey = "hubDismissedBanners"
     private static let figuresKey = "hubSeenFigures"
     private static let settingsTabKey = "settingsTab"
+    private static let sidebarCollapsedKey = "hubSidebarCollapsed"
 
     var section: HubSection {
         didSet { defaults.set(section.rawValue, forKey: Self.sectionKey) }
@@ -18,6 +19,10 @@ final class HubModel {
     }
 
     var showsSettings = false
+
+    var isSidebarCollapsed: Bool {
+        didSet { defaults.set(isSidebarCollapsed, forKey: Self.sidebarCollapsedKey) }
+    }
 
     var progressRange: ProgressRange {
         didSet { defaults.set(progressRange.rawValue, forKey: Self.rangeKey) }
@@ -36,12 +41,17 @@ final class HubModel {
         section = defaults.string(forKey: Self.sectionKey).flatMap(HubSection.init(rawValue:)) ?? .progress
         settingsTab = defaults.string(forKey: Self.settingsTabKey).flatMap(SettingsTab.init(rawValue:)) ?? .general
         progressRange = defaults.string(forKey: Self.rangeKey).flatMap(ProgressRange.init(rawValue:)) ?? .month
+        isSidebarCollapsed = defaults.bool(forKey: Self.sidebarCollapsedKey)
         dismissedBanners = Set(defaults.stringArray(forKey: Self.dismissedKey) ?? [])
     }
 
     func showSettings(_ tab: SettingsTab? = nil) {
         if let tab { settingsTab = tab }
         showsSettings = true
+    }
+
+    func toggleSidebar() {
+        isSidebarCollapsed.toggle()
     }
 
     func show(_ destination: HubSection) {

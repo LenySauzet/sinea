@@ -24,6 +24,45 @@ struct ShellRehearsal {
         }
     }
 
+    @Test(arguments: [false, true]) func hubSidebar(dark: Bool) async {
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        fixture.hub.dismiss(DictionarySection.bannerID)
+        fixture.settings.appearance = dark ? .dark : .light
+        for collapsed in [false, true] {
+            fixture.hub.isSidebarCollapsed = collapsed
+            for section in [HubSection.progress, .gestures] {
+                fixture.hub.section = section
+                await filmHub(fixture, "sidebar-\(section.rawValue)-\(collapsed ? "collapsed" : "expanded")", dark: dark)
+            }
+        }
+        fixture.hub.section = .progress
+        fixture.hub.showSettings(.general)
+        await filmHub(fixture, "sidebar-settings-collapsed", dark: dark)
+        fixture.hub.showsSettings = false
+        for (from, frame) in [(false, 90), (false, 180), (true, 90), (true, 180)] {
+            fixture.hub.isSidebarCollapsed = from
+            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            window.setContentSize(Metrics.Hub.idealSize)
+            window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
+            window.orderFrontRegardless()
+            try? await Task.sleep(for: .milliseconds(900))
+            fixture.hub.toggleSidebar()
+            await ShellStage.film(
+                window, "sidebar-\(from ? "expanding" : "collapsing")-\(frame)ms", dark: dark, settle: .milliseconds(frame))
+        }
+    }
+
+    @Test func hubSidebarStatusProblem() async {
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        fixture.hubActions.status = { AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {}) }
+        fixture.hub.section = .textShortcuts
+        fixture.hub.isSidebarCollapsed = true
+        await filmHub(fixture, "sidebar-status-problem-collapsed", dark: true)
+    }
+
     @Test func hubStatusProblem() async {
         let fixture = ShellFixture()
         fixture.populateHub()
@@ -123,6 +162,31 @@ struct ShellRehearsal {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.Surface.base)
         await ShellStage.snapshot(board, size: CGSize(width: 740, height: 150), "sidebar-states", dark: dark)
+        let rail = HStack(alignment: .top, spacing: 0) {
+            VStack(alignment: .leading, spacing: 2) {
+                SidebarRow(
+                    title: "Progress", symbol: Symbol.progress, keys: ["⌘", "1"], isSelected: true, isCollapsed: true,
+                    width: Metrics.Hub.railRowWidth
+                ) {}
+                SidebarRow(
+                    title: "Practice", symbol: Symbol.practice, keys: ["⌘", "2"], isCollapsed: true, width: Metrics.Hub.railRowWidth
+                ) {}
+                .environment(\.pinnedInteraction, .hovered)
+            }
+            .sidebarSelectionPill(width: Metrics.Hub.railRowWidth)
+            .frame(width: 200, alignment: .leading)
+            VStack(alignment: .leading, spacing: 50) {
+                SidebarToggle(isCollapsed: true) {}
+                    .environment(\.pinnedInteraction, .hovered)
+                SidebarStatusButton(status: nil, shortcut: .optionSpace) {}
+                    .environment(\.pinnedInteraction, .hovered)
+            }
+            .padding(.top, 8)
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Palette.Surface.base)
+        await ShellStage.snapshot(rail, size: CGSize(width: 740, height: 190), "sidebar-rail-tooltips", dark: dark)
     }
 
     private func filmHub(_ fixture: ShellFixture, _ name: String, dark: Bool) async {

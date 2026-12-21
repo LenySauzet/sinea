@@ -91,6 +91,15 @@ final class AppEnvironment {
         hub.showSettings(tab)
     }
 
+    var isHubSidebarCollapsed: Bool {
+        hub.model.isSidebarCollapsed
+    }
+
+    func toggleHubSidebar() {
+        guard NSApp.keyWindow?.identifier == HubWindow.identifier else { return }
+        hub.model.toggleSidebar()
+    }
+
     var menuBarImage: NSImage {
         menuBarIcon.image(isPaused: overlay.isPaused, needsAttention: AppMenu(state: menuState, actions: AppMenu.Actions()).status != nil)
     }

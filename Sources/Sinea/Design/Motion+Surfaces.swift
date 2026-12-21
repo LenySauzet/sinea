@@ -26,6 +26,9 @@ nonisolated extension Motion {
     static let state = Animation.smooth(duration: 0.22)
     static let page = Animation.spring(duration: 0.42, bounce: 0)
     static let grant = Animation.spring(duration: 0.36, bounce: 0.14)
+    static let sidebar = Animation.spring(duration: 0.42, bounce: 0.06)
+    static let sidebarLabelsOut = Animation.easeOut(duration: 0.09)
+    static let sidebarLabelsIn = Animation.easeOut(duration: 0.2).delay(0.14)
     static let reduced = Animation.easeInOut(duration: 0.2)
     static let stagger: Double = 0.04
     static let tooltipDelay: Double = 0.4

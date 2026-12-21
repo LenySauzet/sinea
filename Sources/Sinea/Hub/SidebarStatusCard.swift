@@ -38,6 +38,7 @@ struct SidebarStatusCard: View {
                 Spacer(minLength: Space.xs)
                 if let shortcut {
                     KeyCombination(shortcut)
+                        .fixedSize()
                         .accessibilityLabel("Shortcut: \(shortcut.spokenTitle)")
                 }
             }

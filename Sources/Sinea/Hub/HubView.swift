@@ -21,11 +21,18 @@ struct HubView: View {
         ZStack {
             HStack(spacing: 0) {
                 HubSidebar(
-                    selection: $model.section, status: actions.status(), shortcut: settings.shortcut,
-                    openKeyboard: actions.openKeyboard, openSettings: { model.showSettings() },
-                    openHelp: { model.section = .gestures })
+                    selection: $model.section, isCollapsed: model.isSidebarCollapsed, status: actions.status(),
+                    shortcut: settings.shortcut, openKeyboard: actions.openKeyboard, openSettings: { model.showSettings() },
+                    openHelp: { model.section = .gestures }
+                )
+                .zIndex(1)
                 panel
             }
+            .overlay(alignment: .topLeading) {
+                SidebarToggle(isCollapsed: model.isSidebarCollapsed, toggle: model.toggleSidebar)
+                    .position(x: Metrics.Hub.sidebarToggleLeading + 13, y: Metrics.Hub.trafficLightsMidY)
+            }
+            .animation(reduceMotion ? nil : Motion.sidebar, value: model.isSidebarCollapsed)
             .accessibilityHidden(model.showsSettings)
             settingsOverlay
         }
@@ -90,7 +97,8 @@ struct HubView: View {
         .clipShape(shape)
         .overlay(shape.strokeBorder(Palette.Line.hairline, lineWidth: 0.5))
         .elevation(.panel)
-        .padding([.top, .bottom, .trailing], Metrics.Hub.panelInset)
+        .padding([.bottom, .trailing], Metrics.Hub.panelInset)
+        .padding(.top, model.isSidebarCollapsed ? Metrics.Hub.railPanelTop : Metrics.Hub.panelInset)
     }
 
     @ViewBuilder
