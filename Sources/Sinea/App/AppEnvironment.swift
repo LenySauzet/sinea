@@ -21,8 +21,7 @@ final class AppEnvironment {
     private let dock = DockPresence()
     private lazy var hub: HubWindow = HubWindow(model: HubModel()) { [unowned self] in
         HubView(
-            model: hub.model, settings: settings, activity: activity, stats: stats, personal: personal, permissions: permissions,
-            actions: hubActions)
+            model: hub.model, settings: settings, activity: activity, personal: personal, permissions: permissions, actions: hubActions)
     }
     private lazy var onboarding: OnboardingWindow = OnboardingWindow(model: OnboardingModel()) { [unowned self] in
         OnboardingView(model: onboarding.model, settings: settings, permissions: permissions, actions: onboardingActions)
@@ -124,7 +123,7 @@ final class AppEnvironment {
             exportRecordings: { [overlay] in overlay.exportRecordings() },
             showWelcome: { [unowned self] in showWelcome() },
             isPracticing: { [overlay] in overlay.isRecordingPhrases },
-            hasRecordings: { [overlay] in overlay.hasRecordings }
+            loadPractice: { [phrases] in await PracticeProgress.load(from: phrases, prompts: TypingSession.promptsURL(for: .french)) }
         )
     }
 

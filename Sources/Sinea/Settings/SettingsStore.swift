@@ -9,6 +9,7 @@ final class SettingsStore {
         static let layout = "layout"
         static let shortcut = "shortcut"
         static let customWords = "customWords"
+        static let customWordDates = "customWordDates"
         static let showsPill = "showsPill"
         static let showsMenuBarItem = "showsMenuBarItem"
         static let opensWithSwipe = "opensWithSwipe"
@@ -37,6 +38,10 @@ final class SettingsStore {
 
     var customWords: [String] {
         didSet { defaults.set(customWords, forKey: Key.customWords) }
+    }
+
+    private(set) var customWordDates: [String: Date] {
+        didSet { defaults.set(customWordDates, forKey: Key.customWordDates) }
     }
 
     var showsPill: Bool {
@@ -87,6 +92,7 @@ final class SettingsStore {
         layout = defaults.string(forKey: Key.layout).flatMap(LayoutID.init(rawValue:)) ?? .azerty
         shortcut = defaults.string(forKey: Key.shortcut).flatMap(Shortcut.init(rawValue:)) ?? .optionSpace
         customWords = defaults.stringArray(forKey: Key.customWords) ?? []
+        customWordDates = defaults.dictionary(forKey: Key.customWordDates) as? [String: Date] ?? [:]
         showsPill = defaults.object(forKey: Key.showsPill) as? Bool ?? true
         showsMenuBarItem = defaults.object(forKey: Key.showsMenuBarItem) as? Bool ?? true
         opensWithSwipe = defaults.object(forKey: Key.opensWithSwipe) as? Bool ?? true
@@ -98,15 +104,17 @@ final class SettingsStore {
         textShortcuts = defaults.data(forKey: Key.textShortcuts).flatMap { try? JSONDecoder().decode([TextShortcut].self, from: $0) } ?? []
     }
 
-    func addCustomWord(_ word: String) {
+    func addCustomWord(_ word: String, at date: Date = .now) {
         let trimmed = word.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty, !customWords.contains(trimmed) else { return }
         customWords.append(trimmed)
         customWords.sort { $0.localizedCaseInsensitiveCompare($1) == .orderedAscending }
+        customWordDates[trimmed] = date
     }
 
     func removeCustomWord(_ word: String) {
         customWords.removeAll { $0 == word }
+        customWordDates[word] = nil
     }
 
     func addTextShortcut(trigger: String, expansion: String) {

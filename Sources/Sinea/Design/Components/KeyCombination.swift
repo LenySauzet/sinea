@@ -20,6 +20,10 @@ struct KeyCombination: View {
             }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(keys.map { Self.spokenNames[$0] ?? $0 }.joined(separator: " "))
+        .accessibilityLabel(keys.map(Self.spokenName).joined(separator: " "))
+    }
+
+    static func spokenName(_ key: String) -> String {
+        spokenNames[key] ?? key
     }
 }

@@ -1,4 +1,5 @@
 import AppKit
+import SineaCore
 import SwiftUI
 import Testing
 
@@ -7,12 +8,54 @@ import Testing
 @Suite(.enabled(if: WidgetStage.output != nil), .serialized)
 struct ShellRehearsal {
     @Test(arguments: [false, true]) func hub(dark: Bool) async {
-        let fixture = ShellFixture()
-        for section in [HubSection.progress, .gestures] {
-            fixture.hub.section = section
-            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
-            await ShellStage.film(window, "hub-\(section.rawValue)", dark: dark)
+        let fresh = ShellFixture()
+        let used = ShellFixture()
+        used.populateHub()
+        for section in HubSection.allCases {
+            for (state, fixture) in [("empty", fresh), ("populated", used)] where section != .gestures || state == "populated" {
+                fixture.hub.section = section
+                let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+                window.setContentSize(Metrics.Hub.idealSize)
+                await ShellStage.film(window, "hub-\(section.rawValue)-\(state)", dark: dark)
+            }
         }
+    }
+
+    @Test func hubPracticeStates() async {
+        let english = ShellFixture()
+        english.settings.language = .english
+        english.hub.section = .practice
+        let englishWindow = HubWindow(model: english.hub) { english.hubView }.makeWindow()
+        englishWindow.setContentSize(Metrics.Hub.idealSize)
+        await ShellStage.film(englishWindow, "hub-practice-english", dark: false)
+        let active = ShellFixture()
+        active.populateHub()
+        active.hubActions.isPracticing = { true }
+        active.hub.section = .practice
+        let activeWindow = HubWindow(model: active.hub) { active.hubView }.makeWindow()
+        activeWindow.setContentSize(Metrics.Hub.idealSize)
+        await ShellStage.film(activeWindow, "hub-practice-active", dark: true)
+        let gestures = ShellFixture()
+        gestures.settings.opensWithSwipe = false
+        gestures.hub.section = .gestures
+        let window = HubWindow(model: gestures.hub) { gestures.hubView }.makeWindow()
+        window.setFrameAutosaveName("")
+        window.setContentSize(Metrics.Hub.minimumSize)
+        await ShellStage.film(window, "hub-gestures-narrow", dark: false)
+        let size = NSSize(width: Metrics.Hub.idealSize.width - Metrics.Hub.sidebarWidth, height: 2_300)
+        let page = NSHostingView(
+            rootView: GesturesSection(settings: gestures.settings, showWelcome: {}).frame(width: size.width, height: size.height))
+        let pageWindow = NSWindow(
+            contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered, defer: false)
+        pageWindow.contentView = page
+        pageWindow.appearance = NSAppearance(named: .darkAqua)
+        pageWindow.setFrameOrigin(NSPoint(x: -9000, y: -9000))
+        pageWindow.orderFrontRegardless()
+        try? await Task.sleep(for: .milliseconds(600))
+        let rep = page.bitmapImageRepForCachingDisplay(in: page.bounds)!
+        page.cacheDisplay(in: page.bounds, to: rep)
+        ShellStage.write(rep, "hub-gestures-page-dark")
+        pageWindow.orderOut(nil)
     }
 
     @Test(arguments: [false, true]) func settings(dark: Bool) async {

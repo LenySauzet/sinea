@@ -7,6 +7,7 @@ final class PersonalStore {
     private static let familiarUse = 2
 
     private(set) var familiarWords: Set<String> = []
+    private(set) var wordCounts: [String: Int] = [:]
     @ObservationIgnored private let stored: StoredValue<PersonalModel>
 
     init(directory: URL = .sineaSupportDirectory) {
@@ -23,7 +24,7 @@ final class PersonalStore {
 
     func load() async {
         await stored.load()
-        updateFamiliarWords()
+        publishWords()
     }
 
     func learn(from text: String) {
@@ -35,9 +36,15 @@ final class PersonalStore {
         change { $0.remember(trace, as: word) }
     }
 
+    func forget(_ words: some Sequence<String>) {
+        change { model in
+            for word in words { model.forget(word) }
+        }
+    }
+
     func erase() {
         stored.erase()
-        updateFamiliarWords()
+        publishWords()
     }
 
     func flush() {
@@ -46,11 +53,12 @@ final class PersonalStore {
 
     private func change(_ apply: @escaping (inout PersonalModel) -> Void) {
         stored.change(apply)
-        updateFamiliarWords()
+        publishWords()
     }
 
-    private func updateFamiliarWords() {
+    private func publishWords() {
         let familiar = model.words(usedAtLeast: Self.familiarUse)
         if familiar != familiarWords { familiarWords = familiar }
+        if model.wordCounts != wordCounts { wordCounts = model.wordCounts }
     }
 }

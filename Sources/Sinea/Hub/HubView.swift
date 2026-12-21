@@ -1,13 +1,14 @@
+import SineaCore
 import SwiftUI
 
 struct HubView: View {
     @Bindable var model: HubModel
     @Bindable var settings: SettingsStore
     let activity: ActivityStore
-    let stats: StatsStore
     let personal: PersonalStore
     let permissions: PermissionCenter
     let actions: HubActions
+    var today: Day?
 
     var body: some View {
         NavigationSplitView {
@@ -21,6 +22,11 @@ struct HubView: View {
                 .background(Palette.Surface.canvas)
         }
         .frame(minWidth: Metrics.Hub.minimumSize.width, minHeight: Metrics.Hub.minimumSize.height)
+        .background {
+            ForEach(HubSection.allCases) { section in
+                Color.clear.hubShortcut(section.keyEquivalent) { model.section = section }
+            }
+        }
     }
 
     private var selection: Binding<HubSection?> {
@@ -31,9 +37,11 @@ struct HubView: View {
     private var detail: some View {
         switch model.section {
         case .progress:
-            ProgressSection(activity: activity, stats: stats, openKeyboard: actions.openKeyboard) { model.section = .gestures }
+            ProgressSection(
+                model: model, activity: activity, openKeyboard: actions.openKeyboard, seeGestures: { model.section = .gestures },
+                today: today)
         case .practice:
-            PracticeSection(permissions: permissions, actions: actions)
+            PracticeSection(model: model, settings: settings, permissions: permissions, actions: actions)
         case .dictionary:
             DictionarySection(settings: settings, personal: personal)
         case .textShortcuts:

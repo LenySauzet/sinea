@@ -48,4 +48,13 @@ final class PersonalStoreTests {
         #expect(try String(contentsOf: fileURL.appendingPathExtension("bak"), encoding: .utf8) == "not json")
         #expect(await reloaded().familiarWords == ["bonjour"])
     }
+
+    @Test func forgottenWordsLeaveTheFamiliarList() async {
+        let store = await reloaded()
+        store.learn(from: "bonjour bonjour salut salut salut")
+        #expect(store.wordCounts == ["bonjour": 2, "salut": 3])
+        store.forget(["Salut"])
+        #expect(store.familiarWords == ["bonjour"])
+        #expect(store.wordCounts == ["bonjour": 2])
+    }
 }
