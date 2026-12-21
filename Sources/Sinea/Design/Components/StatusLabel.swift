@@ -18,25 +18,9 @@ struct StatusLabel: View {
 
     var body: some View {
         HStack(spacing: Space.s) {
-            symbol
-                .frame(width: 16)
-                .accessibilityHidden(true)
+            StatusSymbol(status: status)
             Text(title)
                 .foregroundStyle(status == .success ? Palette.Ink.primary : Palette.Ink.secondary)
-        }
-    }
-
-    @ViewBuilder
-    private var symbol: some View {
-        switch status {
-        case .success:
-            Image(systemName: Symbol.granted).foregroundStyle(Palette.Signal.success)
-        case .warning:
-            Image(systemName: Symbol.missing).foregroundStyle(Palette.Signal.warning)
-        case .neutral:
-            Image(systemName: Symbol.notApplicable).foregroundStyle(Palette.Ink.tertiary)
-        case .checking:
-            ProgressView().controlSize(.small)
         }
     }
 }

@@ -61,11 +61,7 @@ final class AppEnvironment {
             decoders.load(layout: layout, customWords: words)
         }
         observe({ [settings, overlay] in (settings.shortcut, overlay.isPaused) }) { [hotKey, overlay] shortcut, isPaused in
-            if isPaused {
-                hotKey.unregister()
-            } else {
-                hotKey.register(shortcut) { overlay.toggle() }
-            }
+            hotKey.register(isPaused ? nil : shortcut) { overlay.toggle() }
         }
         if hotKey.registrationFailed, let shortcut = settings.shortcut {
             overlay.post("\(shortcut.title) is taken · click to change", opening: .settings(.general))
@@ -87,11 +83,7 @@ final class AppEnvironment {
     }
 
     func menuItems(surface: AppMenu.Surface, openSettings: @escaping () -> Void) -> [MenuItem] {
-        let showSettings: (SettingsTab?) -> Void = { tab in
-            tab?.select()
-            NSApp.activate()
-            openSettings()
-        }
+        let showSettings: (SettingsTab?) -> Void = { SettingsTab.open($0, with: openSettings) }
         let state = AppMenu.State(
             isWidgetOpen: overlay.isOpen,
             isPaused: overlay.isPaused,

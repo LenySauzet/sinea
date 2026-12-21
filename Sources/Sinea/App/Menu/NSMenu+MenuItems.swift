@@ -15,9 +15,6 @@ extension NSMenu {
             return .separator()
         case .action(let perform):
             menuItem = NSMenuItem(title: item.title, perform: perform)
-        case .toggle(let isOn, let perform):
-            menuItem = NSMenuItem(title: item.title, perform: perform)
-            menuItem.state = isOn ? .on : .off
         case .submenu(let children):
             menuItem = NSMenuItem(title: item.title, action: nil, keyEquivalent: "")
             menuItem.submenu = NSMenu(items: children)

@@ -87,7 +87,7 @@ struct TrackpadStep: View {
                 HStack(spacing: Space.s) {
                     Button(conflict.settingsTitle) {
                         check.hasAddressedConflict = true
-                        NSWorkspace.shared.open(conflict.settingsURL)
+                        permissions.open(conflict.pane)
                     }
                     .buttonStyle(.secondaryCapsule)
                     Button(settings.shortcut.map { "Use \($0.title) Instead" } ?? "Use a Shortcut Instead") {

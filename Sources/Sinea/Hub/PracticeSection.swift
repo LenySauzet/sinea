@@ -106,10 +106,10 @@ struct PracticeSection: View {
             cardText(
                 "Practice needs your traces",
                 "Practice saves the sentences you trace. Turn on keeping traces and sent texts in Settings to use it.")
-            Button("Open Privacy & Data…") { show(.privacy) }
+            Button("Open Privacy & Data…") { SettingsTab.open(.privacy) { openSettings() } }
         } else {
             cardText("Practice sentences are in French for now", "English is on the way.")
-            Button("Switch to French…") { show(.writing) }
+            Button("Switch to French…") { SettingsTab.open(.writing) { openSettings() } }
         }
     }
 
@@ -121,11 +121,5 @@ struct PracticeSection: View {
                 .foregroundStyle(Palette.Ink.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-    }
-
-    private func show(_ tab: SettingsTab) {
-        tab.select()
-        NSApp.activate()
-        openSettings()
     }
 }

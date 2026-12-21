@@ -27,11 +27,10 @@ struct DoneStep: View {
     private func rows(_ items: [(symbol: String, title: String, detail: String, action: () -> Void)]) -> some View {
         VStack(spacing: 0) {
             ForEach(Array(items.enumerated()), id: \.offset) { index, item in
-                if index > 0 { Divider().overlay(Palette.Line.separator).padding(.leading, 50) }
+                if index > 0 { Divider().overlay(Palette.Line.separator).padding(.leading, 50).padding(.trailing, Space.l) }
                 LinkRow(symbol: item.symbol, title: item.title, detail: item.detail, action: item.action)
             }
         }
-        .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Palette.Surface.card))
-        .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
+        .cardSurface()
     }
 }

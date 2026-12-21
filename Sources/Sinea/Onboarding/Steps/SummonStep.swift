@@ -56,8 +56,7 @@ struct SummonStep: View {
         .toggleStyle(.switch)
         .controlSize(.small)
         .padding(.vertical, Space.xs)
-        .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Palette.Surface.card))
-        .overlay(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).strokeBorder(Palette.Line.hairline, lineWidth: 1))
+        .cardSurface()
         .onAppear {
             if model.offersLoginItem(), !permissions.launchesAtLogin { permissions.setLaunchesAtLogin(true) }
         }
@@ -76,6 +75,6 @@ struct SummonStep: View {
     }
 
     private var divider: some View {
-        Divider().overlay(Palette.Line.separator).padding(.leading, Space.l)
+        Divider().overlay(Palette.Line.separator).padding(.horizontal, Space.l)
     }
 }

@@ -18,10 +18,6 @@ public enum WritingMilestone: Equatable, Sendable {
         }
     }
 
-    public static func reached(by words: Int) -> WritingMilestone? {
-        ladder(upTo: words).last
-    }
-
     public static func ladder(upTo words: Int) -> [WritingMilestone] {
         let novels = words / wordsPerNovel
         return fixedRungs.filter { words >= $0.words } + (0..<novels).map { .novels($0 + 1) }

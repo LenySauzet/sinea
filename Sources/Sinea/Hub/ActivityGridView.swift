@@ -44,7 +44,7 @@ struct ActivityGridView: View {
         VStack(alignment: .trailing, spacing: gap) {
             Color.clear.frame(width: 1, height: 14)
             ForEach(0..<7, id: \.self) { row in
-                Text(row.isMultiple(of: 2) && row < 6 ? HubFormat.weekday((firstWeekday - 1 + row) % 7 + 1) : "")
+                Text(row.isMultiple(of: 2) && row < 6 ? DisplayFormat.weekday((firstWeekday - 1 + row) % 7 + 1) : "")
                     .font(.system(size: 9))
                     .foregroundStyle(Palette.Ink.tertiary)
                     .frame(height: cell)
@@ -56,7 +56,7 @@ struct ActivityGridView: View {
     private func monthLabels(_ grid: ActivityGrid) -> some View {
         ZStack(alignment: .leading) {
             ForEach(monthStarts(grid), id: \.week) { start in
-                Text(HubFormat.monthName(start.month))
+                Text(DisplayFormat.monthName(start.month))
                     .font(.system(size: 9))
                     .foregroundStyle(Palette.Ink.tertiary)
                     .offset(x: CGFloat(start.week) * (cell + gap))
@@ -92,15 +92,15 @@ struct ActivityGridView: View {
 
     private func tooltip(_ day: ActivityGrid.Cell) -> String {
         let (_, month, date) = day.day.components
-        var parts = ["\(HubFormat.weekday(day.day.weekday)) \(date) \(HubFormat.monthName(month))", HubFormat.words(day.words)]
-        if let rate = log[day.day].firstTryRate { parts.append("\(HubFormat.percent(rate)) first try") }
+        var parts = ["\(DisplayFormat.weekday(day.day.weekday)) \(date) \(DisplayFormat.monthName(month))", DisplayFormat.words(day.words)]
+        if let rate = log[day.day].firstTryRate { parts.append("\(DisplayFormat.percent(rate)) first try") }
         return parts.joined(separator: " · ")
     }
 
     private func spokenSummary(_ grid: ActivityGrid) -> String {
         let cells = grid.weeks.joined().filter { $0.words > 0 }
         guard let most = cells.max(by: { $0.words < $1.words }) else { return "Activity, last 26 weeks: no writing yet." }
-        return "Activity, last 26 weeks: wrote on \(cells.count) days, most on \(HubFormat.longDay(most.day))."
+        return "Activity, last 26 weeks: wrote on \(cells.count) days, most on \(DisplayFormat.longDay(most.day))."
     }
 
     private var legend: some View {

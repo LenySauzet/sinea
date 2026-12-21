@@ -43,10 +43,10 @@ nonisolated enum TrackpadConflict: Equatable {
         }
     }
 
-    var settingsURL: URL {
+    var pane: SystemSettingsPane {
         switch self {
-        case .appExpose: URL(string: "x-apple.systempreferences:com.apple.Trackpad-Settings.extension")!
-        case .threeFingerDrag: URL(string: "x-apple.systempreferences:com.apple.Accessibility-Settings.extension?PointerControl")!
+        case .appExpose: .trackpad
+        case .threeFingerDrag: .pointerControl
         }
     }
 }

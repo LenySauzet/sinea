@@ -37,10 +37,10 @@ struct ProgressSummary {
     }
 
     var basis: String {
-        let words = "\(HubFormat.words(totals.tracedWords)) \(range.span)"
+        let words = "\(DisplayFormat.words(totals.tracedWords)) \(range.span)"
         guard let rate = firstTryRate, let previousRate else { return "\(words)." }
-        let now = HubFormat.percentage(rate)
-        let before = HubFormat.percentage(previousRate)
+        let now = DisplayFormat.percentage(rate)
+        let before = DisplayFormat.percentage(previousRate)
         if now > before { return "\(words), up from \(before)% \(range.previousSpan)." }
         if now == before { return "\(words), same as \(range.previousSpan)." }
         return "\(words), \(before)% \(range.previousSpan)."
@@ -49,7 +49,7 @@ struct ProgressSummary {
     var spokenHero: String {
         guard let rate = firstTryRate else { return "" }
         return
-            "\(HubFormat.percentage(rate)) percent of traced words were right on the first try, based on \(HubFormat.words(totals.tracedWords)) \(range.span)"
+            "\(DisplayFormat.percentage(rate)) percent of traced words were right on the first try, based on \(DisplayFormat.words(totals.tracedWords)) \(range.span)"
     }
 
     var missingRate: String {
@@ -59,16 +59,17 @@ struct ProgressSummary {
     var facts: [ProgressFact] {
         var facts: [ProgressFact] = []
         if let speed = totals.wordsPerMinute {
-            facts.append(ProgressFact(value: HubFormat.count(Int(speed.rounded())), unit: "wpm", label: "Average speed"))
+            facts.append(ProgressFact(value: DisplayFormat.count(Int(speed.rounded())), unit: "wpm", label: "Average speed"))
         }
         if totals.words > 0 {
-            facts.append(ProgressFact(value: HubFormat.count(totals.words), label: range.wordsLabel))
+            facts.append(ProgressFact(value: DisplayFormat.count(totals.words), label: range.wordsLabel))
         }
         if activeDays > 0 {
-            facts.append(ProgressFact(value: HubFormat.count(activeDays), unit: "of \(HubFormat.count(dayCount))", label: "Days you wrote"))
+            facts.append(
+                ProgressFact(value: DisplayFormat.count(activeDays), unit: "of \(DisplayFormat.count(dayCount))", label: "Days you wrote"))
         }
         if totals.corrections > 0 {
-            facts.append(ProgressFact(value: HubFormat.count(totals.corrections), label: "Fixes by cleanup"))
+            facts.append(ProgressFact(value: DisplayFormat.count(totals.corrections), label: "Fixes by cleanup"))
         }
         return facts
     }

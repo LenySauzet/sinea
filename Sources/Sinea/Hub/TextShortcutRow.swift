@@ -29,6 +29,7 @@ struct TextShortcutRow: View {
             .accessibilityHidden(!isHovered)
         }
         .frame(minHeight: 40)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
         .animation(Motion.hover, value: isHovered)

@@ -221,7 +221,7 @@ final class OverlayController: NSObject {
         Task {
             await phrases.copy(to: destination)
             let count = PhraseRecord.all(in: await phrases.text()).count
-            overlay.post(count == 1 ? "Exported 1 sentence" : "Exported \(count.formatted()) sentences", opening: .finder(destination))
+            overlay.post("Exported \(DisplayFormat.counted(count, "sentence", "sentences"))", opening: .finder(destination))
             if typing.phrasePrompt?.isFinished == true {
                 session.stopRecordingPhrases()
                 haptics.play(.structure)
@@ -240,9 +240,7 @@ final class OverlayController: NSObject {
 
     private func follow(_ destination: PillNotice.Destination, openSettings: () -> Void) {
         switch destination {
-        case .settings(let tab):
-            tab.select()
-            openSettings()
+        case .settings(let tab): SettingsTab.open(tab, with: openSettings)
         case .hub(let section): openHub(section)
         case .finder(let url): NSWorkspace.shared.activateFileViewerSelecting([url])
         }
@@ -472,8 +470,9 @@ extension OverlayController: KeyCaptureHandler {
         case .edit(let action): session.perform(action)
         case .undo: session.undo()
         case .redo: session.redo()
-        case .copy: copy(typing.draft.selection.isEmpty ? typing.draft.text : typing.draft.selectedText)
-        case .cut: session.cutSelection().map(copy)
+        case .copy:
+            NSPasteboard.general.replaceContents(with: typing.draft.selection.isEmpty ? typing.draft.text : typing.draft.selectedText)
+        case .cut: session.cutSelection().map(NSPasteboard.general.replaceContents)
         case .paste: NSPasteboard.general.string(forType: .string).map(session.insertTyped)
         }
     }
@@ -484,10 +483,5 @@ extension OverlayController: KeyCaptureHandler {
 
     func compose(_ text: String?) {
         session.setComposing(text)
-    }
-
-    private func copy(_ text: String) {
-        NSPasteboard.general.clearContents()
-        NSPasteboard.general.setString(text, forType: .string)
     }
 }

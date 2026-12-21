@@ -76,8 +76,7 @@ struct PermissionCard: View {
                 StatusLabel("macOS still says no", status: .warning)
                 Spacer()
                 Button("Copy App Path") {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(Bundle.main.bundlePath, forType: .string)
+                    NSPasteboard.general.replaceContents(with: Bundle.main.bundlePath)
                 }
                 .buttonStyle(.secondaryCapsule)
                 Button("Open Again") { permissions.openSystemSettings(for: capability) }

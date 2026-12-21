@@ -7,7 +7,7 @@ final class HotKey {
     private static let signature: OSType = 0x5349_4E45
 
     private(set) var registrationFailed = false
-    private(set) var isSuspended = false
+    @ObservationIgnored private var isSuspended = false
     @ObservationIgnored private var shortcut: Shortcut?
     @ObservationIgnored private var hotKeyReference: EventHotKeyRef?
     @ObservationIgnored private var handlerReference: EventHandlerRef?
@@ -48,7 +48,7 @@ final class HotKey {
         register(shortcut, action: action)
     }
 
-    func unregister() {
+    private func unregister() {
         if let hotKeyReference { UnregisterEventHotKey(hotKeyReference) }
         hotKeyReference = nil
     }

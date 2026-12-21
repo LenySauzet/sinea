@@ -50,8 +50,8 @@ struct PrivacySettings: View {
             }
             sizeRow(.traces, value: (bytes[.traces] ?? 0).dataSize())
             sizeRow(.sentTexts, value: (bytes[.sentTexts] ?? 0).dataSize())
-            sizeRow(.learning, value: Self.count(data.learnedWords, "word", "words"))
-            sizeRow(.practice, value: Self.count(practiceSentences, "sentence", "sentences"))
+            sizeRow(.learning, value: DisplayFormat.words(data.learnedWords))
+            sizeRow(.practice, value: DisplayFormat.counted(practiceSentences, "sentence", "sentences"))
             sizeRow(.history, value: "\(history.entries.count) of \(HistoryStore.limit)")
         } header: {
             Text("Stored on this Mac")
@@ -87,7 +87,7 @@ struct PrivacySettings: View {
             }
             eraseRow(.learning, button: "Forget…") {
                 DestructiveConfirmation(
-                    title: "Forget \(Self.count(data.learnedWords, "learned word", "learned words"))?",
+                    title: "Forget \(DisplayFormat.counted(data.learnedWords, "learned word", "learned words"))?",
                     message: "Words you added yourself are kept. Sinea will learn again as you write.",
                     verb: "Forget"
                 ) { erase([.learning], done: "Learned words forgotten") }
@@ -163,10 +163,6 @@ struct PrivacySettings: View {
                 exportFailed = true
             }
         }
-    }
-
-    static func count(_ value: Int, _ singular: String, _ plural: String) -> String {
-        "\(value.formatted(.number.locale(Locale(identifier: "en_US")))) \(value == 1 ? singular : plural)"
     }
 
     static func eraseTracesMessage(traces: Int, sentTexts: Int) -> String {

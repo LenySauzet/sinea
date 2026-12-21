@@ -7,7 +7,7 @@ struct HeroStatement: View {
         if let rate = summary.firstTryRate {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
-                    Text(HubFormat.percent(rate))
+                    Text(DisplayFormat.percent(rate))
                         .textRole(.hero)
                         .foregroundStyle(Palette.Ink.primary)
                         .contentTransition(.numericText(value: rate))

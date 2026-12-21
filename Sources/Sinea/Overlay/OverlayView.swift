@@ -117,16 +117,10 @@ struct OverlayView: View {
     private func click() {
         guard let destination = overlay.notice?.destination else { return actions.toggle() }
         overlay.notice = nil
-        actions.followNotice(destination) {
-            NSApp.activate()
-            openSettings()
-        }
+        actions.followNotice(destination) { openSettings() }
     }
 
     private func menu() -> [MenuItem] {
-        actions.menu {
-            NSApp.activate()
-            openSettings()
-        }
+        actions.menu { openSettings() }
     }
 }

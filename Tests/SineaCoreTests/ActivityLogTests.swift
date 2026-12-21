@@ -23,18 +23,12 @@ struct ActivityLogTests {
         #expect(ActivityTotals(tracedWords: 20, correctedWords: 5).firstTryRate == 0.75)
     }
 
-    @Test func bucketsCoverConsecutiveDaysOrWeeksEndingToday() {
+    @Test func totalsCoverARangeOfDays() {
         var log = ActivityLog()
         log.add(ActivityTotals(words: 5), on: today)
         log.add(ActivityTotals(words: 7), on: today.advanced(by: -2))
         log.add(ActivityTotals(words: 100), on: today.advanced(by: -9))
-        let week = log.buckets(endingOn: today, count: 7)
-        #expect(week.count == 7)
-        #expect(week.first?.first == today.advanced(by: -6))
-        #expect(week.map(\.totals.words) == [0, 0, 0, 0, 7, 0, 5])
-        let weeks = log.buckets(endingOn: today, count: 2, daysEach: 7)
-        #expect(weeks.map(\.totals.words) == [100, 12])
-        #expect(weeks[0].days == today.advanced(by: -13)...today.advanced(by: -7))
+        #expect(log.totals(in: today.advanced(by: -6)...today).words == 12)
         #expect(log.totals(in: today.advanced(by: -30)...today).words == 112)
         #expect(log.lifetime.words == 112)
     }
@@ -64,19 +58,6 @@ struct ActivityLogTests {
         let busy = ActivityGrid.thresholds(forDailyWords: (1...30).map { $0 * 100 } + [0, 0])
         #expect(busy == [1, 385, 1_157, 2_700])
         #expect(ActivityGrid.thresholds(forDailyWords: Array(repeating: 1, count: 40)) == [1, 2, 3, 4])
-    }
-
-    @Test func personalBestsPickTheBestQualifyingDay() {
-        var log = ActivityLog()
-        log.add(ActivityTotals(words: 300, tracedWords: 25, correctedWords: 5, activeSeconds: 600), on: today.advanced(by: -3))
-        log.add(ActivityTotals(words: 120, tracedWords: 30, correctedWords: 1, activeSeconds: 120), on: today.advanced(by: -1))
-        log.add(ActivityTotals(words: 50, tracedWords: 5, activeSeconds: 10), on: today)
-        let bests = log.personalBests
-        #expect(bests.mostWords == PersonalBests.Record(day: today.advanced(by: -3), value: 300))
-        #expect(bests.fastest == PersonalBests.Record(day: today.advanced(by: -1), value: 60))
-        #expect(bests.mostAccurate?.day == today.advanced(by: -1))
-        #expect(bests.activeDays == 3)
-        #expect(ActivityLog().personalBests.mostWords == nil)
     }
 
     @Test func encodesAsADictionaryOfDays() throws {

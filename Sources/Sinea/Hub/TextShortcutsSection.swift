@@ -44,8 +44,7 @@ struct TextShortcutsSection: View {
                                 .contextMenu {
                                     Button("Edit…") { draft = TextShortcutDraft(editing: shortcut) }
                                     Button("Copy Text") {
-                                        NSPasteboard.general.clearContents()
-                                        NSPasteboard.general.setString(shortcut.expansion, forType: .string)
+                                        NSPasteboard.general.replaceContents(with: shortcut.expansion)
                                     }
                                     Divider()
                                     Button("Remove") { settings.removeTextShortcut(shortcut) }
@@ -87,7 +86,8 @@ struct TextShortcutsSection: View {
         let removed = settings.textShortcuts.filter { selection.contains($0.trigger) }
         guard removed.count > 1 else { return removed.forEach(settings.removeTextShortcut) }
         confirmation = DestructiveConfirmation(
-            title: "Remove \(removed.count) shortcuts?", message: "Sinea will no longer replace them when you send.", verb: "Remove"
+            title: "Remove \(DisplayFormat.counted(removed.count, "shortcut", "shortcuts"))?",
+            message: "Sinea will no longer replace them when you send.", verb: "Remove"
         ) {
             removed.forEach(settings.removeTextShortcut)
             selection = []

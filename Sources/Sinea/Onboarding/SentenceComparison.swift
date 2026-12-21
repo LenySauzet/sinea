@@ -28,7 +28,7 @@ struct SentenceComparison: View {
         .padding(.horizontal, Space.l)
         .padding(.vertical, Space.m)
         .frame(minHeight: 56)
-        .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Palette.Surface.card))
+        .cardSurface()
         .accessibilityElement(children: .combine)
     }
 

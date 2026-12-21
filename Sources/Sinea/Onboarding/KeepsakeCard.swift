@@ -1,3 +1,4 @@
+import SineaCore
 import SwiftUI
 
 struct KeepsakeCard: View {
@@ -40,7 +41,7 @@ struct KeepsakeCard: View {
                 }
                 Label(sentence.accuracyText, systemImage: "checkmark")
                 Spacer(minLength: Space.s)
-                Text(sentence.date.formatted(.dateTime.day().month(.wide).year()))
+                Text(DisplayFormat.fullDay(Day(sentence.date)))
             }
             .textRole(.caption)
             .foregroundStyle(Palette.Ink.onWellSecondary)

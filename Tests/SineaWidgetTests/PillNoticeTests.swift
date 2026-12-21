@@ -30,10 +30,4 @@ struct PillNoticeTests {
         ]
         #expect(notices.allSatisfy { $0.count <= 40 })
     }
-
-    @Test func theAppExposeSwipeOnlyClashesWithThreeFingers() {
-        #expect(AppExposeGesture.conflicts(isEnabled: true, threeFingerVertical: 2))
-        #expect(!AppExposeGesture.conflicts(isEnabled: true, threeFingerVertical: 0))
-        #expect(!AppExposeGesture.conflicts(isEnabled: nil, threeFingerVertical: 2))
-    }
 }

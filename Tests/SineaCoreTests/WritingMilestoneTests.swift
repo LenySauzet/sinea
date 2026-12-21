@@ -4,12 +4,12 @@ import Testing
 
 struct WritingMilestoneTests {
     @Test func climbsTheLadderOfFamiliarLengths() {
-        #expect(WritingMilestone.reached(by: 999) == nil)
-        #expect(WritingMilestone.reached(by: 1_000) == .bookPages)
-        #expect(WritingMilestone.reached(by: 12_400) == .shortStory)
-        #expect(WritingMilestone.reached(by: 89_999) == .shortNovel)
-        #expect(WritingMilestone.reached(by: 90_000) == .novels(1))
-        #expect(WritingMilestone.reached(by: 275_000) == .novels(3))
+        #expect(WritingMilestone.ladder(upTo: 999).last == nil)
+        #expect(WritingMilestone.ladder(upTo: 1_000).last == .bookPages)
+        #expect(WritingMilestone.ladder(upTo: 12_400).last == .shortStory)
+        #expect(WritingMilestone.ladder(upTo: 89_999).last == .shortNovel)
+        #expect(WritingMilestone.ladder(upTo: 90_000).last == .novels(1))
+        #expect(WritingMilestone.ladder(upTo: 275_000).last == .novels(3))
     }
 
     @Test func listsEveryRungUpToATotal() {

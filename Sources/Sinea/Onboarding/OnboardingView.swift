@@ -9,6 +9,7 @@ struct OnboardingView: View {
     let sandbox: TracingSandbox
     let actions: OnboardingActions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.appearsActive) private var appearsActive
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -25,8 +26,8 @@ struct OnboardingView: View {
         .environment(\.colorScheme, .dark)
         .tint(Palette.Signal.accent)
         .animation(Motion.adaptive(Motion.page, reduceMotion: reduceMotion), value: model.step)
-        .onChange(of: model.step, initial: true) { _, step in
-            actions.readContacts(step.readsContacts)
+        .onChange(of: model.step.readsContacts && appearsActive, initial: true) { _, reads in
+            actions.readContacts(reads)
         }
         .sheet(isPresented: $model.isConfirmingSetUpLater) {
             SetUpLaterSheet(model: model)

@@ -4,19 +4,19 @@ struct TrackpadSettings: View {
     @Bindable var settings: SettingsStore
     let permissions: PermissionCenter
     let seeGestures: () -> Void
-    var checkConflict: () -> Bool = { AppExposeGesture.conflictsWithOpeningSwipe }
-    @State private var hasConflict = false
+    var readConflict: () -> TrackpadConflict? = TrackpadConflict.system
+    @State private var conflict: TrackpadConflict?
 
     var body: some View {
         Form {
             Section("System gestures") {
-                if hasConflict {
+                if let conflict {
                     VStack(alignment: .leading, spacing: Space.s) {
-                        StatusLabel("macOS uses a three-finger swipe down for App Exposé. Both will react.", status: .warning)
+                        StatusLabel(conflict.explanation, status: .warning)
                             .fixedSize(horizontal: false, vertical: true)
                         HStack {
-                            Button("Open Trackpad Settings") { permissions.open(.trackpad) }
-                            Button("Check Again") { hasConflict = checkConflict() }
+                            Button(conflict.settingsTitle) { permissions.open(conflict.pane) }
+                            Button("Check Again") { self.conflict = readConflict() }
                         }
                         .controlSize(.small)
                         .padding(.leading, 24)
@@ -43,6 +43,6 @@ struct TrackpadSettings: View {
                 }
             }
         }
-        .onAppear { hasConflict = checkConflict() }
+        .onAppear { conflict = readConflict() }
     }
 }

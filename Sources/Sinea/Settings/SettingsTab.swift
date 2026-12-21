@@ -1,4 +1,4 @@
-import Foundation
+import AppKit
 
 enum SettingsTab: String, CaseIterable, Identifiable {
     case general
@@ -32,6 +32,12 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .privacy: Symbol.privacy
         case .about: Symbol.about
         }
+    }
+
+    static func open(_ tab: SettingsTab?, with openSettings: () -> Void) {
+        tab?.select()
+        NSApp.activate()
+        openSettings()
     }
 
     func select(in defaults: UserDefaults = .standard) {

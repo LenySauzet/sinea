@@ -1,8 +1,6 @@
 import SwiftUI
 
 struct PermissionsStep: View {
-    private static let appleIntelligenceSettings = URL(string: "x-apple.systempreferences:com.apple.Siri-Settings.extension")!
-
     let model: OnboardingModel
     @Bindable var settings: SettingsStore
     let permissions: PermissionCenter
@@ -68,7 +66,7 @@ struct PermissionsStep: View {
             cleanUpRow
         }
         .padding(.vertical, Space.xs)
-        .background(RoundedRectangle(cornerRadius: Radius.card, style: .continuous).fill(Palette.Surface.card))
+        .cardSurface()
     }
 
     private var trackpadRow: some View {
@@ -104,7 +102,7 @@ struct PermissionsStep: View {
                 } else {
                     Button("Turn On…") {
                         settings.revisesText = true
-                        NSWorkspace.shared.open(Self.appleIntelligenceSettings)
+                        permissions.open(.appleIntelligence)
                     }
                     .buttonStyle(.secondaryCapsule)
                 }

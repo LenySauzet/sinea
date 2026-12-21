@@ -10,10 +10,10 @@ nonisolated struct FirstSentence: Codable, Equatable {
     let date: Date
 
     var durationText: String? {
-        duration >= 0.1 ? duration.formatted(.number.precision(.fractionLength(1))) + " s" : nil
+        duration >= 0.1 ? DisplayFormat.seconds(duration) : nil
     }
 
     var accuracyText: String {
-        "\(rightFirstTime) of \(words) \(words == 1 ? "word" : "words") right first time"
+        "\(DisplayFormat.count(rightFirstTime)) of \(DisplayFormat.words(words)) right first time"
     }
 }

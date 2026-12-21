@@ -16,9 +16,6 @@ struct MenuItemsView: View {
             Button(action: perform) { label(item) }
                 .keyboardShortcut(item.shortcut)
                 .disabled(!item.isEnabled)
-        case .toggle(let isOn, let perform):
-            Toggle(isOn: Binding(get: { isOn }, set: { _ in perform() })) { label(item) }
-                .disabled(!item.isEnabled)
         case .submenu(let children):
             Menu {
                 MenuItemsView(items: children)

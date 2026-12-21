@@ -3,7 +3,6 @@ import SwiftUI
 struct MenuItem: Identifiable {
     enum Kind {
         case action(() -> Void)
-        case toggle(isOn: Bool, () -> Void)
         case submenu([MenuItem])
         case note
         case divider

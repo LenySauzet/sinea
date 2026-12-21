@@ -22,10 +22,6 @@ public struct ActivityLog: Codable, Equatable, Sendable {
         days.values.reduce(ActivityTotals(), +)
     }
 
-    public var personalBests: PersonalBests {
-        PersonalBests(days: days)
-    }
-
     public subscript(day: Day) -> ActivityTotals {
         days[day] ?? ActivityTotals()
     }
@@ -40,15 +36,6 @@ public struct ActivityLog: Codable, Equatable, Sendable {
             return range.reduce(ActivityTotals()) { $0 + self[$1] }
         }
         return days.filter { range.contains($0.key) }.values.reduce(ActivityTotals(), +)
-    }
-
-    public func buckets(endingOn last: Day, count: Int, daysEach length: Int = 1) -> [ActivityBucket] {
-        guard count > 0, length > 0 else { return [] }
-        return (0..<count).reversed().map { index in
-            let end = last.advanced(by: -index * length)
-            let start = end.advanced(by: 1 - length)
-            return ActivityBucket(first: start, last: end, totals: totals(in: start...end))
-        }
     }
 
     public func grid(endingOn last: Day, weeks: Int, firstWeekday: Int = 1) -> ActivityGrid {

@@ -104,6 +104,5 @@ final class DataStoreTests {
             PrivacySettings.eraseTracesMessage(traces: 25_200_000, sentTexts: 1_200_000).hasPrefix(
                 "\(25_200_000.dataSize()) of traces and \(1_200_000.dataSize()) of sent texts will be deleted"))
         #expect(PrivacySettings.eraseTracesMessage(traces: 0, sentTexts: 1_200_000).hasPrefix("\(1_200_000.dataSize()) of sent texts will"))
-        #expect(PrivacySettings.count(1, "word", "words") == "1 word")
     }
 }

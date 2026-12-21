@@ -14,7 +14,7 @@ struct MilestoneList: View {
             ForEach(Array(shown.enumerated()), id: \.offset) { index, milestone in
                 VStack(spacing: 0) {
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
-                        Text(HubFormat.day(milestone.day, today: today))
+                        Text(DisplayFormat.day(milestone.day, today: today))
                             .textRole(.caption)
                             .foregroundStyle(Palette.Ink.tertiary)
                             .frame(width: 64, alignment: .leading)

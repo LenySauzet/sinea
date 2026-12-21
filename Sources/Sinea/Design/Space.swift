@@ -8,5 +8,4 @@ nonisolated enum Space {
     static let l: CGFloat = 16
     static let xl: CGFloat = 24
     static let xxl: CGFloat = 32
-    static let xxxl: CGFloat = 48
 }

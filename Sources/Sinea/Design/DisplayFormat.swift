@@ -1,14 +1,19 @@
 import Foundation
 import SineaCore
 
-nonisolated enum HubFormat {
+nonisolated enum DisplayFormat {
+    static let numbers = Locale(identifier: "en_US")
     private static let english = Locale(identifier: "en_GB")
     private static let monthNames = english.calendar.shortMonthSymbols
     private static let fullMonthNames = english.calendar.monthSymbols
     private static let weekdayNames = english.calendar.shortWeekdaySymbols
 
     static func count(_ value: Int) -> String {
-        value.formatted(.number.locale(Locale(identifier: "en_US")))
+        value.formatted(.number.locale(numbers))
+    }
+
+    static func counted(_ value: Int, _ singular: String, _ plural: String) -> String {
+        "\(count(value)) \(value == 1 ? singular : plural)"
     }
 
     static func percent(_ rate: Double) -> String {
@@ -20,7 +25,7 @@ nonisolated enum HubFormat {
     }
 
     static func words(_ value: Int) -> String {
-        value == 1 ? "1 word" : "\(count(value)) words"
+        counted(value, "word", "words")
     }
 
     static func day(_ day: Day, today: Day) -> String {
@@ -41,6 +46,15 @@ nonisolated enum HubFormat {
     static func longDay(_ day: Day) -> String {
         let (_, month, date) = day.components
         return "\(date) \(fullMonthNames[month - 1])"
+    }
+
+    static func fullDay(_ day: Day) -> String {
+        let (year, month, date) = day.components
+        return "\(date) \(fullMonthNames[month - 1]) \(year)"
+    }
+
+    static func seconds(_ seconds: Double) -> String {
+        seconds.formatted(.number.precision(.fractionLength(1)).locale(numbers)) + " s"
     }
 
     static func weekday(_ weekday: Int) -> String {

@@ -95,7 +95,7 @@ struct OnboardingModelTests {
             date: Date(timeIntervalSince1970: 1_800_000_000))
         OnboardingModel(defaults: defaults).record(sentence)
         #expect(OnboardingModel(defaults: defaults).firstSentence == sentence)
-        #expect(sentence.durationText == 4.2.formatted(.number.precision(.fractionLength(1))) + " s")
+        #expect(sentence.durationText == "4.2 s")
         #expect(sentence.accuracyText == "3 of 4 words right first time")
         #expect(
             FirstSentence(traced: "a", sent: "A.", isCleaned: true, duration: 0, words: 1, rightFirstTime: 1, date: .now).durationText

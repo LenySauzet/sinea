@@ -151,8 +151,7 @@ struct DictionarySection: View {
     @ViewBuilder
     private func menu(for word: String) -> some View {
         Button("Copy") {
-            NSPasteboard.general.clearContents()
-            NSPasteboard.general.setString(word, forType: .string)
+            NSPasteboard.general.replaceContents(with: word)
         }
         if tab == .learned {
             Button("Move to Your Words") { settings.addCustomWord(word) }
@@ -201,7 +200,7 @@ struct DictionarySection: View {
         guard words.count > 1 else { return perform(removing: words) }
         let forgetting = tab == .learned
         confirmation = DestructiveConfirmation(
-            title: forgetting ? "Forget \(words.count) words?" : "Remove \(words.count) words?",
+            title: "\(forgetting ? "Forget" : "Remove") \(DisplayFormat.words(words.count))?",
             message: forgetting
                 ? "Sinea will learn them again if you keep writing them."
                 : "Sinea will no longer recognise them, unless they’re common words.",

@@ -9,7 +9,6 @@ nonisolated extension Metrics {
         static let contentMaxWidth: CGFloat = 620
         static let contentInset = EdgeInsets(top: 28, leading: 28, bottom: 32, trailing: 28)
         static let sectionGap: CGFloat = 32
-        static let rowHeight: CGFloat = 36
         static let activityCell: CGFloat = 11
         static let activityGap: CGFloat = 3
     }

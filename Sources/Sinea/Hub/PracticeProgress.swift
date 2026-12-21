@@ -34,12 +34,12 @@ nonisolated struct PracticeProgress: Equatable, Sendable {
     }
 
     var headline: String {
-        "\(HubFormat.count(done)) of \(HubFormat.count(total)) sentences traced"
+        "\(DisplayFormat.count(done)) of \(DisplayFormat.count(total)) sentences traced"
     }
 
     var timeLeft: String {
         let pace = recordings >= Self.minimumMeasuredSentences ? " at your pace" : ""
-        return "About \(HubFormat.duration(seconds: Double(remaining) * secondsPerSentence)) left\(pace)."
+        return "About \(DisplayFormat.duration(seconds: Double(remaining) * secondsPerSentence)) left\(pace)."
     }
 
     @concurrent

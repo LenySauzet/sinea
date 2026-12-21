@@ -6,7 +6,7 @@ struct PracticeSessionTracker: Equatable {
         let seconds: Double
 
         var text: String {
-            "\(sentences == 1 ? "1 sentence" : "\(HubFormat.count(sentences)) sentences") · \(HubFormat.duration(seconds: seconds))"
+            "\(DisplayFormat.counted(sentences, "sentence", "sentences")) · \(DisplayFormat.duration(seconds: seconds))"
         }
     }
 

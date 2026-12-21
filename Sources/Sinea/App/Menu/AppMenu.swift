@@ -55,9 +55,9 @@ struct AppMenu {
 
     var todayLine: String? {
         guard state.today.words >= Self.todayWordsThreshold else { return nil }
-        let words = "Today: \(state.today.words.formatted()) words"
+        let words = "Today: \(DisplayFormat.words(state.today.words))"
         guard let rate = state.today.firstTryRate else { return words }
-        return "\(words), \(Int((rate * 100).rounded()))% right first try"
+        return "\(words), \(DisplayFormat.percent(rate)) right first try"
     }
 
     var items: [MenuItem] {

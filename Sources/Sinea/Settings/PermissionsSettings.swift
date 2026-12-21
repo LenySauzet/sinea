@@ -39,8 +39,7 @@ struct PermissionsSettings: View {
                         .fixedSize(horizontal: false, vertical: true)
                     HStack {
                         Button("Copy App Path") {
-                            NSPasteboard.general.clearContents()
-                            NSPasteboard.general.setString(Bundle.main.bundlePath, forType: .string)
+                            NSPasteboard.general.replaceContents(with: Bundle.main.bundlePath)
                             notify("Path copied")
                         }
                         Button("Check Again", action: permissions.refresh)

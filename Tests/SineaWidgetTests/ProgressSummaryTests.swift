@@ -25,7 +25,7 @@ struct ProgressSummaryTests {
                 (2, ActivityTotals(words: 2_000, tracedWords: 2_140, correctedWords: 128, corrections: 40, activeSeconds: 3_600)),
                 (40, ActivityTotals(words: 900, tracedWords: 100, correctedWords: 9)),
             ]), range: .month, today: today)
-        #expect(HubFormat.percent(summary.firstTryRate ?? 0) == "94%")
+        #expect(DisplayFormat.percent(summary.firstTryRate ?? 0) == "94%")
         #expect(summary.basis == "2,140 words in the last 30 days, up from 91% the month before.")
         #expect(
             summary.facts == [
