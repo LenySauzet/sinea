@@ -1,0 +1,24 @@
+[project]
+name = "training"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+    "coremltools>=9.0",
+    "numpy>=2.5.5",
+    "scipy>=1.18.1",
+    "torch>=2.15.0",
+]
+
+[dependency-groups]
+dev = ["ruff>=0.17.8"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "W", "F", "I", "B", "UP", "SIM", "C4", "PIE", "PERF", "PTH", "NPY", "RUF"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.format]
+docstring-code-format = true

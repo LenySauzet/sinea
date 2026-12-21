@@ -1,0 +1,7 @@
+{
+  "language" : 0.8,
+  "livePruning" : -13.5,
+  "pruning" : -15,
+  "temperature" : 2.5,
+  "wordBonus" : 1
+}

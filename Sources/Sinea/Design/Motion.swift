@@ -1,0 +1,31 @@
+import SwiftUI
+
+enum Motion {
+    static let morph = Animation.spring(duration: 0.3, bounce: 0.12)
+    static let collapse = Animation.spring(duration: 0.26, bounce: 0)
+    static let reveal = Animation.spring(duration: 0.3, bounce: 0)
+    static let settle = Animation.spring(duration: 0.32, bounce: 0.1)
+    static let quick = Animation.snappy(duration: 0.16)
+    static let exit = Animation.easeOut(duration: 0.14)
+    static let depart = Animation.easeOut(duration: 0.6)
+}
+
+extension AnyTransition {
+    static func materialize(scale: Double = 0.94, blur: Double = 10, anchor: UnitPoint = .center) -> AnyTransition {
+        .modifier(
+            active: Materialize(progress: 0, scale: scale, blur: blur, anchor: anchor),
+            identity: Materialize(progress: 1, scale: scale, blur: blur, anchor: anchor)
+        )
+    }
+
+    static var lift: AnyTransition {
+        .modifier(active: Lift(progress: 0), identity: Lift(progress: 1)).animation(Motion.depart)
+    }
+
+    static var word: AnyTransition {
+        .asymmetric(
+            insertion: .materialize(scale: 0.9, blur: 6, anchor: .leading),
+            removal: .materialize(scale: 1, blur: 4)
+        )
+    }
+}

@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "indentation": { "spaces": 4 },
+  "tabWidth": 4,
+  "lineLength": 140,
+  "maximumBlankLines": 1,
+  "respectsExistingLineBreaks": true,
+  "lineBreakBeforeEachArgument": false,
+  "multiElementCollectionTrailingCommas": true,
+  "multilineTrailingCommaBehavior": "keptAsWritten",
+  "fileScopedDeclarationPrivacy": { "accessLevel": "private" },
+  "indentSwitchCaseLabels": false,
+  "rules": {
+    "AllPublicDeclarationsHaveDocumentation": false,
+    "BeginDocumentationCommentWithOneLineSummary": false,
+    "ValidateDocumentationComments": false,
+    "UseTripleSlashForDocumentationComments": false,
+    "NoBlockComments": true,
+    "GroupNumericLiterals": false,
+    "NeverForceUnwrap": false,
+    "NeverUseForceTry": false,
+    "NeverUseImplicitlyUnwrappedOptionals": true,
+    "OrderedImports": true,
+    "UseEarlyExits": false,
+    "NoLeadingUnderscores": true,
+    "OmitExplicitReturns": false,
+    "AlwaysUseLowerCamelCase": true,
+    "FileScopedDeclarationPrivacy": true,
+    "UseLetInEveryBoundCaseVariable": true
+  }
+}

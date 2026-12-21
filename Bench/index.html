@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinea · Banc de vitesse</title>
+<style>
+:root {
+  color-scheme: light;
+  --surface: #ffffff;
+  --surface-2: #f5f5f4;
+  --line: #e4e4e2;
+  --text: #191919;
+  --text-2: #666666;
+  --text-3: #9a9a98;
+  --accent: #191919;
+  --good: #008a17;
+  --bad: #c43a3b;
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600;
+  --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2; --s8: #ec4647;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --surface: #161616;
+    --surface-2: #1f1f1f;
+    --line: #2c2c2c;
+    --text: #efefef;
+    --text-2: #9c9c9c;
+    --text-3: #6a6a6a;
+    --accent: #efefef;
+    --good: #0aac23;
+    --bad: #eb6263;
+    --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05;
+    --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef; --s8: #eb6263;
+  }
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--surface); color: var(--text); }
+body { font: 15px/1.45 -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 760px; margin: 0 auto; padding: 40px 24px 80px; }
+header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 32px; }
+h1 { font-size: 17px; font-weight: 600; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: 13px; font-weight: 600; color: var(--text-2); margin: 40px 0 12px; text-transform: none; }
+nav { display: flex; gap: 4px; background: var(--surface-2); padding: 3px; border-radius: 9px; }
+nav button { border: 0; background: transparent; color: var(--text-2); font: inherit; font-size: 13px; padding: 5px 12px; border-radius: 7px; cursor: pointer; }
+nav button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: 0 0 0 1px var(--line); }
+.controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+label.field { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-2); }
+select, input[type="text"] { font: inherit; font-size: 14px; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; min-width: 0; }
+button.primary, button.quiet { font: inherit; font-size: 14px; border-radius: 8px; padding: 8px 14px; cursor: pointer; }
+button.primary { background: var(--accent); color: var(--surface); border: 0; font-weight: 500; }
+button.quiet { background: transparent; color: var(--text-2); border: 1px solid var(--line); }
+button.quiet:hover { color: var(--text); }
+.stage { margin-top: 48px; }
+.progress { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); margin-bottom: 14px; font-variant-numeric: tabular-nums; }
+.progress .warmup { color: var(--text-2); }
+.phrase { font-size: 26px; line-height: 1.35; letter-spacing: -0.015em; margin: 0 0 22px; min-height: 2.7em; }
+.stage.long .phrase { font-size: 18px; line-height: 1.6; letter-spacing: 0; min-height: 0; }
+.stage.long textarea { min-height: 220px; font-size: 17px; }
+.phrase .done { color: var(--text-3); transition: color 0.3s; }
+.stage-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; }
+textarea { width: 100%; font: inherit; font-size: 20px; line-height: 1.4; color: var(--text); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; resize: none; min-height: 96px; outline: none; }
+textarea:focus { border-color: var(--text-3); }
+.hint { font-size: 12px; color: var(--text-3); margin-top: 10px; display: flex; gap: 16px; }
+kbd { font: inherit; font-size: 11px; padding: 1px 6px; border-radius: 5px; background: var(--surface-2); border: 1px solid var(--line); color: var(--text-2); }
+.last { margin-top: 18px; font-size: 13px; color: var(--text-2); font-variant-numeric: tabular-nums; min-height: 1.4em; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 8px; }
+.tile { background: var(--surface-2); border-radius: 12px; padding: 14px 16px; }
+.tile .value { font-size: 28px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.tile .label { font-size: 12px; color: var(--text-2); }
+table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+th { text-align: right; font-weight: 500; color: var(--text-2); padding: 8px 6px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { text-align: right; padding: 9px 6px; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+.swatch { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 8px; vertical-align: -1px; }
+.muted { color: var(--text-3); }
+.chart { position: relative; margin-top: 4px; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart .grid line { stroke: var(--line); stroke-width: 1; }
+.chart .axis text { fill: var(--text-3); font-size: 11px; }
+.chart .series path { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.chart .series circle { stroke: var(--surface); stroke-width: 2; }
+.chart .end-label { font-size: 11px; fill: var(--text-2); }
+.chart .crosshair { stroke: var(--text-3); stroke-width: 1; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 12px; color: var(--text-2); margin-bottom: 10px; }
+.tooltip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; font-size: 12px; box-shadow: 0 4px 16px rgba(0,0,0,0.08); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tooltip div { display: flex; align-items: center; gap: 6px; }
+.tooltip strong { font-weight: 600; margin-left: auto; padding-left: 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
+.empty { color: var(--text-3); font-size: 14px; padding: 24px 0; }
+.note { font-size: 12px; color: var(--text-3); margin-top: 10px; line-height: 1.5; }
+[hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Banc de vitesse</h1>
+    <nav role="tablist">
+      <button role="tab" data-view="test" aria-selected="true">Tester</button>
+      <button role="tab" data-view="results" aria-selected="false">Résultats</button>
+    </nav>
+  </header>
+
+  <section id="test">
+    <div class="controls" id="setup">
+      <label class="field">Méthode
+        <select id="method"></select>
+      </label>
+      <label class="field" id="custom-field" hidden>Nom
+        <input type="text" id="custom-name" placeholder="ex. Swipepad">
+      </label>
+      <label class="field">Langue
+        <select id="language"><option value="fr">Français</option><option value="en">English</option></select>
+      </label>
+      <label class="field">Exercice
+        <select id="mode"><option value="phrases">Phrases courtes</option><option value="long">Texte long</option></select>
+      </label>
+      <label class="field" data-mode="phrases">Phrases
+        <select id="count"><option>10</option><option>15</option><option>20</option></select>
+      </label>
+      <label class="field" data-mode="phrases">Valider
+        <select id="submit-mode"><option value="idle">après 2 s sans saisie</option><option value="enter">avec ⏎ seulement</option></select>
+      </label>
+      <label class="field" data-mode="long" hidden>Texte
+        <select id="passage"></select>
+      </label>
+      <button class="primary" id="start">Commencer</button>
+    </div>
+    <p class="note" id="intro-long" hidden>Recopie tout le texte d’une traite, puis clique sur « Terminer » (ou <kbd>⌘</kbd><kbd>⏎</kbd>). Le chrono part au clic sur « Commencer » et s’arrête à ta dernière saisie. Avec Sinea, tu peux envoyer le texte en plusieurs fois. Pour comparer, garde le même texte et commence chaque méthode la main posée sur le pavé tactile. Majuscules, ponctuation et traits d’union ne comptent pas, les accents si.</p>
+    <p class="note" id="intro">Recopie chaque phrase avec la méthode choisie. Le chrono part à l’affichage de la phrase et s’arrête à ta dernière saisie : ouvrir le clavier, viser, corriger, tout compte. Les deux premières phrases servent d’échauffement. Majuscules et ponctuation finale ne comptent pas, les accents si.</p>
+
+    <div class="stage" id="stage" hidden>
+      <div class="progress"><span id="position"></span><span id="method-label"></span></div>
+      <p class="phrase" id="phrase"></p>
+      <textarea id="entry" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+      <div class="hint" id="phrase-hint"><span><kbd>⏎</kbd> valider</span><span><kbd>esc</kbd> passer</span><span id="idle-hint">ou attends 2 s</span></div>
+      <div class="stage-actions" id="long-actions" hidden>
+        <div class="hint"><span><kbd>⌘</kbd><kbd>⏎</kbd> terminer</span><span><kbd>esc</kbd> abandonner</span></div>
+        <button class="primary" id="finish">Terminer</button>
+      </div>
+      <div class="last" id="last"></div>
+    </div>
+
+    <div id="summary" hidden>
+      <h2>Série terminée</h2>
+      <div class="tiles" id="summary-tiles"></div>
+      <div class="actions"><button class="primary" id="again">Nouvelle série</button><button class="quiet" id="to-results">Voir les résultats</button></div>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <div id="results-empty" class="empty">Aucune série pour l’instant.</div>
+    <div id="results-body">
+      <h2>Vitesse par jour</h2>
+      <div class="legend" id="legend"></div>
+      <div class="chart" id="chart"></div>
+      <p class="note">Médiane du jour, en mots par minute (5 caractères = 1 mot), échauffements exclus.</p>
+
+      <h2>Par méthode</h2>
+      <table id="table"></table>
+      <p class="note" id="sinea-note"></p>
+    </div>
+    <div id="long-results" hidden>
+      <h2>Textes longs</h2>
+      <table id="long-table"></table>
+      <p class="note">Une ligne par essai, du plus récent au plus ancien. « Avant IA » rassemble tous les envois Sinea faits pendant l’essai.</p>
+    </div>
+    <div class="actions">
+      <button class="quiet" id="import">Importer le journal Sinea…</button>
+      <button class="quiet" id="export">Exporter en CSV</button>
+      <button class="quiet" id="erase">Tout effacer</button>
+      <input type="file" id="import-file" accept=".jsonl,.json,.txt" hidden>
+    </div>
+    <p class="note">Le journal Sinea est dans <code>~/Library/Application Support/Sinea/sends.jsonl</code> (⌘⇧G dans la fenêtre d’ouverture). Il ajoute aux séries Sinea les erreurs avant la correction IA et le nombre de corrections faites dans le clavier.</p>
+  </section>
+</main>
+
+<script>
+const METHODS = [
+  { id: "sinea-1", name: "Sinea · une main" },
+  { id: "keyboard-1", name: "Clavier · une main" },
+  { id: "keyboard-2", name: "Clavier · deux mains" },
+  { id: "sinea-2", name: "Sinea · deux mains" },
+  { id: "trackpadtyping", name: "TrackpadTyping" },
+  { id: "tekla", name: "Tekla" },
+  { id: "dictation", name: "Dictée" },
+  { id: "other", name: "Autre…" },
+];
+
+const PHRASES = {
+  fr: [
+    "je passe te prendre vers huit heures", "le train a encore du retard ce matin", "tu peux m’envoyer le document avant midi",
+    "on se retrouve devant la gare", "il fait trop chaud pour sortir maintenant", "merci pour ton aide de la semaine dernière",
+    "la réunion est déplacée à jeudi", "je n’ai pas encore lu ton message", "elle a oublié ses clés dans la voiture",
+    "nous avons réservé une table pour quatre", "le café est meilleur dans ce quartier", "pense à acheter du pain en rentrant",
+    "je te rappelle dès que possible", "les enfants dorment déjà depuis une heure", "il faut changer le mot de passe",
+    "la page ne se charge pas correctement", "on pourrait partir plus tôt demain", "je suis bloqué dans les bouchons",
+    "le projet avance mieux que prévu", "tu as vu le match hier soir", "les résultats seront publiés lundi",
+    "je cherche un appartement plus grand", "le magasin ferme à dix neuf heures", "peux tu vérifier les chiffres",
+    "c’est une très bonne idée", "il pleut depuis le début de la semaine", "je préfère attendre la fin du mois",
+    "nous avons besoin de plus de temps", "la batterie est presque vide", "le film commence dans dix minutes",
+    "ils ont gagné le dernier match", "je vais prendre des vacances en août", "le colis est arrivé ce matin",
+    "on mange ensemble ce midi", "j’ai trouvé une erreur dans le code", "la salle est déjà réservée",
+    "il manque une page au rapport", "je t’envoie la liste ce soir", "les prix ont beaucoup augmenté",
+    "on se voit plus tard dans la journée",
+  ],
+  en: [
+    "i will pick you up around eight", "the train is late again this morning", "can you send me the file before noon",
+    "we can meet in front of the station", "it is too hot to go outside now", "thanks for your help last week",
+    "the meeting has moved to thursday", "i have not read your message yet", "she left her keys in the car",
+    "we booked a table for four people", "the coffee is better in this area", "remember to buy bread on the way home",
+    "i will call you back as soon as possible", "the kids have been asleep for an hour", "you need to change the password",
+    "the page does not load properly", "we could leave earlier tomorrow", "i am stuck in heavy traffic",
+    "the project is going better than planned", "did you watch the game last night", "the results will be out on monday",
+    "i am looking for a bigger apartment", "the shop closes at seven", "could you check the numbers again",
+    "that is a really good idea", "it has been raining all week", "i would rather wait until next month",
+    "we need a little more time", "the battery is almost empty", "the movie starts in ten minutes",
+    "they won the last game", "i am taking some time off in august", "the package arrived this morning",
+    "let us have lunch together today", "i found a bug in the code", "the room is already booked",
+    "one page is missing from the report", "i will send you the list tonight", "prices have gone up a lot",
+    "see you later in the day",
+  ],
+};
+
+const PASSAGES = {
+  fr: [
+    { title: "Message à un collègue", text: "Salut, je voulais te dire que la réunion de demain est déplacée à jeudi matin. Le client a demandé plus de temps pour relire le document, donc on en profite pour finir les dernières corrections. Si tu as un moment cet après-midi, tu peux regarder la partie sur le budget ? Je pense qu’il manque encore quelques chiffres. Pour le reste, tout avance bien et l’équipe est contente du résultat. On se voit jeudi, et merci encore pour ton aide." },
+    { title: "Récit de vacances", text: "Samedi dernier, nous sommes partis à la montagne avec des amis. Il a plu le premier jour, alors nous avons passé l’après-midi à jouer aux cartes dans le chalet. Le lendemain, le ciel était parfaitement dégagé et nous avons marché jusqu’au lac. L’eau était très froide, mais la vue valait vraiment le détour. Le soir, on a préparé une grande fondue et on a parlé jusqu’à minuit. Je crois que je vais y retourner cet hiver." },
+    { title: "Réclamation", text: "Bonjour, je vous écris au sujet de ma commande passée la semaine dernière. Le colis est bien arrivé, mais il manque un des deux articles. J’ai vérifié le bon de livraison et il indique pourtant que tout a été envoyé. Pourriez-vous regarder ce qui s’est passé ? Je préfère recevoir l’article manquant plutôt qu’un remboursement, si c’est possible. Je reste disponible par téléphone toute la journée. Merci d’avance pour votre aide et bonne fin de journée." },
+  ],
+  en: [
+    { title: "Note to a colleague", text: "Hi, just a quick note to say that tomorrow’s meeting has moved to Thursday morning. The client asked for more time to read the document, so we can use the extra days to finish the last changes. If you have a moment this afternoon, could you look at the budget section? I think a few numbers are still missing. Everything else is going well and the team is happy with the result. See you on Thursday, and thanks again for your help." },
+  ],
+};
+
+const WARMUP = 2;
+const IDLE_MS = 2000;
+const STORE_KEY = "sinea-bench";
+const $ = (id) => document.getElementById(id);
+
+const store = load();
+let series = null;
+let trial = null;
+let idleTimer = null;
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+    return {
+      trials: saved?.trials ?? [],
+      sends: saved?.sends ?? [],
+      methods: saved?.methods ?? [],
+    };
+  } catch {
+    return { trials: [], sends: [], methods: [] };
+  }
+}
+
+function save() {
+  localStorage.setItem(STORE_KEY, JSON.stringify(store));
+}
+
+function normalize(text) {
+  return text.normalize("NFC").toLowerCase().replace(/[’‘`]/g, "'").replace(/[.,;:!?«»"“”…\-–—]/g, " ").replace(/\s+/g, " ").trim();
+}
+
+function distance(a, b) {
+  const row = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    let diagonal = row[0];
+    row[0] = i;
+    for (let j = 1; j <= b.length; j++) {
+      const above = row[j];
+      row[j] = Math.min(row[j] + 1, row[j - 1] + 1, diagonal + (a[i - 1] === b[j - 1] ? 0 : 1));
+      diagonal = above;
+    }
+  }
+  return row[b.length];
+}
+
+function errorRate(typed, target) {
+  const a = normalize(typed);
+  const b = normalize(target);
+  return distance(a, b) / Math.max(a.length, b.length, 1);
+}
+
+function wordsPerMinute(typed, milliseconds) {
+  return milliseconds > 0 ? (normalize(typed).length / 5) / (milliseconds / 60000) : 0;
+}
+
+function median(values) {
+  if (!values.length) return null;
+  const sorted = [...values].sort((a, b) => a - b);
+  const middle = Math.floor(sorted.length / 2);
+  return sorted.length % 2 ? sorted[middle] : (sorted[middle - 1] + sorted[middle]) / 2;
+}
+
+function mean(values) {
+  return values.length ? values.reduce((sum, value) => sum + value, 0) / values.length : null;
+}
+
+function shuffled(items) {
+  const copy = [...items];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function methodNames() {
+  const known = METHODS.filter((m) => m.id !== "other").map((m) => m.name);
+  return [...known, ...store.methods.filter((name) => !known.includes(name))];
+}
+
+function colorFor(name) {
+  const index = methodNames().indexOf(name);
+  return index >= 0 && index < 8 ? `var(--s${index + 1})` : "var(--text-3)";
+}
+
+function isSinea(name) {
+  return name.startsWith("Sinea");
+}
+
+function fillMethods() {
+  $("method").innerHTML = [...METHODS.filter((m) => m.id !== "other").map((m) => m.name), ...store.methods, "Autre…"]
+    .filter((name, index, all) => all.indexOf(name) === index)
+    .map((name) => `<option>${escape(name)}</option>`).join("");
+}
+
+function escape(text) {
+  return text.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+}
+
+function chosenMethod() {
+  const value = $("method").value;
+  return value === "Autre…" ? $("custom-name").value.trim() : value;
+}
+
+function startSeries() {
+  const method = chosenMethod();
+  if (!method) return $("custom-name").focus();
+  if (!METHODS.some((m) => m.name === method) && !store.methods.includes(method)) {
+    store.methods.push(method);
+    save();
+    fillMethods();
+    $("method").value = method;
+    $("custom-field").hidden = true;
+  }
+  const language = $("language").value;
+  const long = $("mode").value === "long";
+  const passage = PASSAGES[language][Number($("passage").value)] ?? PASSAGES[language][0];
+  series = {
+    id: crypto.randomUUID(),
+    method,
+    language,
+    kind: long ? "long" : "phrases",
+    title: long ? passage.title : null,
+    warmup: long ? 0 : WARMUP,
+    submitOnIdle: !long && $("submit-mode").value === "idle",
+    phrases: long ? [passage.text] : shuffled(PHRASES[language]).slice(0, Number($("count").value) + WARMUP),
+    index: 0,
+    results: [],
+  };
+  $("setup").hidden = true;
+  $("intro").hidden = true;
+  $("intro-long").hidden = true;
+  $("summary").hidden = true;
+  $("stage").hidden = false;
+  $("stage").classList.toggle("long", long);
+  $("phrase-hint").hidden = long;
+  $("long-actions").hidden = !long;
+  $("idle-hint").hidden = !series.submitOnIdle;
+  $("method-label").textContent = method;
+  $("last").textContent = "";
+  showPhrase();
+}
+
+function showPhrase() {
+  const phrase = series.phrases[series.index];
+  const warmup = series.index < series.warmup;
+  if (series.kind === "long") {
+    $("position").textContent = series.title;
+    $("phrase").innerHTML = phrase.split(" ").map((word) => `<span>${escape(word)}</span>`).join(" ");
+  } else {
+    $("position").innerHTML = warmup
+      ? `<span class="warmup">Échauffement ${series.index + 1} / ${series.warmup}</span>`
+      : `${series.index - series.warmup + 1} / ${series.phrases.length - series.warmup}`;
+    $("phrase").textContent = phrase;
+  }
+  $("entry").value = "";
+  $("entry").focus();
+  trial = { phrase, warmup, shownAt: Date.now(), firstAt: null, lastAt: null, deletions: 0 };
+}
+
+function recordInput(event) {
+  if (!trial) return;
+  const now = Date.now();
+  trial.firstAt ??= now;
+  trial.lastAt = now;
+  if (event.inputType?.startsWith("delete")) trial.deletions += 1;
+  if (series.kind === "long") markProgress();
+  clearTimeout(idleTimer);
+  if (series.submitOnIdle && $("entry").value.trim()) idleTimer = setTimeout(submit, IDLE_MS);
+}
+
+function markProgress() {
+  const typed = normalize($("entry").value).split(" ").filter(Boolean).length;
+  const done = $("entry").value.endsWith(" ") ? typed : typed - 1;
+  [...$("phrase").children].forEach((word, index) => word.classList.toggle("done", index < done));
+}
+
+function submit() {
+  clearTimeout(idleTimer);
+  const typed = $("entry").value;
+  if (!trial || !typed.trim()) return;
+  const elapsed = Math.max(trial.lastAt - trial.shownAt, 1);
+  const result = {
+    id: crypto.randomUUID(),
+    series: series.id,
+    kind: series.kind,
+    title: series.title,
+    method: series.method,
+    language: series.language,
+    phrase: trial.phrase,
+    typed: typed.trim(),
+    warmup: trial.warmup,
+    shownAt: trial.shownAt,
+    firstAt: trial.firstAt,
+    lastAt: trial.lastAt,
+    deletions: trial.deletions,
+    wpm: wordsPerMinute(typed, elapsed),
+    error: errorRate(typed, trial.phrase),
+  };
+  store.trials.push(result);
+  save();
+  series.results.push(result);
+  $("last").textContent = `${result.wpm.toFixed(1)} mots/min · ${percent(result.error)} d’erreurs${result.warmup ? " · échauffement" : ""}`;
+  advance();
+}
+
+function skip() {
+  clearTimeout(idleTimer);
+  if (series.kind === "long") {
+    trial = null;
+    series = null;
+    $("stage").hidden = true;
+    return resetSetup();
+  }
+  advance();
+}
+
+function advance() {
+  trial = null;
+  series.index += 1;
+  if (series.index < series.phrases.length) return showPhrase();
+  finishSeries();
+}
+
+function finishSeries() {
+  const counted = series.results.filter((r) => !r.warmup);
+  const long = series.kind === "long";
+  $("stage").hidden = true;
+  $("summary").hidden = false;
+  $("summary-tiles").innerHTML = [
+    long ? tile(duration(counted[0].lastAt - counted[0].shownAt), "pour tout le texte") : tile(format(median(counted.map((r) => r.wpm))), "mots par minute (médiane)"),
+    tile(counted.length ? percent(mean(counted.map((r) => r.error))) : "—", "d’erreurs restantes"),
+    long ? tile(format(counted[0].wpm), "mots par minute") : tile(String(counted.reduce((sum, r) => sum + r.deletions, 0)), "effacements vus par la page"),
+  ].join("");
+  series = null;
+  $("again").focus();
+}
+
+function tile(value, label) {
+  return `<div class="tile"><div class="value">${value}</div><div class="label">${label}</div></div>`;
+}
+
+function format(value, digits = 1) {
+  return value == null ? "—" : value.toFixed(digits);
+}
+
+function percent(value) {
+  return value == null ? "—" : `${(value * 100).toFixed(1)} %`;
+}
+
+function duration(milliseconds) {
+  const seconds = Math.round(milliseconds / 1000);
+  return `${Math.floor(seconds / 60)} min ${String(seconds % 60).padStart(2, "0")}`;
+}
+
+function resetSetup() {
+  $("summary").hidden = true;
+  $("setup").hidden = false;
+  syncMode();
+}
+
+function syncMode() {
+  const long = $("mode").value === "long";
+  document.querySelectorAll("[data-mode]").forEach((field) => { field.hidden = field.dataset.mode !== $("mode").value; });
+  $("intro").hidden = long;
+  $("intro-long").hidden = !long;
+  const selected = $("passage").value;
+  $("passage").innerHTML = PASSAGES[$("language").value].map((passage, index) => `<option value="${index}">${escape(passage.title)}</option>`).join("");
+  if (selected && $("passage").options[selected]) $("passage").value = selected;
+}
+
+function matchSends(result) {
+  if (!isSinea(result.method)) return [];
+  return store.sends.filter((send) => send.insertedAt >= result.shownAt - 500 && send.insertedAt <= result.lastAt + 2500).sort((a, b) => a.insertedAt - b.insertedAt);
+}
+
+function matchSend(result) {
+  return matchSends(result)[0] ?? null;
+}
+
+function dayOf(timestamp) {
+  const date = new Date(timestamp);
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+}
+
+function renderResults() {
+  const counted = store.trials.filter((r) => !r.warmup && r.kind !== "long");
+  const long = store.trials.filter((r) => r.kind === "long");
+  $("results-empty").hidden = counted.length + long.length > 0;
+  $("results-body").hidden = counted.length === 0;
+  $("long-results").hidden = long.length === 0;
+  renderLongTable(long);
+  if (!counted.length) return;
+  const names = methodNames().filter((name) => counted.some((r) => r.method === name));
+  renderLegend(names);
+  renderChart(names, counted);
+  renderTable(names, counted);
+}
+
+function renderLegend(names) {
+  $("legend").innerHTML = names.map((name) => `<span><span class="swatch" style="background:${colorFor(name)}"></span>${escape(name)}</span>`).join("");
+}
+
+function renderLongTable(trials) {
+  const rows = [...trials].sort((a, b) => b.shownAt - a.shownAt).map((r) => {
+    const sends = matchSends(r);
+    const before = sends.length ? errorRate(sends.map((send) => send.original).join(" "), r.phrase) : null;
+    const when = new Date(r.shownAt).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+    return `<tr>
+      <td><span class="swatch" style="background:${colorFor(r.method)}"></span>${escape(r.method)}</td>
+      <td style="text-align:left">${escape(r.title ?? "")}</td>
+      <td class="muted">${when}</td>
+      <td>${duration(r.lastAt - r.shownAt)}</td>
+      <td>${format(r.wpm)}</td>
+      <td>${percent(r.error)}</td>
+      <td>${before == null ? '<span class="muted">—</span>' : percent(before)}</td>
+    </tr>`;
+  });
+  $("long-table").innerHTML = `<thead><tr><th>Méthode</th><th style="text-align:left">Texte</th><th>Date</th><th>Durée</th><th>Mots/min</th><th>Erreurs</th><th>Avant IA</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+}
+
+function renderTable(names, counted) {
+  let matched = 0;
+  const rows = names.map((name) => {
+    const trials = counted.filter((r) => r.method === name);
+    const days = [...new Set(trials.map((r) => dayOf(r.shownAt)))].sort();
+    const lastDay = trials.filter((r) => dayOf(r.shownAt) === days.at(-1));
+    const sends = trials.map(matchSend).filter(Boolean);
+    matched += sends.length;
+    const before = sends.length ? mean(sends.map((send, i) => errorRate(send.original, trials.find((r) => matchSend(r) === send).phrase))) : null;
+    const corrections = sends.length ? mean(sends.map((send) => send.corrections)) : mean(trials.map((r) => r.deletions));
+    return `<tr>
+      <td><span class="swatch" style="background:${colorFor(name)}"></span>${escape(name)}</td>
+      <td>${trials.length}</td>
+      <td>${days.length}</td>
+      <td>${format(median(trials.map((r) => r.wpm)))}</td>
+      <td>${format(median(lastDay.map((r) => r.wpm)))}</td>
+      <td>${format(Math.max(...trials.map((r) => r.wpm)))}</td>
+      <td>${percent(mean(trials.map((r) => r.error)))}</td>
+      <td>${before == null ? '<span class="muted">—</span>' : percent(before)}</td>
+      <td>${format(corrections)}</td>
+    </tr>`;
+  });
+  $("table").innerHTML = `<thead><tr><th>Méthode</th><th>Phrases</th><th>Jours</th><th>Médiane</th><th>Dernier jour</th><th>Record</th><th>Erreurs</th><th>Avant IA</th><th>Corrections</th></tr></thead><tbody>${rows.join("")}</tbody>`;
+  const sineaTrials = counted.filter((r) => isSinea(r.method)).length;
+  $("sinea-note").textContent = sineaTrials
+    ? `${matched} phrase${matched > 1 ? "s" : ""} Sinea sur ${sineaTrials} reliée${matched > 1 ? "s" : ""} au journal. « Corrections » compte les effacements, annulations et changements de suggestion faits dans Sinea ; pour les autres méthodes, les effacements vus par la page.`
+    : "Vitesses en mots par minute ; « Corrections » compte les effacements par phrase.";
+}
+
+function renderChart(names, counted) {
+  const days = [...new Set(counted.map((r) => dayOf(r.shownAt)))].sort();
+  const lines = names.map((name) => ({
+    name,
+    points: days.map((day, index) => {
+      const values = counted.filter((r) => r.method === name && dayOf(r.shownAt) === day).map((r) => r.wpm);
+      return values.length ? { index, day, value: median(values) } : null;
+    }).filter(Boolean),
+  }));
+  const width = $("chart").clientWidth || 700;
+  const height = 240;
+  const margin = { top: 12, right: names.length <= 4 ? 140 : 16, bottom: 26, left: 34 };
+  const top = Math.max(10, ...lines.flatMap((l) => l.points.map((p) => p.value)));
+  const rough = top / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(rough));
+  const step = [1, 2, 5, 10].map((m) => m * magnitude).find((candidate) => candidate >= rough);
+  const ceiling = Math.ceil(top / step) * step;
+  const x = (index) => margin.left + (days.length === 1 ? (width - margin.left - margin.right) / 2 : index * (width - margin.left - margin.right) / (days.length - 1));
+  const y = (value) => margin.top + (1 - value / ceiling) * (height - margin.top - margin.bottom);
+  const ticks = Array.from({ length: ceiling / step + 1 }, (_, i) => i * step);
+  const labelEvery = Math.max(1, Math.ceil(days.length / 8));
+  const ends = lines.filter((l) => l.points.length).map((l) => ({ name: l.name, y: y(l.points.at(-1).value) })).sort((a, b) => a.y - b.y);
+  for (let i = 1; i < ends.length; i++) ends[i].y = Math.max(ends[i].y, ends[i - 1].y + 14);
+  const svg = `
+    <svg viewBox="0 0 ${width} ${height}" role="img" aria-label="Vitesse médiane par jour et par méthode">
+      <g class="grid">${ticks.map((t) => `<line x1="${margin.left}" x2="${width - margin.right}" y1="${y(t)}" y2="${y(t)}"/>`).join("")}</g>
+      <g class="axis">
+        ${ticks.map((t) => `<text x="${margin.left - 8}" y="${y(t) + 4}" text-anchor="end">${t}</text>`).join("")}
+        ${days.map((day, i) => i % labelEvery === 0 ? `<text x="${x(i)}" y="${height - 6}" text-anchor="middle">J${i + 1}</text>` : "").join("")}
+      </g>
+      <line class="crosshair" id="crosshair" y1="${margin.top}" y2="${height - margin.bottom}" visibility="hidden"/>
+      ${lines.map((l) => `<g class="series">
+        <path stroke="${colorFor(l.name)}" d="${l.points.map((p, i) => `${i ? "L" : "M"}${x(p.index)},${y(p.value)}`).join("")}"/>
+        ${l.points.map((p) => `<circle cx="${x(p.index)}" cy="${y(p.value)}" r="4" fill="${colorFor(l.name)}"/>`).join("")}
+      </g>`).join("")}
+      ${names.length <= 4 ? ends.map((e) => {
+        const line = lines.find((l) => l.name === e.name);
+        return `<text class="end-label" x="${x(line.points.at(-1).index) + 10}" y="${e.y + 4}">${escape(e.name)}</text>`;
+      }).join("") : ""}
+      <rect id="hover" x="${margin.left}" y="0" width="${width - margin.left - margin.right}" height="${height}" fill="transparent"/>
+    </svg>
+    <div class="tooltip" id="tooltip" hidden></div>`;
+  $("chart").innerHTML = svg;
+  const hover = $("hover");
+  const tooltip = $("tooltip");
+  const crosshair = $("crosshair");
+  hover.addEventListener("mousemove", (event) => {
+    const box = hover.ownerSVGElement.getBoundingClientRect();
+    const scale = width / box.width;
+    const pointer = (event.clientX - box.left) * scale;
+    const index = days.length === 1 ? 0 : Math.round((pointer - margin.left) / ((width - margin.left - margin.right) / (days.length - 1)));
+    const clamped = Math.max(0, Math.min(days.length - 1, index));
+    const entries = lines.map((l) => ({ name: l.name, point: l.points.find((p) => p.index === clamped) })).filter((e) => e.point).sort((a, b) => b.point.value - a.point.value);
+    if (!entries.length) return hide();
+    crosshair.setAttribute("x1", x(clamped));
+    crosshair.setAttribute("x2", x(clamped));
+    crosshair.setAttribute("visibility", "visible");
+    const date = new Date(days[clamped] + "T12:00").toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
+    tooltip.innerHTML = `<div class="muted">J${clamped + 1} · ${date}</div>` + entries.map((e) => `<div><span class="swatch" style="background:${colorFor(e.name)}"></span>${escape(e.name)}<strong>${e.point.value.toFixed(1)}</strong></div>`).join("");
+    tooltip.hidden = false;
+    const left = x(clamped) / scale;
+    tooltip.style.left = `${Math.min(left + 12, box.width - tooltip.offsetWidth)}px`;
+    tooltip.style.top = "8px";
+  });
+  const hide = () => { tooltip.hidden = true; crosshair.setAttribute("visibility", "hidden"); };
+  hover.addEventListener("mouseleave", hide);
+}
+
+function importJournal(file) {
+  file.text().then((text) => {
+    const sends = text.split("\n").filter(Boolean).flatMap((line) => {
+      try { return [JSON.parse(line)]; } catch { return []; }
+    }).filter((send) => typeof send.insertedAt === "number");
+    const known = new Set(store.sends.map((send) => send.insertedAt));
+    store.sends.push(...sends.filter((send) => !known.has(send.insertedAt)));
+    save();
+    renderResults();
+  });
+}
+
+function exportCSV() {
+  const header = ["date", "methode", "langue", "echauffement", "phrase", "saisie", "mots_par_minute", "erreurs", "effacements", "avant_ia", "erreurs_avant_ia", "corrections_sinea"];
+  const rows = store.trials.map((r) => {
+    const send = matchSend(r);
+    return [new Date(r.shownAt).toISOString(), r.method, r.language, r.warmup, r.phrase, r.typed, r.wpm.toFixed(2), r.error.toFixed(4), r.deletions,
+      send?.original ?? "", send ? errorRate(send.original, r.phrase).toFixed(4) : "", send?.corrections ?? ""];
+  });
+  const csv = [header, ...rows].map((row) => row.map((cell) => `"${String(cell).replace(/"/g, '""')}"`).join(",")).join("\n");
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+  link.download = `sinea-banc-${dayOf(Date.now())}.csv`;
+  link.click();
+}
+
+function show(view) {
+  document.querySelectorAll("nav button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.view === view)));
+  $("test").hidden = view !== "test";
+  $("results").hidden = view !== "results";
+  if (view === "results") renderResults();
+}
+
+document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => show(b.dataset.view)));
+$("method").addEventListener("change", () => { $("custom-field").hidden = $("method").value !== "Autre…"; });
+$("start").addEventListener("click", startSeries);
+$("finish").addEventListener("click", submit);
+$("mode").addEventListener("change", syncMode);
+$("language").addEventListener("change", syncMode);
+$("again").addEventListener("click", resetSetup);
+$("to-results").addEventListener("click", () => { resetSetup(); show("results"); });
+$("entry").addEventListener("input", recordInput);
+$("entry").addEventListener("keydown", (event) => {
+  if (event.key === "Enter" && series?.kind === "long") {
+    if (event.metaKey) { event.preventDefault(); submit(); }
+    return;
+  }
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) { event.preventDefault(); submit(); }
+  if (event.key === "Escape") { event.preventDefault(); skip(); }
+});
+$("import").addEventListener("click", () => $("import-file").click());
+$("import-file").addEventListener("change", (event) => { if (event.target.files[0]) importJournal(event.target.files[0]); event.target.value = ""; });
+$("export").addEventListener("click", exportCSV);
+$("erase").addEventListener("click", () => {
+  if (!confirm("Effacer toutes les séries et le journal importé ?")) return;
+  store.trials = []; store.sends = []; store.methods = [];
+  save(); fillMethods(); renderResults();
+});
+window.addEventListener("resize", () => { if (!$("results").hidden) renderResults(); });
+
+fillMethods();
+syncMode();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+.build/
+.swiftpm/
+build/
+DerivedData/
+*.xcodeproj/
+xcuserdata/
+.DS_Store
+.venv/
+**/__pycache__/
+*.py[cod]
+.ruff_cache/
+.pytest_cache/
+Resources/Flow/language-fr.glm
+*.mlmodelc/
+CLAUDE.local.md
+.claude/settings.local.json
+.impeccable/
