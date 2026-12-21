@@ -137,14 +137,14 @@ final class PermissionCenterTests {
     @Test func explainsWhyFeaturesAreUnavailable() {
         system.hasFlowModel = false
         let center = makeCenter()
-        #expect(center.availability(of: .wholeSentence).reason == "This copy of Sinea was built without the French language model.")
+        #expect(center.availability(of: .wholeSentence).reason == "The sentence model isn’t installed in this build.")
         settings.language = .english
-        #expect(center.availability(of: .wholeSentence).reason == "Whole sentences work in French with the AZERTY layout.")
-        #expect(center.availability(of: .recordPhrases).reason == "Phrases to record exist only in French.")
+        #expect(center.availability(of: .wholeSentence).reason == "Available in French with the AZERTY layout.")
+        #expect(center.availability(of: .recordPhrases).reason == "Practice is in French for now")
         settings.language = .french
         #expect(center.availability(of: .recordPhrases) == .available)
         settings.learnsFromWriting = false
-        #expect(center.availability(of: .recordPhrases).reason?.contains("Keep my traces") == true)
+        #expect(center.availability(of: .recordPhrases).reason?.contains("saved traces") == true)
         #expect(center.availability(of: .cleanUp) == .available)
     }
 

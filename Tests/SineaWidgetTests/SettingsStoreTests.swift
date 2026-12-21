@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import SineaCore
 import Testing
@@ -35,22 +36,37 @@ struct SettingsStoreTests {
         #expect(settings.vocabulary == ["Sinea", "asap"])
     }
 
-    @Test func changingLanguageSelectsItsDefaultLayout() {
+    @Test func changingLanguageNeverChangesTheLayoutSilently() {
         let settings = SettingsStore(defaults: defaults)
         settings.language = .english
-        #expect(settings.layout == .qwerty)
+        #expect(settings.layout == .azerty)
+    }
+
+    @Test func shortcutsFromTheOldPickerAreKept() {
+        defaults.set("controlOptionSpace", forKey: "shortcut")
+        #expect(SettingsStore(defaults: defaults).shortcut?.title == "⌃⌥ Space")
+        defaults.set("somethingElse", forKey: "shortcut")
+        #expect(SettingsStore(defaults: defaults).shortcut == .optionSpace)
+    }
+
+    @Test func noShortcutSurvivesARelaunch() {
+        let settings = SettingsStore(defaults: defaults)
+        #expect(settings.shortcut == .optionSpace)
+        settings.shortcut = nil
+        #expect(SettingsStore(defaults: defaults).shortcut == nil)
     }
 
     @Test func choicesSurviveARelaunch() {
         let settings = SettingsStore(defaults: defaults)
         settings.language = .english
-        settings.shortcut = .shiftCommandSpace
+        settings.layout = .qwerty
+        settings.shortcut = Shortcut(keyCode: 40, modifiers: [.command, .option], character: "k")
         settings.playsHaptics = false
         settings.addTextShortcut(trigger: "ty", expansion: "thank you")
         let relaunched = SettingsStore(defaults: defaults)
         #expect(relaunched.language == .english)
         #expect(relaunched.layout == .qwerty)
-        #expect(relaunched.shortcut == .shiftCommandSpace)
+        #expect(relaunched.shortcut?.title == "⌥⌘ K")
         #expect(!relaunched.playsHaptics)
         #expect(relaunched.textShortcuts == settings.textShortcuts)
     }

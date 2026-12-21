@@ -65,13 +65,9 @@ enum Capability: String, CaseIterable, Identifiable {
     var problem: String {
         switch self {
         case .pasting: "Sinea can’t type into apps"
-        case .trackpadContacts: "Trackpad gestures are unavailable"
-        case .wholeSentenceModel: "Whole sentences are unavailable"
+        case .trackpadContacts: "Trackpad gestures aren’t available"
+        case .wholeSentenceModel: "Whole sentences aren’t available"
         default: "\(title) is unavailable"
         }
-    }
-
-    var fallbackNotice: String {
-        "Copied · \(title) is not allowed"
     }
 }

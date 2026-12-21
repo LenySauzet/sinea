@@ -26,7 +26,7 @@ extension NSMenu {
             menuItem.isEnabled = false
         }
         if !item.isEnabled { menuItem.isEnabled = false }
-        menuItem.image = item.systemImage.flatMap { NSImage(systemSymbolName: $0, accessibilityDescription: nil) }
+        menuItem.image = item.image
         if let shortcut = item.shortcut {
             menuItem.keyEquivalent = shortcut.key == .space ? " " : String(shortcut.key.character)
             menuItem.keyEquivalentModifierMask = NSEvent.ModifierFlags(shortcut.modifiers)

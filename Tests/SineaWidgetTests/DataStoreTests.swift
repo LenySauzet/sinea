@@ -7,7 +7,10 @@ import Testing
 final class DataStoreTests {
     let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     let personal: PersonalStore
-    let journals: [Journal]
+    let traces: Journal
+    let flows: Journal
+    let sends: Journal
+    let phrases: Journal
     let history = HistoryStore(defaults: MemoryDefaults())
     let activity: ActivityStore
     let stats: StatsStore
@@ -16,10 +19,15 @@ final class DataStoreTests {
     init() {
         let directory = directory
         personal = PersonalStore(directory: directory)
-        journals = ["traces", "flows", "sends", "phrases"].map { Journal(name: $0, directory: directory) }
+        traces = Journal(name: "traces", directory: directory)
+        flows = Journal(name: "flows", directory: directory)
+        sends = Journal(name: "sends", directory: directory)
+        phrases = Journal(name: "phrases", directory: directory)
         activity = ActivityStore(directory: directory)
         stats = StatsStore(activity: activity, defaults: MemoryDefaults())
-        data = DataStore(directory: directory, personal: personal, journals: journals, history: history, stats: stats, activity: activity)
+        data = DataStore(
+            directory: directory, personal: personal, traces: traces, flows: flows, sends: sends, phrases: phrases, history: history,
+            stats: stats, activity: activity)
     }
 
     deinit {
@@ -30,16 +38,15 @@ final class DataStoreTests {
         await personal.load()
         await activity.load()
         personal.learn(from: "bonjour bonjour")
-        journals.forEach { $0.write(["word": "bonjour"]) }
+        [traces, flows, sends, phrases].forEach { $0.write(["word": "bonjour"]) }
+        phrases.write(["word": "salut"])
         history.record("Bonjour")
         stats.noteTracedWord()
         flush()
     }
 
     private func flush() {
-        personal.flush()
-        activity.flush()
-        journals.forEach { $0.flush() }
+        data.flush()
     }
 
     @Test func everyCategoryStartsEmpty() {
@@ -49,11 +56,36 @@ final class DataStoreTests {
     @Test func erasingOneCategoryKeepsTheOthers() async {
         await fill()
         #expect(DataCategory.allCases.allSatisfy { data.hasData(in: $0) })
-        #expect(await data.bytes(in: .recordings) > 0)
-        data.erase([.recordings])
+        let traceBytes = await data.bytes(in: [.traces])
+        #expect(traceBytes > 0)
+        #expect(await data.bytes(in: [.traces, .sentTexts]) > traceBytes)
+        data.erase([.traces, .sentTexts])
         flush()
-        #expect(!data.hasData(in: .recordings))
-        #expect(data.hasData(in: .learning) && data.hasData(in: .history) && data.hasData(in: .statistics))
+        #expect(await data.bytes(in: [.traces, .sentTexts]) == 0)
+        #expect(!data.hasData(in: .traces) && !data.hasData(in: .sentTexts))
+        #expect([.learning, .practice, .history, .statistics].allSatisfy(data.hasData(in:)))
+    }
+
+    @Test func countsWhatTheSettingsShow() async {
+        await fill()
+        #expect(data.learnedWords == 1)
+        #expect(data.recentTexts == 1)
+        #expect(await data.practiceSentences() == 2)
+    }
+
+    @Test func exportsEveryFileIntoOneFolder() async throws {
+        await fill()
+        let folder = directory.appending(path: "Export/Sinea Data", directoryHint: .isDirectory)
+        try await data.export(to: folder)
+        let exported = try Set(FileManager.default.contentsOfDirectory(atPath: folder.path))
+        #expect(exported.isSuperset(of: ["traces.jsonl", "flows.jsonl", "sends.jsonl", "phrases.jsonl", "personal.json", "activity.json"]))
+    }
+
+    @Test func sizesReadAsFileSizes() {
+        let english = Locale(identifier: "en_US")
+        #expect(0.dataSize(locale: english) == "None")
+        #expect(25_200_000.dataSize(locale: english) == "25.2 MB")
+        #expect(1_200_000.dataSize(locale: english) == "1.2 MB")
     }
 
     @Test func erasingEverythingLeavesNoFileBehind() async throws {
@@ -65,5 +97,13 @@ final class DataStoreTests {
         #expect(stats.stats == TypingStats())
         let left = try FileManager.default.contentsOfDirectory(atPath: directory.path)
         #expect(left.isEmpty)
+    }
+
+    @Test func theEraseMessageNamesOnlyWhatExists() {
+        #expect(
+            PrivacySettings.eraseTracesMessage(traces: 25_200_000, sentTexts: 1_200_000).hasPrefix(
+                "\(25_200_000.dataSize()) of traces and \(1_200_000.dataSize()) of sent texts will be deleted"))
+        #expect(PrivacySettings.eraseTracesMessage(traces: 0, sentTexts: 1_200_000).hasPrefix("\(1_200_000.dataSize()) of sent texts will"))
+        #expect(PrivacySettings.count(1, "word", "words") == "1 word")
     }
 }

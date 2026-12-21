@@ -4,7 +4,7 @@ import Observation
 @Observable
 final class HistoryStore {
     private static let key = "history"
-    private static let limit = 20
+    static let limit = 20
 
     private(set) var entries: [String]
     @ObservationIgnored private let defaults: UserDefaults

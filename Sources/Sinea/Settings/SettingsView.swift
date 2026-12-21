@@ -8,6 +8,8 @@ struct SettingsView: View {
     let data: DataStore
     let showWelcome: () -> Void
     let openHub: (HubSection) -> Void
+    let notify: (String) -> Void
+    let eraseEverything: () -> Void
     @AppStorage(SettingsTab.storageKey) private var tab = SettingsTab.general
 
     var body: some View {
@@ -29,10 +31,10 @@ struct SettingsView: View {
         switch tab {
         case .general: GeneralSettings(settings: settings, hotKey: hotKey, permissions: permissions, showWelcome: showWelcome)
         case .writing: WritingSettings(settings: settings, permissions: permissions)
-        case .trackpad: TrackpadSettings(settings: settings) { openHub(.gestures) }
-        case .permissions: PermissionsSettings(permissions: permissions)
-        case .privacy: PrivacySettings(settings: settings, history: history, data: data)
-        case .about: AboutSettings()
+        case .trackpad: TrackpadSettings(settings: settings, permissions: permissions) { openHub(.gestures) }
+        case .permissions: PermissionsSettings(settings: settings, permissions: permissions, notify: notify)
+        case .privacy: PrivacySettings(settings: settings, history: history, data: data, notify: notify, eraseEverything: eraseEverything)
+        case .about: AboutSettings { openHub(.gestures) }
         }
     }
 }

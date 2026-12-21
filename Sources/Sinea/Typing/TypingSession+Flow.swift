@@ -40,6 +40,7 @@ extension TypingSession {
 
     func confirmFlows(in sentText: String) {
         defer { pendingFlows = [] }
+        guard settings.learnsFromWriting else { return }
         let confirmed = FlowConfirmation.confirmed(pendingFlows.map(\.words), in: sentText)
         for (flow, words) in zip(pendingFlows, confirmed) {
             guard let words else { continue }

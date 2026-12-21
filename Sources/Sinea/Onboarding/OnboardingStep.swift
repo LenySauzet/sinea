@@ -77,10 +77,13 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Comparable {
 
     static let reducedTitle = "You can finish setting up any time"
 
-    static func readyMessage(shortcut: Shortcut, opensWithSwipe: Bool) -> String {
-        opensWithSwipe
-            ? "Press \(shortcut.title) or swipe down with three fingers,\nin any app, whenever you want to write."
-            : "Press \(shortcut.title) in any app,\nwhenever you want to write."
+    static func readyMessage(shortcut: Shortcut?, opensWithSwipe: Bool) -> String {
+        switch (shortcut, opensWithSwipe) {
+        case (let shortcut?, true): "Press \(shortcut.title) or swipe down with three fingers,\nin any app, whenever you want to write."
+        case (let shortcut?, false): "Press \(shortcut.title) in any app,\nwhenever you want to write."
+        case (nil, true): "Swipe down with three fingers in any app,\nwhenever you want to write."
+        case (nil, false): "Open Sinea from the menu bar, or set a shortcut\nin Settings › General to open it from any app."
+        }
     }
 
     static func < (lhs: OnboardingStep, rhs: OnboardingStep) -> Bool {

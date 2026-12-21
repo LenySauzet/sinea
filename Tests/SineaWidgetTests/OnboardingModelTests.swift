@@ -109,8 +109,14 @@ struct OnboardingModelTests {
     }
 
     @Test func theReadyMessageNamesTheShortcutAndOnlyAnEnabledGesture() {
-        #expect(OnboardingStep.readyMessage(shortcut: .controlOptionSpace, opensWithSwipe: true).hasPrefix("Press ⌃⌥ Space or swipe down"))
+        let controlOptionSpace = Shortcut(legacy: "controlOptionSpace")
+        #expect(OnboardingStep.readyMessage(shortcut: controlOptionSpace, opensWithSwipe: true).hasPrefix("Press ⌃⌥ Space or swipe down"))
         #expect(!OnboardingStep.readyMessage(shortcut: .optionSpace, opensWithSwipe: false).contains("swipe"))
+    }
+
+    @Test func theReadyMessageWithoutAShortcutOffersTheGestureOrAWayToSetOne() {
+        #expect(OnboardingStep.readyMessage(shortcut: nil, opensWithSwipe: true).hasPrefix("Swipe down with three fingers"))
+        #expect(OnboardingStep.readyMessage(shortcut: nil, opensWithSwipe: false).contains("set a shortcut"))
     }
 
     @Test func peopleWhoSawTheOldWelcomeAreNotAskedAgain() {

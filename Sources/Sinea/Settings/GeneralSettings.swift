@@ -11,8 +11,13 @@ struct GeneralSettings: View {
             Section {
                 Toggle(isOn: Binding(get: { permissions.launchesAtLogin }, set: permissions.setLaunchesAtLogin)) {
                     Text("Open Sinea at login")
-                    if let problem = permissions.loginItemError {
-                        Text(problem).foregroundStyle(Palette.Signal.warning)
+                    if permissions.loginItemError != nil {
+                        HStack(alignment: .firstTextBaseline) {
+                            Text("macOS didn’t allow this. Check System Settings › \(permissions.paneLocation(for: .loginItem) ?? "").")
+                                .foregroundStyle(Palette.Signal.warning)
+                            Button("Open…") { permissions.openSystemSettings(for: .loginItem) }
+                                .controlSize(.small)
+                        }
                     }
                 }
                 Toggle(isOn: $settings.showsMenuBarItem) {
@@ -21,15 +26,7 @@ struct GeneralSettings: View {
                 }
             }
             Section("Open the keyboard") {
-                Picker(selection: $settings.shortcut) {
-                    ForEach(Shortcut.allCases) { Text($0.title).tag($0) }
-                } label: {
-                    Text("Shortcut")
-                    if hotKey.registrationFailed {
-                        Text("\(settings.shortcut.title) is already used by another app or by macOS. Choose another shortcut.")
-                            .foregroundStyle(Palette.Signal.warning)
-                    }
-                }
+                ShortcutRecorder(settings: settings, hotKey: hotKey)
                 Toggle(isOn: $settings.showsPill) {
                     Text("Show the pill")
                     Text("A small bar at the bottom of the screen. Click it or swipe up on it.")

@@ -55,6 +55,6 @@ struct SandboxWidget: View {
     private var inertActions: OverlayActions {
         OverlayActions(
             toggle: {}, pointer: { _ in }, selectSuggestion: { _ in }, select: { _ in }, placeCaret: { _ in }, exportRecordings: {},
-            menu: { _ in [] })
+            menu: { _ in [] }, followNotice: { _, _ in })
     }
 }

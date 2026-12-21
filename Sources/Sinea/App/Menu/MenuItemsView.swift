@@ -35,8 +35,12 @@ struct MenuItemsView: View {
 
     @ViewBuilder
     private func label(_ item: MenuItem) -> some View {
-        if let systemImage = item.systemImage {
-            Label(item.title, systemImage: systemImage)
+        if let image = item.image {
+            Label {
+                Text(item.title)
+            } icon: {
+                Image(nsImage: image).renderingMode(item.tint == nil ? .template : .original)
+            }
         } else {
             Text(item.title)
         }

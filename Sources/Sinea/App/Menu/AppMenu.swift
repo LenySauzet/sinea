@@ -10,7 +10,7 @@ struct AppMenu {
     struct State {
         var isWidgetOpen = false
         var isPaused = false
-        var shortcut = Shortcut.optionSpace
+        var shortcut: Shortcut? = .optionSpace
         var recentTexts: [String] = []
         var attention: Capability?
         var hotKeyFailed = false
@@ -44,16 +44,13 @@ struct AppMenu {
     var surface = Surface.menuBar
 
     var status: Status? {
-        if let capability = state.attention {
-            let fixTitle = capability == .trackpadContacts ? "Learn More…" : "Fix in Settings…"
-            return Status(message: capability.problem, fixTitle: fixTitle) { actions.fix(capability) }
-        }
-        if state.hotKeyFailed {
-            return Status(message: "\(state.shortcut.title) isn’t working", fixTitle: "Choose Another Shortcut…") {
+        if state.attention == .pasting { return status(for: .pasting) }
+        if state.hotKeyFailed, let shortcut = state.shortcut {
+            return Status(message: "\(shortcut.title) isn’t working", fixTitle: "Choose Another Shortcut…") {
                 actions.openSettings(.general)
             }
         }
-        return nil
+        return state.attention.map(status(for:))
     }
 
     var todayLine: String? {
@@ -70,10 +67,17 @@ struct AppMenu {
         }
     }
 
+    private func status(for capability: Capability) -> Status {
+        let fixTitle = capability == .trackpadContacts ? "Learn More…" : "Fix in Settings…"
+        return Status(message: capability.problem, fixTitle: fixTitle) { actions.fix(capability) }
+    }
+
     private var statusItems: [MenuItem] {
         guard let status else { return [] }
         return [
-            MenuItem(id: "status", title: status.message, systemImage: Symbol.attention, isEnabled: false, kind: .note),
+            MenuItem(
+                id: "status", title: status.message, systemImage: Symbol.attention, tint: Palette.Signal.warning, isEnabled: false,
+                kind: .note),
             MenuItem(id: "status-fix", title: status.fixTitle, kind: .action(status.fix)),
             .divider("status-divider"),
         ]
@@ -87,7 +91,7 @@ struct AppMenu {
     private var keyboardItems: [MenuItem] {
         var items = [
             MenuItem(
-                id: "write", title: state.isWidgetOpen ? "Close Keyboard" : "Open Keyboard", shortcut: state.shortcut.keyboardShortcut,
+                id: "write", title: state.isWidgetOpen ? "Close Keyboard" : "Open Keyboard", shortcut: state.shortcut?.keyboardShortcut,
                 kind: .action(actions.toggleWidget))
         ]
         if surface == .menuBar {

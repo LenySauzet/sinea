@@ -7,6 +7,8 @@ final class HotKey {
     private static let signature: OSType = 0x5349_4E45
 
     private(set) var registrationFailed = false
+    private(set) var isSuspended = false
+    @ObservationIgnored private var shortcut: Shortcut?
     @ObservationIgnored private var hotKeyReference: EventHotKeyRef?
     @ObservationIgnored private var handlerReference: EventHandlerRef?
     @ObservationIgnored private var action: () -> Void = {}
@@ -16,12 +18,17 @@ final class HotKey {
         if let handlerReference { RemoveEventHandler(handlerReference) }
     }
 
-    func register(_ shortcut: Shortcut, action: @escaping () -> Void) {
+    func register(_ shortcut: Shortcut?, action: @escaping () -> Void) {
         unregister()
+        self.shortcut = shortcut
         self.action = action
+        guard let shortcut, !isSuspended else {
+            registrationFailed = false
+            return
+        }
         installHandlerIfNeeded()
         let status = RegisterEventHotKey(
-            UInt32(kVK_Space),
+            UInt32(shortcut.keyCode),
             shortcut.carbonModifiers,
             EventHotKeyID(signature: Self.signature, id: 1),
             GetEventDispatcherTarget(),
@@ -29,6 +36,16 @@ final class HotKey {
             &hotKeyReference
         )
         registrationFailed = status != noErr
+    }
+
+    func suspend() {
+        isSuspended = true
+        unregister()
+    }
+
+    func resume() {
+        isSuspended = false
+        register(shortcut, action: action)
     }
 
     func unregister() {
@@ -47,16 +64,5 @@ final class HotKey {
                 MainActor.assumeIsolated { hotKey.action() }
                 return noErr
             }, 1, &eventType, Unmanaged.passUnretained(self).toOpaque(), &handlerReference)
-    }
-}
-
-private extension Shortcut {
-    var carbonModifiers: UInt32 {
-        var result = 0
-        if modifiers.contains(.command) { result |= cmdKey }
-        if modifiers.contains(.option) { result |= optionKey }
-        if modifiers.contains(.control) { result |= controlKey }
-        if modifiers.contains(.shift) { result |= shiftKey }
-        return UInt32(result)
     }
 }

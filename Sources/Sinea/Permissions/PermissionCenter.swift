@@ -37,6 +37,10 @@ final class PermissionCenter {
         probe.operatingSystem
     }
 
+    var assistant: AssistAvailability {
+        probe.assistant()
+    }
+
     var accessibilityPaneName: String {
         SystemSettingsPane.accessibility.name(on: probe.operatingSystem)
     }
@@ -112,6 +116,10 @@ final class PermissionCenter {
         watch(capability)
     }
 
+    func open(_ pane: SystemSettingsPane) {
+        probe.open(pane)
+    }
+
     func setLaunchesAtLogin(_ enabled: Bool) {
         do {
             try probe.setLoginItem(enabled)
@@ -129,15 +137,15 @@ final class PermissionCenter {
         switch feature {
         case .wholeSentence:
             guard DecoderStore.supportsFlow(language: settings.language, layout: settings.layout) else {
-                return .unavailable(reason: "Whole sentences work in French with the AZERTY layout.")
+                return .unavailable(reason: "Available in French with the AZERTY layout.")
             }
             return status(of: .wholeSentenceModel).reason.map { .unavailable(reason: $0) } ?? .available
         case .recordPhrases:
             guard settings.learnsFromWriting else {
-                return .unavailable(reason: "Turn on “Keep my traces and typing measurements” to record phrases.")
+                return .unavailable(reason: "Practice needs saved traces")
             }
             guard probe.hasPhrasePrompts(settings.language) else {
-                return .unavailable(reason: "Phrases to record exist only in French.")
+                return .unavailable(reason: "Practice is in French for now")
             }
             return .available
         case .cleanUp:
@@ -202,7 +210,7 @@ final class PermissionCenter {
             case .unknown: return .unknown
             }
         case .wholeSentenceModel:
-            return probe.hasFlowModel() ? .granted : .denied(reason: "This copy of Sinea was built without the French language model.")
+            return probe.hasFlowModel() ? .granted : .denied(reason: "The sentence model isn’t installed in this build.")
         case .loginItem:
             let status = probe.loginItemStatus()
             let launches = status == .enabled || status == .requiresApproval

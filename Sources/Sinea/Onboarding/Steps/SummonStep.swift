@@ -7,10 +7,21 @@ struct SummonStep: View {
     let isKeyboardOpen: () -> Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var hasTriedShortcut = false
+    @State private var recorder: ShortcutRecorderModel
+
+    init(
+        model: OnboardingModel, settings: SettingsStore, hotKey: HotKey, permissions: PermissionCenter, isKeyboardOpen: @escaping () -> Bool
+    ) {
+        self.model = model
+        self.settings = settings
+        self.permissions = permissions
+        self.isKeyboardOpen = isKeyboardOpen
+        _recorder = State(initialValue: ShortcutRecorderModel(settings: settings, hotKey: hotKey))
+    }
 
     var body: some View {
         VStack(spacing: 0) {
-            SettingRow(title: "Shortcut", detail: hasTriedShortcut ? nil : "Press it now to try") {
+            SettingRow(title: "Shortcut", detail: shortcutDetail, detailIsWarning: recorder.problem != nil) {
                 HStack(spacing: Space.s) {
                     if hasTriedShortcut {
                         Image(systemName: Symbol.granted)
@@ -18,11 +29,7 @@ struct SummonStep: View {
                             .symbolEffect(.bounce, options: .nonRepeating, value: reduceMotion ? false : hasTriedShortcut)
                             .accessibilityLabel("Works")
                     }
-                    Picker("Shortcut", selection: $settings.shortcut) {
-                        ForEach(Shortcut.allCases) { Text($0.title).tag($0) }
-                    }
-                    .labelsHidden()
-                    .fixedSize()
+                    ShortcutField(model: recorder, settings: settings)
                 }
             }
             divider
@@ -57,6 +64,15 @@ struct SummonStep: View {
         .onChange(of: isKeyboardOpen()) { _, isOpen in
             if isOpen { hasTriedShortcut = true }
         }
+        .onChange(of: settings.shortcut) { hasTriedShortcut = false }
+    }
+
+    private var shortcutDetail: String? {
+        if let problem = recorder.problem { return problem }
+        if settings.shortcut == nil {
+            return settings.opensWithSwipe ? "Optional, the swipe already opens Sinea" : "Click to set one, so Sinea opens from any app"
+        }
+        return hasTriedShortcut ? nil : "Press it now to try"
     }
 
     private var divider: some View {

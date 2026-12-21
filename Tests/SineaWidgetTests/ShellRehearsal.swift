@@ -1,4 +1,5 @@
 import AppKit
+import SineaAssist
 import SineaCore
 import SwiftUI
 import Testing
@@ -17,12 +18,51 @@ struct ShellRehearsal {
     }
 
     @Test(arguments: [false, true]) func settings(dark: Bool) async {
-        let fixture = ShellFixture()
-        for tab in [SettingsTab.general, .permissions, .privacy] {
+        for tab in SettingsTab.allCases {
+            let fixture = tab == .permissions ? ShellFixture(canPostEvents: true, assistant: .turnedOff) : ShellFixture()
+            if tab == .permissions { fixture.settings.language = .english }
+            if tab == .privacy { await fixture.fillData() }
             tab.select()
             await ShellStage.film(ShellStage.window(fixture.settingsView, title: tab.title), "settings-\(tab.rawValue)", dark: dark)
         }
         SettingsTab.general.select()
+    }
+
+    @Test func settingsProblems() async {
+        let fixture = ShellFixture(assistant: .turnedOff, loginFails: true)
+        fixture.permissions.setLaunchesAtLogin(true)
+        fixture.settings.layout = .qwerty
+        fixture.settings.learnsFromWriting = false
+        for tab in [SettingsTab.general, .writing] {
+            tab.select()
+            await ShellStage.film(
+                ShellStage.window(fixture.settingsView, title: tab.title), "settings-\(tab.rawValue)-problems", dark: false)
+        }
+        SettingsTab.general.select()
+    }
+
+    @Test func menuStatus() {
+        let item = AppMenu(state: AppMenu.State(attention: .pasting), actions: AppMenu.Actions()).items[0]
+        for dark in [false, true] {
+            let size = NSSize(width: 260, height: 28)
+            let rep = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: 520, pixelsHigh: 56, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
+                isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+            rep.size = size
+            NSAppearance(named: dark ? .darkAqua : .aqua)!.performAsCurrentDrawingAppearance {
+                NSGraphicsContext.saveGraphicsState()
+                NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+                NSColor.windowBackgroundColor.setFill()
+                NSRect(origin: .zero, size: size).fill()
+                item.image?.draw(in: NSRect(x: 10, y: 6, width: 16, height: 16))
+                NSAttributedString(
+                    string: item.title,
+                    attributes: [.font: NSFont.menuFont(ofSize: 13), .foregroundColor: NSColor.disabledControlTextColor]
+                ).draw(at: NSPoint(x: 32, y: 6))
+                NSGraphicsContext.restoreGraphicsState()
+            }
+            ShellStage.write(rep, "menu-status-\(dark ? "dark" : "light")")
+        }
     }
 
     @Test func onboarding() async {
@@ -56,6 +96,9 @@ struct ShellRehearsal {
         }
         fixture.onboarding.advance()
         await film(fixture, "5-summon")
+        let unset = ShellFixture()
+        unset.settings.shortcut = nil
+        await film(unset, "5-summon-no-shortcut", at: .summon)
         fixture.onboarding.advance()
         fixture.onboarding.record(
             FirstSentence(

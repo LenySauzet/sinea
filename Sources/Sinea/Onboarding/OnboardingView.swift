@@ -3,6 +3,7 @@ import SwiftUI
 struct OnboardingView: View {
     @Bindable var model: OnboardingModel
     let settings: SettingsStore
+    let hotKey: HotKey
     let permissions: PermissionCenter
     let trackpad: TrackpadCheck
     let sandbox: TracingSandbox
@@ -78,7 +79,9 @@ struct OnboardingView: View {
         case .trackpad: TrackpadStep(model: model, settings: settings, permissions: permissions, check: trackpad)
         case .firstSentence:
             FirstSentenceStep(model: model, settings: settings, permissions: permissions, sandbox: sandbox, trackpad: trackpad)
-        case .summon: SummonStep(model: model, settings: settings, permissions: permissions, isKeyboardOpen: actions.isKeyboardOpen)
+        case .summon:
+            SummonStep(
+                model: model, settings: settings, hotKey: hotKey, permissions: permissions, isKeyboardOpen: actions.isKeyboardOpen)
         case .done: DoneStep(model: model, settings: settings, openHub: openHub)
         }
     }

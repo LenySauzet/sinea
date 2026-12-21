@@ -41,6 +41,10 @@ struct TrackpadStep: View {
         .onAppear(perform: check.checkSystemGestures)
     }
 
+    private var shortcutPhrase: String {
+        settings.shortcut?.title ?? "a shortcut, chosen in the next step,"
+    }
+
     @ViewBuilder
     private var result: some View {
         switch verdict {
@@ -52,19 +56,26 @@ struct TrackpadStep: View {
                 .textRole(.callout)
                 .symbolEffect(.bounce, options: .nonRepeating, value: reduceMotion ? false : check.hasSwiped)
         case .shortcutOnly:
-            StatusLabel(
-                "Sinea opens with \(settings.shortcut.title). You can turn the gesture back on in Settings › Trackpad.", status: .success
-            )
-            .textRole(.callout)
+            if let shortcut = settings.shortcut {
+                StatusLabel(
+                    "Sinea opens with \(shortcut.title). You can turn the gesture back on in Settings › Trackpad.", status: .success
+                )
+                .textRole(.callout)
+            } else {
+                StatusLabel(
+                    "The gesture is off. Choose a shortcut in the next step, or turn it back on in Settings › Trackpad.", status: .neutral
+                )
+                .textRole(.callout)
+            }
         case .noTrackpad:
             StatusLabel(
-                "Sinea needs a Force Touch trackpad for gestures. You can still open it with \(settings.shortcut.title) and click keys.",
+                "Sinea needs a Force Touch trackpad for gestures. You can still open it with \(shortcutPhrase) and click keys.",
                 status: .neutral
             )
             .textRole(.callout)
         case .unavailable:
             StatusLabel(
-                "This version of macOS doesn’t share trackpad contacts with Sinea. Open it with \(settings.shortcut.title) and click keys.",
+                "This version of macOS doesn’t share trackpad contacts with Sinea. Open it with \(shortcutPhrase) and click keys.",
                 status: .warning
             )
             .textRole(.callout)
@@ -79,7 +90,7 @@ struct TrackpadStep: View {
                         NSWorkspace.shared.open(conflict.settingsURL)
                     }
                     .buttonStyle(.secondaryCapsule)
-                    Button("Use \(settings.shortcut.title) Instead") {
+                    Button(settings.shortcut.map { "Use \($0.title) Instead" } ?? "Use a Shortcut Instead") {
                         check.hasAddressedConflict = true
                         settings.opensWithSwipe = false
                     }
