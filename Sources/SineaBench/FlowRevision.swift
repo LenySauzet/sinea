@@ -4,8 +4,6 @@ import SineaCore
 import SineaFlow
 
 enum FlowRevision {
-    private static let alternativeReadings = 3
-
     @MainActor
     static func run(model: String, showsFailures: Bool) async throws {
         guard Reviser.isAvailable else { return print("Apple Intelligence indisponible") }
@@ -13,7 +11,6 @@ enum FlowRevision {
             network: try await FlowSetup.network(named: model), languageModel: try FlowSetup.languageModel(),
             weights: FlowSetup.shippedWeights)
         let records = try FlowSetup.recordedPhrases(in: FlowSetup.requestedSplit ?? .test)
-        let usesReadings = !Environment.isSet("NOREADINGS")
         let reviser = Reviser()
         var before = Tally()
         var after = Tally()
@@ -21,14 +18,10 @@ enum FlowRevision {
         for record in records {
             let expected = LanguageModel.tokens(in: record.sentence)
             let reading = try recognizer.read(record.strokes.map(\.points), before: [], finishing: true)
-            let readings =
-                usesReadings
-                ? SwipedWord.flowed(reading.best, alternatives: reading.candidates.dropFirst().prefix(alternativeReadings).map(\.words))
-                    .filter { !$0.readings.isEmpty } : []
             let text = reading.best.joined(separator: " ")
             reviser.prepare(vocabulary: [])
             var revised: String?
-            waited += await ContinuousClock().measure { revised = await reviser.revise(text, readings: readings) }
+            waited += await ContinuousClock().measure { revised = await reviser.revise(text) }
             let final = LanguageModel.tokens(in: revised ?? text)
             before.record(expected: expected, decoded: reading.best)
             after.record(expected: expected, decoded: final)

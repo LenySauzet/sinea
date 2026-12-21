@@ -3,7 +3,6 @@ import SineaAssist
 import SineaCore
 
 final class TextDelivery {
-    private static let minimumWordsToRevise = 3
     private static let pasteSettleDelay = Duration.milliseconds(250)
     private static let noticeDuration = Duration.seconds(4)
 
@@ -28,13 +27,13 @@ final class TextDelivery {
         if settings.revisesText { reviser.prepare(vocabulary: settings.customWords) }
     }
 
-    func send(_ text: String, readings: [SwipedWord], allowsRevision: Bool, tally: SessionTally, confirmedAt: Date) {
+    func send(_ text: String, allowsRevision: Bool, tally: SessionTally, confirmedAt: Date) {
         let revises =
-            allowsRevision && settings.revisesText && Reviser.isAvailable && Tokenizer.words(in: text).count >= Self.minimumWordsToRevise
+            allowsRevision && settings.revisesText && Reviser.isAvailable && !Tokenizer.words(in: text).isEmpty
         let previous = queue
         if revises { overlay.pendingRevisions += 1 }
         queue = Task { [weak self] in
-            let revised = revises ? await self?.reviser.revise(text, readings: readings) : nil
+            let revised = revises ? await self?.reviser.revise(text) : nil
             await previous?.value
             guard let self else { return }
             if revises { overlay.pendingRevisions -= 1 }

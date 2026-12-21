@@ -7,13 +7,9 @@ extension TypingSession {
         let record = trace.map {
             TraceRecord(language: state.language, layout: state.layout.id, points: $0.points, times: $0.times, word: word)
         }
-        var swipedIndex: Int?
         if let record {
             learnFromRetypedWord()
             if settings.recordsTraces { traces.write(record) }
-            let readings = isConfident ? [] : alternatives.filter { $0 != word }.prefix(Self.maximumReadings)
-            swiped.append(SwipedWord(word: word, readings: Array(readings)))
-            swipedIndex = swiped.count - 1
         }
         if flowed || record != nil { stats.noteTracedWord() }
         let context = before
@@ -38,8 +34,7 @@ extension TypingSession {
             isConfident: isConfident,
             casing: casing,
             alternatives: alternatives,
-            record: record,
-            swipedIndex: swipedIndex
+            record: record
         )
         rejectedTrace = nil
         if state.shift == .once { state.shift = .off }
@@ -53,11 +48,6 @@ extension TypingSession {
         guard let edit = shortcuts.expansionEdit(endingAt: before) else { return }
         state.draft.apply(edit)
         correctable = nil
-    }
-
-    func takeSwipedWords() -> [SwipedWord] {
-        defer { swiped = [] }
-        return swiped
     }
 
     func settle(_ record: TraceRecord, as word: String?) {

@@ -70,7 +70,7 @@ Le modèle livré ne garde que les 2- et 3-grammes. Après un nouvel entraîneme
 
 - **Suggestions** : pendant un tracé, la barre montre les mots candidats ; juste après, les autres lectures si la reconnaissance a hésité, sinon le mot suivant probable. La touche `?` s'allume quand la phrase est une question.
 - **Langues** : français et anglais restent chargés ; quand une phrase est reconnue dans l'autre langue, le décodeur, les majuscules, la ponctuation et les prédictions basculent. La disposition du clavier (AZERTY ou QWERTY) ne change pas. Le tracé de phrases entières est réservé au français en AZERTY.
-- **Mise au propre** : à l'envoi, le modèle local d'Apple Intelligence corrige ponctuation, accents, accords, hésitations et répétitions, sans changer le ton. Les mots tracés sans certitude lui sont donnés avec leurs autres lectures ; une version qui invente un mot est écartée, et le texte original part après 4 s sans réponse.
+- **Mise au propre** : à chaque envoi, le modèle local d'Apple Intelligence ajoute la ponctuation et les majuscules, corrige les accents et retire les hésitations et les répétitions. Tous les autres mots restent ceux que tu as tracés : un mot qu'il remplacerait, ajouterait ou retirerait est remis tel quel. Sans réponse après 4 s, le texte part tel quel.
 - **Sélection** : si du texte est sélectionné dans l'app à l'ouverture, il est repris pour être retravaillé puis remplace la sélection.
 - **Mémoire** : un mot glissé puis corrigé est retenu pour ce tracé ; les mots personnels et les raccourcis texte se règlent dans les réglages.
 - **Insertion** : le texte est collé puis le presse-papiers est restauré.

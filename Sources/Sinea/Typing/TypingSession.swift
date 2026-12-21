@@ -12,7 +12,6 @@ final class TypingSession {
         let casing: Casing
         let alternatives: [String]
         var record: TraceRecord?
-        var swipedIndex: Int?
         var selection = 0
         var revealsAlternatives = false
     }
@@ -27,7 +26,6 @@ final class TypingSession {
     }
 
     static let maximumAlternatives = 5
-    static let maximumReadings = 3
     static let confidentScoreGap: Float = 1.5
     static let doubleTapInterval: Duration = .milliseconds(400)
 
@@ -52,7 +50,6 @@ final class TypingSession {
     var landingFlowCount = 0
     var transcript = LiveTranscript()
     var wordsHeard = 0
-    var tracedPhraseSinceSend = false
     var pendingFlows: [(words: [String], stroke: TimedStroke)] = []
 
     var fingersOnTrackpad = 0
@@ -66,7 +63,6 @@ final class TypingSession {
     }
 
     var correctable: CorrectableWord?
-    var swiped: [SwipedWord] = []
     var rejectedTrace: RejectedTrace?
     var predictions: Task<Void, Never>?
     var observedRevision: Int?

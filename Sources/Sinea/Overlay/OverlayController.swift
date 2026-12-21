@@ -256,8 +256,6 @@ final class OverlayController: NSObject {
         session.completeWord()
         let text = typing.draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !text.isEmpty else { return close() }
-        let readings = SwipedWord.uncertain(in: text, among: session.takeSwipedWords())
-        let isTracedPhrase = session.takeTracedPhrase()
         session.confirmFlows(in: text)
         let tally = stats.finishSession(words: Tokenizer.words(in: text).count)
         let confirmedAt = Date.now
@@ -272,7 +270,7 @@ final class OverlayController: NSObject {
         }
         draftBeforeSelection = nil
         personal.learn(from: text)
-        delivery.send(text, readings: readings, allowsRevision: revising && !isTracedPhrase, tally: tally, confirmedAt: confirmedAt)
+        delivery.send(text, allowsRevision: revising, tally: tally, confirmedAt: confirmedAt)
     }
 
     private func depart(_ text: String) {

@@ -123,9 +123,6 @@ extension TypingSession {
         state.draft.apply(TextEdit(inserting: replacement))
         let range = word.range.lowerBound..<word.range.lowerBound + replacement.count
         if wasSelected { state.draft.select(range) } else { state.draft.moveCaret(to: range.upperBound + caretOffset) }
-        if let swipedIndex = word.swipedIndex, swiped.indices.contains(swipedIndex) {
-            swiped[swipedIndex] = SwipedWord(word: word.alternatives[index], readings: [])
-        }
         if let record = word.record {
             settle(record, as: word.alternatives[index])
             if word.selection == 0 { stats.noteCorrectedWord() }

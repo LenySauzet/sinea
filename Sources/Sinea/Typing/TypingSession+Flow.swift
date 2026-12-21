@@ -49,11 +49,6 @@ extension TypingSession {
         }
     }
 
-    func takeTracedPhrase() -> Bool {
-        defer { tracedPhraseSinceSend = false }
-        return tracedPhraseSinceSend
-    }
-
     private func land(_ reading: FlowReading, of finished: Ink) {
         guard !reading.mayBeOneWord else {
             if ink == nil { clearComposing() }
@@ -125,9 +120,6 @@ extension TypingSession {
                 range: word.range, revision: state.draft.revision, leadingLength: 0, isFresh: false, isConfident: false,
                 casing: word.casing, alternatives: word.alternatives)
         }
-        tracedPhraseSinceSend = true
-        let others = doubt == nil ? [] : reading.candidates.dropFirst().prefix(Self.maximumReadings).map(\.words)
-        swiped.append(contentsOf: SwipedWord.flowed(best.words, alternatives: others))
         haptics.play(.word)
         refresh()
     }
