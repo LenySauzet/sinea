@@ -7,7 +7,6 @@ struct HubSidebar: View {
     let openKeyboard: () -> Void
     let openSettings: () -> Void
     let openHelp: () -> Void
-    @Namespace private var namespace
     @FocusState private var isFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -60,6 +59,7 @@ struct HubSidebar: View {
                 .padding(.bottom, Space.l)
             }
         }
+        .sidebarSelectionPill()
         .focusable()
         .focused($isFocused)
         .focusEffectDisabled()
@@ -76,14 +76,7 @@ struct HubSidebar: View {
     }
 
     private func row(_ section: HubSection) -> some View {
-        let isSelected = section == selection
-        return SidebarRow(title: section.title, symbol: section.symbol, isSelected: isSelected) { select(section) }
-            .background {
-                if isSelected {
-                    SidebarSelection()
-                        .matchedGeometryEffect(id: "selection", in: namespace)
-                }
-            }
+        SidebarRow(title: section.title, symbol: section.symbol, isSelected: section == selection) { select(section) }
             .accessibilityHint("Command \(section.number)")
     }
 

@@ -19,6 +19,8 @@ nonisolated extension Motion {
     static let toastIn = Animation.spring(duration: 0.42, bounce: 0.2)
     static let toastOut = Animation.easeIn(duration: 0.18)
     static let tooltipIn = Animation.easeOut(duration: 0.15)
+    static let sheetIn = Animation.spring(duration: 0.36, bounce: 0.12)
+    static let sheetOut = Animation.easeIn(duration: 0.16)
     static let dismiss = Animation.spring(duration: 0.4, bounce: 0)
     static let plateFade = Animation.easeOut(duration: 0.3)
     static let state = Animation.smooth(duration: 0.22)

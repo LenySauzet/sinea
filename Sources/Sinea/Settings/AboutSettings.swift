@@ -3,14 +3,8 @@ import SwiftUI
 struct AboutSettings: View {
     let openHelp: () -> Void
 
-    private var info: [String: Any] {
-        Bundle.main.infoDictionary ?? [:]
-    }
-
     private var version: String {
-        let short = info["CFBundleShortVersionString"] as? String ?? "0.1.0"
-        let build = info["CFBundleVersion"] as? String ?? "1"
-        return "Version \(short) (\(build))"
+        "Version \(Bundle.main.shortVersion) (\(Bundle.main.buildNumber))"
     }
 
     var body: some View {

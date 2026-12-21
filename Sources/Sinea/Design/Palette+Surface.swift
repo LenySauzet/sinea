@@ -9,5 +9,6 @@ extension Palette {
         static let raised = Color(light: Color(hex: 0xF2F1F7), dark: Color(hex: 0x20202D))
         static let pressed = Color(light: Color(hex: 0xE8E7F0), dark: Color(hex: 0x282837))
         static let well = Color(hex: 0x0B0B11)
+        static let scrim = Color(light: .black.opacity(0.2), dark: .black.opacity(0.55))
     }
 }

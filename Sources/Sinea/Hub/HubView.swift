@@ -7,32 +7,68 @@ struct HubView: View {
     let activity: ActivityStore
     let personal: PersonalStore
     let permissions: PermissionCenter
+    let history: HistoryStore
+    let hotKey: HotKey
+    let data: DataStore
     let actions: HubActions
     var today: Day?
     @State private var toasts = ToastHost()
     @State private var openedSection: HubSection?
     @State private var hasChangedSection = false
-    @Environment(\.openSettings) private var openSettings
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        HStack(spacing: 0) {
-            HubSidebar(
-                selection: $model.section, status: actions.status { openSettings() }, shortcut: settings.shortcut,
-                openKeyboard: actions.openKeyboard, openSettings: { SettingsTab.open(nil) { openSettings() } },
-                openHelp: { model.section = .gestures })
-            panel
+        ZStack {
+            HStack(spacing: 0) {
+                HubSidebar(
+                    selection: $model.section, status: actions.status(), shortcut: settings.shortcut,
+                    openKeyboard: actions.openKeyboard, openSettings: { model.showSettings() },
+                    openHelp: { model.section = .gestures })
+                panel
+            }
+            .accessibilityHidden(model.showsSettings)
+            settingsOverlay
         }
+        .animation(Motion.adaptive(Motion.sheetIn, reduceMotion: reduceMotion), value: model.showsSettings)
         .ignoresSafeArea()
         .background(Palette.Surface.base.ignoresSafeArea())
         .frame(minWidth: Metrics.Hub.minimumSize.width, minHeight: Metrics.Hub.minimumSize.height)
-        .windowAppearance(settings.appearance)
         .background {
             ForEach(HubSection.allCases) { section in
-                Color.clear.hubShortcut(section.keyEquivalent) { model.section = section }
+                Color.clear.hubShortcut(section.keyEquivalent) { model.show(section) }
             }
         }
         .onAppear { openedSection = model.section }
         .onChange(of: model.section) { hasChangedSection = true }
+    }
+
+    private var settingsOverlay: some View {
+        GeometryReader { proxy in
+            let size = Metrics.SettingsPanel.fitted(in: proxy.size)
+            ZStack {
+                if model.showsSettings {
+                    Palette.Surface.scrim
+                        .contentShape(Rectangle())
+                        .onTapGesture { model.showsSettings = false }
+                        .accessibilityHidden(true)
+                        .transition(.opacity)
+                    SettingsView(
+                        model: model, settings: settings, history: history, hotKey: hotKey, permissions: permissions, data: data,
+                        showWelcome: actions.showWelcome, eraseEverything: actions.eraseEverything
+                    )
+                    .frame(width: size.width, height: size.height)
+                    .transition(panelTransition)
+                }
+            }
+            .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+    }
+
+    private var panelTransition: AnyTransition {
+        if reduceMotion { return .opacity }
+        return .asymmetric(
+            insertion: .scale(scale: 0.97).combined(with: .opacity).animation(Motion.sheetIn),
+            removal: .scale(scale: 0.985).combined(with: .opacity).animation(Motion.sheetOut))
     }
 
     private var animatesEntrance: Bool {

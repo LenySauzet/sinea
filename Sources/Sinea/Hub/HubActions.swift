@@ -3,7 +3,8 @@ struct HubActions {
     var togglePractice: () -> Void = {}
     var exportRecordings: () -> Void = {}
     var showWelcome: () -> Void = {}
+    var eraseEverything: () -> Void = {}
     var isPracticing: () -> Bool = { false }
     var loadPractice: () async -> PracticeProgress = { PracticeProgress(total: 0, records: []) }
-    var status: (_ openSettings: @escaping () -> Void) -> AppMenu.Status? = { _ in nil }
+    var status: () -> AppMenu.Status? = { nil }
 }

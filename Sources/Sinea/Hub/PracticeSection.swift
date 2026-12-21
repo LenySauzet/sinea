@@ -8,7 +8,6 @@ struct PracticeSection: View {
     let permissions: PermissionCenter
     let actions: HubActions
     @State private var progress: PracticeProgress?
-    @Environment(\.openSettings) private var openSettings
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var isPracticing: Bool {
@@ -122,10 +121,10 @@ struct PracticeSection: View {
                 "Practice needs your traces",
                 "Practice saves the sentences you trace. Turn on keeping traces and sent texts in Settings to use it."
             )
-            Button("Open Privacy & Data…") { SettingsTab.open(.privacy) { openSettings() } }.buttonStyle(.pill(.ghost))
+            Button("Open Privacy & Data…") { model.showSettings(.privacy) }.buttonStyle(.pill(.ghost))
         } else {
             cardText("Practice sentences are in French for now", "English is on the way.")
-            Button("Switch to French…") { SettingsTab.open(.writing) { openSettings() } }.buttonStyle(.pill(.ghost))
+            Button("Switch to French…") { model.showSettings(.writing) }.buttonStyle(.pill(.ghost))
         }
     }
 

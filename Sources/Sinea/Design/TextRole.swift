@@ -21,6 +21,7 @@ nonisolated struct TextRole: Sendable {
     static let headline = TextRole(size: 13, weight: .semibold)
     static let callout = TextRole(size: 12.5, weight: .regular, lineSpacing: 2)
     static let label = TextRole(size: 11, weight: .semibold)
+    static let overline = TextRole(size: 10.5, weight: .semibold, tracking: 0.9)
     static let sectionTitle = TextRole(size: 12, weight: .semibold)
     static let caption = TextRole(size: 11.5, weight: .regular, numeric: true)
     static let captionStrong = TextRole(size: 11.5, weight: .medium, numeric: true)

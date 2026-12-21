@@ -36,8 +36,9 @@ final class OverlayController: NSObject {
     private var draftBeforeSelection: Draft?
     private var actionsAfterFlow: [() -> Void] = []
 
-    var menuItems: (_ openSettings: @escaping () -> Void) -> [MenuItem] = { _ in [] }
+    var menuItems: (AppMenu.Surface) -> [MenuItem] = { _ in [] }
     var openHub: (HubSection) -> Void = { _ in }
+    var openSettings: (SettingsTab) -> Void = { _ in }
 
     var contactObserver: ((TrackpadFrame) -> Void)? {
         didSet { applyTrackpadReading() }
@@ -79,8 +80,11 @@ final class OverlayController: NSObject {
                     select: { [weak self] range in self?.session.select(range) },
                     placeCaret: { [weak self] offset in self?.session.placeGlidingCaret(at: offset) },
                     exportRecordings: { [weak self] in self?.exportRecordings() },
-                    menu: { [weak self] openSettings in self?.menuItems(openSettings) ?? [] },
-                    followNotice: { [weak self] destination, openSettings in self?.follow(destination, openSettings: openSettings) }
+                    menu: { [weak self] surface in self?.menuItems(surface) ?? [] },
+                    followNotice: { [weak self] destination, dismissNotice in
+                        dismissNotice()
+                        self?.follow(destination)
+                    }
                 )
             ))
         capture.handler = self
@@ -238,9 +242,9 @@ final class OverlayController: NSObject {
         Task { await delivery.insert(text) }
     }
 
-    private func follow(_ destination: PillNotice.Destination, openSettings: () -> Void) {
+    private func follow(_ destination: PillNotice.Destination) {
         switch destination {
-        case .settings(let tab): SettingsTab.open(tab, with: openSettings)
+        case .settings(let tab): openSettings(tab)
         case .hub(let section): openHub(section)
         case .finder(let url): NSWorkspace.shared.activateFileViewerSelecting([url])
         }
