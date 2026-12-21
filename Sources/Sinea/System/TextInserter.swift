@@ -10,16 +10,7 @@ final class TextInserter {
     private static let pasteDelay = Duration.milliseconds(80)
     private static let restoreDelay = Duration.milliseconds(600)
 
-    static var canInsert: Bool {
-        CGPreflightPostEventAccess()
-    }
-
-    @discardableResult
-    static func requestAccess() -> Bool {
-        CGRequestPostEventAccess()
-    }
-
-    func insert(_ text: String) -> Outcome {
+    func insert(_ text: String, pastes: Bool) -> Outcome {
         let pasteboard = NSPasteboard.general
         let previousContents = PasteboardSnapshot(of: pasteboard)
         pasteboard.clearContents()
@@ -28,7 +19,7 @@ final class TextInserter {
         item.setData(Data(), forType: .transient)
         pasteboard.writeObjects([item])
 
-        guard Self.canInsert else { return .copiedOnly }
+        guard pastes else { return .copiedOnly }
         let changeCount = pasteboard.changeCount
         Task {
             try? await Task.sleep(for: Self.pasteDelay)

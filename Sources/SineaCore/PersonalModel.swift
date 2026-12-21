@@ -44,6 +44,10 @@ public struct PersonalModel: Sendable, Codable, Equatable {
         traces.lazy.flatMap { word, samples in samples.lazy.map { RememberedTrace(word: word, samples: $0) } }
     }
 
+    public var isEmpty: Bool {
+        wordCounts.isEmpty && pairCounts.isEmpty && traces.isEmpty
+    }
+
     public func words(usedAtLeast count: Int) -> Set<String> {
         Set(wordCounts.filter { $0.value >= count && $0.key.count > 1 && $0.key.allSatisfy(\.isLetter) }.keys)
     }

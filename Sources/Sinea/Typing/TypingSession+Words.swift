@@ -9,7 +9,7 @@ extension TypingSession {
         }
         if let record {
             learnFromRetypedWord()
-            if settings.recordsTraces { traces.write(record) }
+            if settings.learnsFromWriting { traces.write(record) }
         }
         if flowed || record != nil { stats.noteTracedWord() }
         let context = before
@@ -51,8 +51,8 @@ extension TypingSession {
     }
 
     func settle(_ record: TraceRecord, as word: String?) {
+        guard settings.learnsFromWriting else { return }
         if let word { personal.remember(record.points, as: word) }
-        guard settings.recordsTraces else { return }
         var settled = record
         settled.word = word
         traces.write(settled)

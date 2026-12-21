@@ -1,6 +1,5 @@
-import AppKit
+import Foundation
 import Observation
-import ServiceManagement
 import SineaCore
 
 @Observable
@@ -16,7 +15,7 @@ final class SettingsStore {
         static let playsHaptics = "playsHaptics"
         static let textShortcuts = "textShortcuts"
         static let detectsLanguage = "detectsLanguage"
-        static let recordsTraces = "recordsTraces"
+        static let learnsFromWriting = "recordsTraces"
         static let tracesPhrases = "tracesPhrases"
     }
 
@@ -59,8 +58,8 @@ final class SettingsStore {
         didSet { defaults.set(detectsLanguage, forKey: Key.detectsLanguage) }
     }
 
-    var recordsTraces: Bool {
-        didSet { defaults.set(recordsTraces, forKey: Key.recordsTraces) }
+    var learnsFromWriting: Bool {
+        didSet { defaults.set(learnsFromWriting, forKey: Key.learnsFromWriting) }
     }
 
     var tracesPhrases: Bool {
@@ -75,8 +74,6 @@ final class SettingsStore {
         customWords + textShortcuts.map(\.trigger).filter { $0.allSatisfy(\.isLetter) }
     }
 
-    private(set) var launchesAtLogin: Bool
-
     @ObservationIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {
@@ -90,10 +87,9 @@ final class SettingsStore {
         revisesText = defaults.object(forKey: Key.revisesText) as? Bool ?? true
         playsHaptics = defaults.object(forKey: Key.playsHaptics) as? Bool ?? true
         detectsLanguage = defaults.object(forKey: Key.detectsLanguage) as? Bool ?? true
-        recordsTraces = defaults.object(forKey: Key.recordsTraces) as? Bool ?? true
+        learnsFromWriting = defaults.object(forKey: Key.learnsFromWriting) as? Bool ?? true
         tracesPhrases = defaults.object(forKey: Key.tracesPhrases) as? Bool ?? true
         textShortcuts = defaults.data(forKey: Key.textShortcuts).flatMap { try? JSONDecoder().decode([TextShortcut].self, from: $0) } ?? []
-        launchesAtLogin = SMAppService.mainApp.status == .enabled
     }
 
     func addCustomWord(_ word: String) {
@@ -117,15 +113,6 @@ final class SettingsStore {
 
     func removeTextShortcut(_ shortcut: TextShortcut) {
         textShortcuts.removeAll { $0 == shortcut }
-    }
-
-    func setLaunchesAtLogin(_ enabled: Bool) {
-        do {
-            if enabled { try SMAppService.mainApp.register() } else { try SMAppService.mainApp.unregister() }
-        } catch {
-            NSSound.beep()
-        }
-        launchesAtLogin = SMAppService.mainApp.status == .enabled
     }
 }
 

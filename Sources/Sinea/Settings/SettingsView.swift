@@ -1,4 +1,3 @@
-import SineaAssist
 import SineaCore
 import SwiftUI
 
@@ -7,11 +6,11 @@ struct SettingsView: View {
     let stats: StatsStore
     let history: HistoryStore
     let hotKey: HotKey
-    let journals: [Journal]
+    let permissions: PermissionCenter
+    let data: DataStore
     @State private var newWord = ""
     @State private var newTrigger = ""
     @State private var newExpansion = ""
-    @State private var canInsert = TextInserter.canInsert
 
     var body: some View {
         Form {
@@ -39,8 +38,11 @@ struct SettingsView: View {
             Section {
                 Toggle("Trace whole sentences in one stroke", isOn: $settings.tracesPhrases)
             } footer: {
-                Text("Glide from word to word without lifting: Sinea finds where each word ends. French with the AZERTY layout.")
-                    .foregroundStyle(.secondary)
+                Text(
+                    permissions.availability(of: .wholeSentence).reason
+                        ?? "Glide from word to word without lifting: Sinea finds where each word ends. French with the AZERTY layout."
+                )
+                .foregroundStyle(.secondary)
             }
 
             Section {
@@ -51,12 +53,11 @@ struct SettingsView: View {
 
             Section {
                 Toggle("Clean up before inserting", isOn: $settings.revisesText)
-                    .disabled(!Reviser.isAvailable)
+                    .disabled(!permissions.availability(of: .cleanUp).isAvailable)
             } footer: {
                 Text(
-                    Reviser.isAvailable
-                        ? "Fixes misread words, punctuation, agreement, hesitations and repetitions, on your Mac. ⌥⏎ inserts the text as traced."
-                        : "Requires Apple Intelligence, turned on in System Settings."
+                    permissions.availability(of: .cleanUp).reason
+                        ?? "Fixes misread words, punctuation, agreement, hesitations and repetitions, on your Mac. ⌥⏎ inserts the text as traced."
                 )
                 .foregroundStyle(.secondary)
             }
@@ -112,11 +113,11 @@ struct SettingsView: View {
                 LabeledContent(
                     "Words right on the first try",
                     value: stats.stats.firstTryRate.map { $0.formatted(.percent.precision(.fractionLength(0))) } ?? "—")
-                Toggle("Keep my traces and typing measurements", isOn: $settings.recordsTraces)
+                Toggle("Keep my traces and typing measurements", isOn: $settings.learnsFromWriting)
                 HStack {
-                    Button("Reset Statistics", action: stats.reset)
-                    Button("Erase Traces and Measurements") { journals.forEach { $0.erase() } }
-                    Button("Clear History", action: history.clear)
+                    Button("Reset Statistics") { data.erase([.statistics]) }
+                    Button("Erase Traces and Measurements") { data.erase([.recordings, .learning]) }
+                    Button("Clear History") { data.erase([.history]) }
                         .disabled(history.entries.isEmpty)
                 }
                 .buttonStyle(.link)
@@ -128,13 +129,18 @@ struct SettingsView: View {
             }
 
             Section {
-                Toggle("Open at login", isOn: Binding(get: { settings.launchesAtLogin }, set: settings.setLaunchesAtLogin))
-                LabeledContent("Typing into apps") {
-                    if canInsert {
+                Toggle("Open at login", isOn: Binding(get: { permissions.launchesAtLogin }, set: permissions.setLaunchesAtLogin))
+                LabeledContent(Capability.pasting.title) {
+                    if permissions.status(of: .pasting).isGranted {
                         Text("Allowed").foregroundStyle(.secondary)
                     } else {
-                        Button("Allow…") { canInsert = TextInserter.requestAccess() }
+                        Button("Allow…") { permissions.resolve(.pasting) }
                     }
+                }
+            } footer: {
+                if let problem = permissions.loginItemError {
+                    Label(problem, systemImage: "exclamationmark.triangle")
+                        .foregroundStyle(.secondary)
                 }
             }
         }
@@ -142,9 +148,6 @@ struct SettingsView: View {
         .frame(width: 460)
         .fixedSize(horizontal: false, vertical: true)
         .onAppear { NSApp.activate() }
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            canInsert = TextInserter.canInsert
-        }
     }
 
     private func addShortcut() {

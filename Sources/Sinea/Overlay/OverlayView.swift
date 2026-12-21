@@ -112,14 +112,10 @@ struct OverlayView: View {
         }
     }
 
-    private func menu() -> [MenuAction] {
-        let recent = actions.recentTexts().map { text in MenuAction(title: text.menuTitle) { actions.reinsert(text) } }
-        return (recent.isEmpty ? [] : [MenuAction(title: "Insert Again", children: recent)]) + [
-            MenuAction(title: "Settings…") {
-                NSApp.activate()
-                openSettings()
-            },
-            MenuAction(title: "Quit Sinea", action: actions.quit),
-        ]
+    private func menu() -> [MenuItem] {
+        actions.menu {
+            NSApp.activate()
+            openSettings()
+        }
     }
 }

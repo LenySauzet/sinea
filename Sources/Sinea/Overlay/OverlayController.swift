@@ -7,6 +7,7 @@ final class OverlayController: NSObject {
     private static let departureDuration = Duration.milliseconds(650)
 
     private let settings: SettingsStore
+    private let permissions: PermissionCenter
     private let personal: PersonalStore
     private let stats: StatsStore
     private let phrases: Journal
@@ -35,11 +36,14 @@ final class OverlayController: NSObject {
     private var draftBeforeSelection: Draft?
     private var actionsAfterFlow: [() -> Void] = []
 
+    var menuItems: (_ openSettings: @escaping () -> Void) -> [MenuItem] = { _ in [] }
+
     init(
-        settings: SettingsStore, decoders: DecoderStore, personal: PersonalStore, history: HistoryStore, stats: StatsStore, traces: Journal,
-        sends: Journal, phrases: Journal, flows: Journal
+        settings: SettingsStore, permissions: PermissionCenter, decoders: DecoderStore, personal: PersonalStore, history: HistoryStore,
+        stats: StatsStore, traces: Journal, sends: Journal, phrases: Journal, flows: Journal
     ) {
         self.settings = settings
+        self.permissions = permissions
         self.personal = personal
         self.stats = stats
         self.phrases = phrases
@@ -54,7 +58,8 @@ final class OverlayController: NSObject {
         hosting.sizingOptions = []
         capture = KeyCaptureView(content: hosting)
         panel = OverlayPanel(contentView: capture)
-        delivery = TextDelivery(overlay: overlay, panel: panel, settings: settings, history: history, sends: sends)
+        delivery = TextDelivery(
+            overlay: overlay, panel: panel, settings: settings, permissions: permissions, history: history, sends: sends)
         super.init()
 
         hosting.rootView = AnyView(
@@ -68,10 +73,8 @@ final class OverlayController: NSObject {
                     selectSuggestion: { [weak self] index in self?.selectSuggestion(index) },
                     select: { [weak self] range in self?.session.select(range) },
                     placeCaret: { [weak self] offset in self?.session.placeGlidingCaret(at: offset) },
-                    recentTexts: { [history] in history.entries },
-                    reinsert: { [weak self] text in self?.reinsert(text) },
                     exportRecordings: { [weak self] in self?.exportRecordings() },
-                    quit: { NSApp.terminate(nil) }
+                    menu: { [weak self] openSettings in self?.menuItems(openSettings) ?? [] }
                 )
             ))
         capture.handler = self
@@ -92,6 +95,10 @@ final class OverlayController: NSObject {
                 MainActor.assumeIsolated { self?.intercept(event) ?? false } ? nil : event
             },
         ].compactMap { $0 }
+    }
+
+    var isOpen: Bool {
+        overlay.isOpen
     }
 
     var isRecordingPhrases: Bool {
@@ -183,6 +190,8 @@ final class OverlayController: NSObject {
     func toggleRecordingPhrases() {
         if session.isRecordingPhrases {
             session.stopRecordingPhrases()
+        } else if let reason = permissions.availability(of: .recordPhrases).reason {
+            overlay.post(reason)
         } else {
             Task {
                 await session.startRecordingPhrases()
@@ -269,7 +278,7 @@ final class OverlayController: NSObject {
             session.refresh()
         }
         draftBeforeSelection = nil
-        personal.learn(from: text)
+        if settings.learnsFromWriting { personal.learn(from: text) }
         delivery.send(text, allowsRevision: revising, tally: tally, confirmedAt: confirmedAt)
     }
 

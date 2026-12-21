@@ -55,7 +55,7 @@ extension TypingSession {
             return insertWord(from: decode(finished.points, after: before), trace: finished.stroke)
         }
         insertFlow(reading)
-        if settings.recordsTraces, !reading.best.isEmpty {
+        if settings.learnsFromWriting, !reading.best.isEmpty {
             pendingFlows.append((reading.best, finished.stroke))
         }
     }

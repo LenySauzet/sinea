@@ -1,4 +1,5 @@
 import AppKit
+import SwiftUI
 
 enum Shortcut: String, CaseIterable, Identifiable {
     case optionSpace
@@ -21,5 +22,14 @@ enum Shortcut: String, CaseIterable, Identifiable {
         case .controlOptionSpace: [.control, .option]
         case .shiftCommandSpace: [.shift, .command]
         }
+    }
+
+    var keyboardShortcut: KeyboardShortcut {
+        var eventModifiers: EventModifiers = []
+        if modifiers.contains(.command) { eventModifiers.insert(.command) }
+        if modifiers.contains(.option) { eventModifiers.insert(.option) }
+        if modifiers.contains(.control) { eventModifiers.insert(.control) }
+        if modifiers.contains(.shift) { eventModifiers.insert(.shift) }
+        return KeyboardShortcut(.space, modifiers: eventModifiers)
     }
 }

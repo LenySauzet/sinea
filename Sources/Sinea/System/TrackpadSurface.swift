@@ -15,6 +15,11 @@ final class TrackpadSurface {
     private var devices: [UnsafeMutableRawPointer] = []
     private var lastFingerCount = 0
 
+    static var deviceCount: Int? {
+        guard let framework = MultitouchFramework.shared else { return nil }
+        return framework.deviceList().map(CFArrayGetCount) ?? 0
+    }
+
     var isReading: Bool {
         !devices.isEmpty
     }

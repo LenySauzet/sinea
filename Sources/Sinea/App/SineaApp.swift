@@ -14,7 +14,8 @@ struct SineaApp: App {
                 stats: appDelegate.environment.stats,
                 history: appDelegate.environment.history,
                 hotKey: appDelegate.environment.hotKey,
-                journals: [appDelegate.environment.traces, appDelegate.environment.sends, appDelegate.environment.flows]
+                permissions: appDelegate.environment.permissions,
+                data: appDelegate.environment.data
             )
         }
     }
@@ -43,31 +44,10 @@ private struct MenuBarContent: View {
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
-        Button("Write   \(environment.settings.shortcut.title)") { environment.overlay.open() }
-        if !environment.history.entries.isEmpty {
-            Menu("Insert Again") {
-                ForEach(environment.history.entries, id: \.self) { text in
-                    Button(text.menuTitle) { environment.overlay.reinsert(text) }
-                }
-                Divider()
-                Button("Clear History") { environment.history.clear() }
-            }
-        }
-        Divider()
-        Toggle(
-            "Record Phrases",
-            isOn: Binding(
-                get: { environment.overlay.isRecordingPhrases },
-                set: { _ in environment.overlay.toggleRecordingPhrases() }
-            ))
-        Button("Export Recordings…") { environment.overlay.exportRecordings() }
-            .disabled(!environment.overlay.hasRecordings)
-        Button("Settings…") {
-            NSApp.activate()
-            openSettings()
-        }
-        .keyboardShortcut(",")
-        Button("Quit Sinea") { NSApp.terminate(nil) }
-            .keyboardShortcut("q")
+        MenuItemsView(
+            items: environment.menuItems {
+                NSApp.activate()
+                openSettings()
+            })
     }
 }

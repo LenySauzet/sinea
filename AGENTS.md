@@ -19,7 +19,8 @@ macOS 26+ menu-bar app: a floating keyboard you write on by swiping on the track
 - `Sources/SineaFlow`: whole-sentence mode. CoreML CTC network, gesture trie, beam decoder, n-gram language model (`GLM1` format up to 4-grams, shipped pruned to trigrams, memory-mapped).
 - `Sources/SineaSimulation`: synthetic traces for tests and the bench.
 - `Sources/SineaAssist`: text clean-up with Apple Foundation Models.
-- `Sources/Sinea` (the app): `App` (entry point, menu bar, wiring), `Design` (metrics, palette, motion, flow layout), `Overlay` (panel, SwiftUI views, AppKit pointer and key input; `Overlay/Draft` renders the text being written), `Typing` (observable typing state and the `TypingSession` split by concern), `Settings`, `System` (hotkey, event tap, private `MultitouchSupport` via dlopen in `TrackpadSurface`, insertion, journals).
+- `Sources/SineaCore/Activity`: per-day activity (`Day`, `ActivityTotals`, `ActivityLog`) and the derived values for progress screens (buckets, activity grid, personal bests, writing milestones).
+- `Sources/Sinea` (the app): `App` (entry point, wiring, welcome; `App/Menu` holds `AppMenu`, the single menu model rendered both in the menu bar and in the pill's context menu), `Permissions` (`PermissionCenter`: live status, purpose, fallback and System Settings pane of every capability, plus feature availability with reasons), `Data` (`Journal`, `StoredValue` for JSON files written off the main thread, `DataStore` erasing data by `DataCategory`), `Design` (metrics, palette, motion, flow layout), `Overlay` (panel, SwiftUI views, AppKit pointer and key input; `Overlay/Draft` renders the text being written), `Typing` (observable typing state and the `TypingSession` split by concern), `Settings`, `System` (hotkey, event tap, private `MultitouchSupport` via dlopen in `TrackpadSurface`, insertion).
 - `Sources/SineaBench`: command-line evaluation.
 - `Resources/`: lexicons, test phrases, Flow model files. Loaded with `Bundle.main` and copied by `Scripts/bundle.sh`; they are not SwiftPM resources. Tests read fixtures through `#filePath`.
 - `Training/`: Python pipeline for the Flow network and language model (see `Training/README.md`).
@@ -44,4 +45,4 @@ macOS 26+ menu-bar app: a floating keyboard you write on by swiping on the track
 
 ## Data
 
-The app writes local JSON-lines journals to `~/Library/Application Support/Sinea` (`traces`, `flows`, `phrases`, `sends`). They are personal data: never commit them or copy them into the repo.
+The app writes local JSON-lines journals to `~/Library/Application Support/Sinea` (`traces`, `flows`, `phrases`, `sends`), plus `personal.json` and `activity.json`. They are personal data: never commit them or copy them into the repo.

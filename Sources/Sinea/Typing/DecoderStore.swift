@@ -17,6 +17,14 @@ final class DecoderStore {
     private var flowParts: FlowParts?
     private var flowVocabulary: Set<String>?
 
+    static var hasFlowModel: Bool {
+        flowResource("FlowDecoder", withExtension: "mlmodelc") != nil && flowResource("language-fr", withExtension: "glm") != nil
+    }
+
+    static func supportsFlow(language: Language, layout: LayoutID) -> Bool {
+        language == .french && layout == .azerty
+    }
+
     func decoder(for language: Language) -> GestureDecoder? {
         decoders[language]
     }
@@ -26,7 +34,7 @@ final class DecoderStore {
     }
 
     func flowRecognizer(for language: Language, layout: LayoutID) -> FlowRecognizer? {
-        language == .french && layout == .azerty ? frenchAzertyRecognizer : nil
+        Self.supportsFlow(language: language, layout: layout) ? frenchAzertyRecognizer : nil
     }
 
     func loadFlow(vocabulary: Set<String>) {
@@ -71,12 +79,12 @@ final class DecoderStore {
     @concurrent
     private nonisolated static func loadFlowParts() async -> FlowParts? {
         guard
-            let model = Bundle.main.url(forResource: "FlowDecoder", withExtension: "mlmodelc", subdirectory: "Flow"),
-            let language = Bundle.main.url(forResource: "language-fr", withExtension: "glm", subdirectory: "Flow"),
+            let model = flowResource("FlowDecoder", withExtension: "mlmodelc"),
+            let language = flowResource("language-fr", withExtension: "glm"),
             let network = try? FlowNetwork(contentsOf: model),
             let languageModel = try? CompactLanguageModel(contentsOf: language)
         else { return nil }
-        let weights = Bundle.main.url(forResource: "weights", withExtension: "json", subdirectory: "Flow")
+        let weights = flowResource("weights", withExtension: "json")
             .flatMap { try? JSONDecoder().decode(PhraseBeamDecoder.Weights.self, from: Data(contentsOf: $0)) }
         return FlowParts(network: network, languageModel: languageModel, weights: weights ?? .init())
     }
@@ -84,5 +92,9 @@ final class DecoderStore {
     @concurrent
     private nonisolated static func makeFlowRecognizer(_ parts: FlowParts, vocabulary: Set<String>) async -> FlowRecognizer {
         FlowRecognizer(network: parts.network, languageModel: parts.languageModel.adding(vocabulary), weights: parts.weights)
+    }
+
+    private nonisolated static func flowResource(_ name: String, withExtension fileExtension: String) -> URL? {
+        Bundle.main.url(forResource: name, withExtension: fileExtension, subdirectory: "Flow")
     }
 }

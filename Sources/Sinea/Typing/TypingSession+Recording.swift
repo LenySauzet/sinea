@@ -9,6 +9,10 @@ extension TypingSession {
         case finished
     }
 
+    nonisolated static func promptsURL(for language: Language) -> URL? {
+        Bundle.main.url(forResource: language.rawValue, withExtension: "txt", subdirectory: "Phrases")
+    }
+
     var isRecordingPhrases: Bool {
         recording != nil
     }
@@ -29,7 +33,7 @@ extension TypingSession {
         guard var current = recording else { return nil }
         guard current.sentence != nil else { return .finished }
         let step: RecordingStep
-        if let record = current.record(language: state.language, layout: state.layout.id) {
+        if settings.learnsFromWriting, let record = current.record(language: state.language, layout: state.layout.id) {
             phrases.write(record)
             step = .saved
             haptics.play(.structure)
@@ -73,7 +77,7 @@ extension TypingSession {
         sentences: [String], recorded: Set<String>
     ) {
         guard
-            let url = Bundle.main.url(forResource: language.rawValue, withExtension: "txt", subdirectory: "Phrases"),
+            let url = promptsURL(for: language),
             let list = try? String(contentsOf: url, encoding: .utf8)
         else { return ([], []) }
         let sentences = list.split(whereSeparator: \.isNewline).map(String.init)

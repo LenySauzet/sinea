@@ -4,21 +4,25 @@ import SineaCore
 
 final class TextDelivery {
     private static let pasteSettleDelay = Duration.milliseconds(250)
-    private static let noticeDuration = Duration.seconds(4)
 
     private let overlay: OverlayModel
     private let panel: OverlayPanel
     private let settings: SettingsStore
+    private let permissions: PermissionCenter
     private let history: HistoryStore
     private let sends: Journal
     private let inserter = TextInserter()
     private let reviser = Reviser()
     private var queue: Task<Void, Never>?
 
-    init(overlay: OverlayModel, panel: OverlayPanel, settings: SettingsStore, history: HistoryStore, sends: Journal) {
+    init(
+        overlay: OverlayModel, panel: OverlayPanel, settings: SettingsStore, permissions: PermissionCenter, history: HistoryStore,
+        sends: Journal
+    ) {
         self.overlay = overlay
         self.panel = panel
         self.settings = settings
+        self.permissions = permissions
         self.history = history
         self.sends = sends
     }
@@ -29,7 +33,7 @@ final class TextDelivery {
 
     func send(_ text: String, allowsRevision: Bool, tally: SessionTally, confirmedAt: Date) {
         let revises =
-            allowsRevision && settings.revisesText && Reviser.isAvailable && !Tokenizer.words(in: text).isEmpty
+            allowsRevision && settings.revisesText && permissions.check(.cleanUp).isGranted && !Tokenizer.words(in: text).isEmpty
         let previous = queue
         if revises { overlay.pendingRevisions += 1 }
         queue = Task { [weak self] in
@@ -39,7 +43,7 @@ final class TextDelivery {
             if revises { overlay.pendingRevisions -= 1 }
             let inserted = revised ?? text
             await insert(inserted + " ")
-            if settings.recordsTraces {
+            if settings.learnsFromWriting {
                 sends.write(
                     SentText(
                         startedAt: tally.startedAt, confirmedAt: confirmedAt, insertedAt: .now, original: text, inserted: inserted,
@@ -52,21 +56,12 @@ final class TextDelivery {
         history.record(text.trimmingCharacters(in: .whitespaces))
         let holdsKey = overlay.isOpen
         if holdsKey { panel.lendKey() }
-        if inserter.insert(text) == .copiedOnly {
-            show(notice: "Copied · allow Sinea in Accessibility to paste")
-            TextInserter.requestAccess()
+        if inserter.insert(text, pastes: permissions.check(.pasting).isGranted) == .copiedOnly {
+            overlay.post(Capability.pasting.fallbackNotice)
+            permissions.request(.pasting)
         }
         guard holdsKey else { return }
         try? await Task.sleep(for: Self.pasteSettleDelay)
         if overlay.isOpen { panel.takeKey() }
-    }
-
-    private func show(notice: String) {
-        overlay.notice = notice
-        Task { [weak self] in
-            try? await Task.sleep(for: Self.noticeDuration)
-            guard self?.overlay.notice == notice else { return }
-            self?.overlay.notice = nil
-        }
     }
 }

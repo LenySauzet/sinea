@@ -7,7 +7,7 @@ Une pastille discrète reste en bas de l'écran. Au survol, elle rappelle le rac
 ## Prérequis
 
 - macOS 26 ou plus récent, Mac avec pavé tactile Force Touch.
-- Autorisation **Accessibilité** (Réglages Système → Confidentialité et sécurité) pour insérer le texte dans l'app active ; sans elle, le texte reste dans le presse-papiers.
+- Autorisation dans Réglages Système → Confidentialité et sécurité → **Accessibilité** (« Device Control and Data Access » sur macOS 27.0 à 27.2, « System & App Protection Override » à partir de 27.3) pour coller le texte dans l'app active, reprendre la sélection et immobiliser le pointeur ; sans elle, le texte reste dans le presse-papiers. Sinea n'a pas besoin de la surveillance de l'entrée : ses interceptions d'événements sont actives (elles modifient des événements souris), pas en écoute seule.
 - Apple Intelligence activé pour la mise au propre (facultatif).
 - Pour construire : Xcode 27.3 (Swift 6.4).
 
@@ -77,15 +77,16 @@ Le modèle livré ne garde que les 2- et 3-grammes. Après un nouvel entraîneme
 
 ### Enregistrer des phrases
 
-Menu de Sinea → **Record Phrases** affiche une à une les phrases de `Resources/Phrases/fr.txt` à tracer d'un seul geste. Glisser à deux doigts vers le haut valide (ou saute), vers le bas revient à la précédente, `⌫` efface le tracé. **Export Recordings…** enregistre un `.jsonl` qui ne contient que ces phrases imposées ; il sert à entraîner le réseau (voir [Training/README.md](Training/README.md)).
+Menu de Sinea → **Record Phrases** affiche une à une les phrases de `Resources/Phrases/fr.txt` à tracer d'un seul geste. Glisser à deux doigts vers le haut valide (ou saute), vers le bas revient à la précédente, `⌫` efface le tracé. Les phrases n'existent qu'en français, et le mode demande que « Keep my traces and typing measurements » soit activé ; sinon la pastille en donne la raison. **Export Recordings…** enregistre un `.jsonl` qui ne contient que ces phrases imposées ; il sert à entraîner le réseau (voir [Training/README.md](Training/README.md)).
 
 ## Données et vie privée
 
 Tout reste sur le Mac. Sinea n'envoie rien sur le réseau.
 
-- `~/Library/Application Support/Sinea/` : `traces.jsonl` (chaque tracé et le mot gardé), `flows.jsonl` (phrases tracées d'un seul geste et texte envoyé), `sends.jsonl` (textes envoyés avant et après correction), `phrases.jsonl` (Record Phrases), `personal.json` (mots et tracés appris).
-- Réglages, historique (« Insert Again ») et statistiques sont dans les préférences de l'app.
-- Réglages → « Keep my traces and typing measurements » coupe l'enregistrement ; « Erase Traces and Measurements » efface `traces.jsonl`, `sends.jsonl` et `flows.jsonl` ; `phrases.jsonl` (Record Phrases) et `personal.json` sont gardés.
+- `~/Library/Application Support/Sinea/` : `traces.jsonl` (chaque tracé et le mot gardé), `flows.jsonl` (phrases tracées d'un seul geste et texte envoyé), `sends.jsonl` (textes envoyés avant et après correction), `phrases.jsonl` (Record Phrases), `personal.json` (mots et tracés appris), `activity.json` (totaux par jour : mots, envois, temps actif, corrections ; jamais de texte). Au premier lancement, `activity.json` est reconstitué à partir de `sends.jsonl` s'il existe.
+- Réglages, historique (« Insert Again ») et totaux depuis toujours sont dans les préférences de l'app.
+- Les données sont rangées en quatre catégories, effaçables séparément : **apprentissage** (`personal.json`), **enregistrements** (`traces`, `flows`, `sends`, `phrases`), **historique** (« Insert Again ») et **statistiques** (totaux et `activity.json`). « Erase Traces and Measurements » efface l'apprentissage et les enregistrements, « Reset Statistics » les statistiques, « Clear History » l'historique.
+- « Keep my traces and typing measurements » désactivé : Sinea n'apprend plus rien (ni mots, ni enchaînements, ni tracés retenus), n'écrit plus aucun journal et Record Phrases devient indisponible. Ce qui a déjà été appris reste utilisé jusqu'à ce qu'on l'efface. Les statistiques (des compteurs, sans texte) et l'historique « Insert Again » continuent, chacun avec sa propre commande d'effacement.
 
 ## Bancs de mesure
 

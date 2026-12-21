@@ -10,10 +10,10 @@ struct WelcomeView: View {
     }
 
     let settings: SettingsStore
+    let permissions: PermissionCenter
     let onFinish: (_ launchesAtLogin: Bool) -> Void
 
     @State private var launchesAtLogin = true
-    @State private var canInsert = TextInserter.canInsert
 
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
@@ -41,12 +41,12 @@ struct WelcomeView: View {
             Divider()
 
             HStack {
-                Text("Typing into apps")
+                Text(Capability.pasting.title)
                 Spacer()
-                if canInsert {
+                if permissions.status(of: .pasting).isGranted {
                     Label("Allowed", systemImage: "checkmark").foregroundStyle(.secondary)
                 } else {
-                    Button("Allow…") { canInsert = TextInserter.requestAccess() }
+                    Button("Allow…") { permissions.resolve(.pasting) }
                 }
             }
             Toggle("Open Sinea at login", isOn: $launchesAtLogin)
@@ -60,9 +60,6 @@ struct WelcomeView: View {
         }
         .padding(28)
         .frame(width: 440)
-        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
-            canInsert = TextInserter.canInsert
-        }
     }
 
     private var steps: [Step] {

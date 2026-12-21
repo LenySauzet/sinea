@@ -1,6 +1,6 @@
 import Foundation
 
-struct SentText: Codable {
+nonisolated struct SentText: Codable {
     let startedAt: Date?
     let confirmedAt: Date
     let insertedAt: Date

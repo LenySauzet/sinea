@@ -12,14 +12,14 @@ final class TypingSessionTests {
     init() {
         let settings = SettingsStore(defaults: MemoryDefaults())
         settings.playsHaptics = false
-        settings.recordsTraces = false
+        settings.learnsFromWriting = false
         state = TypingState(layout: .make(settings.layout))
         session = TypingSession(
             state: state,
             decoders: DecoderStore(),
             personal: PersonalStore(directory: directory),
             settings: settings,
-            stats: StatsStore(defaults: MemoryDefaults()),
+            stats: StatsStore(activity: ActivityStore(directory: directory), defaults: MemoryDefaults()),
             traces: Journal(name: "traces", directory: directory),
             phrases: Journal(name: "phrases", directory: directory),
             flows: Journal(name: "flows", directory: directory)
