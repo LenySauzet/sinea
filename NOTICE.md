@@ -2,7 +2,7 @@
 
 ## Word lists
 
-`Resources/Lexicons/en.txt` and `Resources/Lexicons/fr.txt` are derived from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (2018 OpenSubtitles frequency lists), filtered and trimmed by `Scripts/build-lexicons.swift`. FrequencyWords content is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); these two files are distributed under the same licence, whatever licence applies to the code.
+`Resources/Lexicons/en.txt` and `Resources/Lexicons/fr.txt` are derived from [FrequencyWords](https://github.com/hermitdave/FrequencyWords) by Hermit Dave (2018 OpenSubtitles frequency lists), filtered and trimmed by `Scripts/build-lexicons.swift`. FrequencyWords content is licensed under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/); these two files are distributed under the same licence, not under the licence of the code (see LICENSE).
 
 ## Test phrases
 

@@ -98,3 +98,7 @@ Tout reste sur le Mac. Sinea n'envoie rien sur le réseau.
 L'organisation du code, les conventions et les commandes de développement sont décrites dans [AGENTS.md](AGENTS.md). Les lexiques sont générés par `swift Scripts/build-lexicons.swift` ; les licences des données tierces sont dans [NOTICE.md](NOTICE.md).
 
 Les contacts du pavé tactile (lever du doigt, tapotements et glissers à plusieurs doigts) sont lus via le framework privé `MultitouchSupport`, chargé dynamiquement : macOS ne transmet pas ces contacts à une app inactive. Le tracé lui-même suit le pointeur.
+
+## Licence
+
+Le code de Sinea est publié sous la [PolyForm Noncommercial 1.0.0](LICENSE) : il peut être lu, étudié, modifié et utilisé à des fins non commerciales ; tout usage commercial est réservé. Les données tierces gardent leur propre licence, détaillée dans [NOTICE.md](NOTICE.md).
