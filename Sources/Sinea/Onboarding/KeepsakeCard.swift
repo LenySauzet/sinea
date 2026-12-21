@@ -27,13 +27,13 @@ struct KeepsakeCard: View {
                 .minimumScaleFactor(0.7)
                 .padding(.bottom, Space.xs)
                 .overlay(alignment: .bottomLeading) {
-                    GeometryReader { proxy in
-                        Capsule(style: .continuous)
-                            .fill(LinearGradient(gradient: Palette.trailGradient, startPoint: .leading, endPoint: .trailing))
-                            .frame(width: proxy.size.width * underline, height: 2)
-                            .frame(maxHeight: .infinity, alignment: .bottom)
-                    }
-                    .accessibilityHidden(true)
+                    Capsule(style: .continuous)
+                        .fill(LinearGradient(gradient: Palette.trailGradient, startPoint: .leading, endPoint: .trailing))
+                        .frame(height: 2)
+                        .animation(reduceMotion ? nil : .easeOut(duration: Self.underlineDuration).delay(0.2)) { line in
+                            line.scaleEffect(x: underline, anchor: .leading)
+                        }
+                        .accessibilityHidden(true)
                 }
             HStack(spacing: Space.l) {
                 if let duration = sentence.durationText {
@@ -52,12 +52,6 @@ struct KeepsakeCard: View {
         .overlay(RoundedRectangle(cornerRadius: Radius.stage, style: .continuous).strokeBorder(Palette.surfaceStroke, lineWidth: 1))
         .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .combine)
-        .onAppear {
-            if reduceMotion {
-                underline = 1
-            } else {
-                withAnimation(.easeOut(duration: Self.underlineDuration).delay(0.2)) { underline = 1 }
-            }
-        }
+        .onAppear { underline = 1 }
     }
 }

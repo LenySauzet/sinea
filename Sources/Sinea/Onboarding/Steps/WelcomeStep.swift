@@ -9,6 +9,7 @@ struct WelcomeStep: View {
     let primary: () -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var isShown = false
+    @State private var playsArrival = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -17,8 +18,9 @@ struct WelcomeStep: View {
                 .resizable()
                 .interpolation(.high)
                 .frame(width: 128, height: 128)
-                .modifier(Materialize(progress: isShown ? 1 : 0, scale: reduceMotion ? 1 : 0.94, blur: reduceMotion ? 0 : 10))
-                .animation(reduceMotion ? Motion.reduced : .easeOut(duration: Self.iconDuration), value: isShown)
+                .animation(entrance(Self.iconDuration)) { icon in
+                    icon.modifier(Materialize(progress: isShown ? 1 : 0, scale: reduceMotion ? 1 : 0.94, blur: reduceMotion ? 0 : 10))
+                }
                 .accessibilityHidden(true)
             Text(OnboardingStep.welcome.title)
                 .textRole(.welcome)
@@ -48,18 +50,20 @@ struct WelcomeStep: View {
         }
         .padding(.top, Metrics.Onboarding.topBarHeight)
         .onAppear {
-            var transaction = Transaction()
-            transaction.disablesAnimations = model.hasPlayedWelcome
+            playsArrival = !model.hasPlayedWelcome
             model.hasPlayedWelcome = true
-            withTransaction(transaction) { isShown = true }
+            isShown = true
         }
     }
 
     private func arrival(_ order: Int) -> Arrival {
-        let animation =
-            reduceMotion
-            ? Motion.reduced
-            : .easeOut(duration: Self.textDuration).delay(Self.textDelay + Double(order) * Motion.stagger)
-        return Arrival(isShown: isShown, distance: reduceMotion ? 0 : 6, animation: animation)
+        Arrival(
+            isShown: isShown, distance: reduceMotion ? 0 : 6,
+            animation: entrance(Self.textDuration, delay: Self.textDelay + Double(order) * Motion.stagger))
+    }
+
+    private func entrance(_ duration: Double, delay: Double = 0) -> Animation? {
+        guard playsArrival else { return nil }
+        return reduceMotion ? Motion.reduced : .easeOut(duration: duration).delay(delay)
     }
 }

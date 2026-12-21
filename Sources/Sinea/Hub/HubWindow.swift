@@ -28,6 +28,7 @@ final class HubWindow: NSObject, NSWindowDelegate {
     func makeWindow() -> NSWindow {
         let hosting = NSHostingController(rootView: makeView())
         hosting.sceneBridgingOptions = [.toolbars, .title]
+        hosting.view.setFrameSize(Metrics.Hub.idealSize)
         let window = NSWindow(contentViewController: hosting)
         window.identifier = Self.identifier
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
@@ -40,6 +41,7 @@ final class HubWindow: NSObject, NSWindowDelegate {
         if !window.setFrameUsingName("Hub") { window.center() }
         window.setFrameAutosaveName("Hub")
         showSectionTitle(in: window)
+        window.contentView?.layoutSubtreeIfNeeded()
         return window
     }
 

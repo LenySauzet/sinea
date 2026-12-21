@@ -51,7 +51,9 @@ struct PracticeSection: View {
         }
         .task(id: isPracticing) {
             let loaded = await actions.loadPractice()
-            progress = loaded
+            var transaction = Transaction()
+            transaction.disablesAnimations = progress == nil
+            withTransaction(transaction) { progress = loaded }
             if isPracticing {
                 if model.practice.startedAt == nil { model.practice.start(done: loaded.recordings) }
             } else {

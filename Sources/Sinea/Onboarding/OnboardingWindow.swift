@@ -42,6 +42,7 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
     func makeWindow() -> NSWindow {
         let hosting = NSHostingController(rootView: makeView())
         hosting.sizingOptions = []
+        hosting.view.setFrameSize(Metrics.Onboarding.size)
         let window = NSWindow(contentViewController: hosting)
         window.identifier = Self.identifier
         window.styleMask = [.titled, .closable, .fullSizeContentView]
@@ -55,6 +56,7 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
         window.isRestorable = false
         window.delegate = self
         window.center()
+        window.contentView?.layoutSubtreeIfNeeded()
         return window
     }
 }
