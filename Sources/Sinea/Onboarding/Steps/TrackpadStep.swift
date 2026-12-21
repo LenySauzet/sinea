@@ -89,15 +89,15 @@ struct TrackpadStep: View {
                         check.hasAddressedConflict = true
                         permissions.open(conflict.pane)
                     }
-                    .buttonStyle(.secondaryCapsule)
+                    .buttonStyle(.pill(.ghost))
                     Button(settings.shortcut.map { "Use \($0.title) Instead" } ?? "Use a Shortcut Instead") {
                         check.hasAddressedConflict = true
                         settings.opensWithSwipe = false
                     }
-                    .buttonStyle(.secondaryCapsule)
+                    .buttonStyle(.pill(.ghost))
                     Spacer(minLength: 0)
                     Button("Check Again", action: check.checkSystemGestures)
-                        .buttonStyle(.quiet)
+                        .buttonStyle(.pill(.quiet))
                 }
                 .lineLimit(1)
                 .fixedSize(horizontal: false, vertical: true)

@@ -12,6 +12,7 @@ struct ShellRehearsal {
         let fresh = ShellFixture()
         let used = ShellFixture()
         used.populateHub()
+        for fixture in [fresh, used] { fixture.settings.appearance = dark ? .dark : .light }
         for section in HubSection.allCases {
             for (state, fixture) in [("empty", fresh), ("populated", used)] where section != .gestures || state == "populated" {
                 fixture.hub.section = section
@@ -24,6 +25,7 @@ struct ShellRehearsal {
 
     @Test func hubPracticeStates() async {
         let english = ShellFixture()
+        english.settings.appearance = .light
         english.settings.language = .english
         english.hub.section = .practice
         let englishWindow = HubWindow(model: english.hub) { english.hubView }.makeWindow()
@@ -37,6 +39,7 @@ struct ShellRehearsal {
         activeWindow.setContentSize(Metrics.Hub.idealSize)
         await ShellStage.film(activeWindow, "hub-practice-active", dark: true)
         let gestures = ShellFixture()
+        gestures.settings.appearance = .light
         gestures.settings.opensWithSwipe = false
         gestures.hub.section = .gestures
         let window = HubWindow(model: gestures.hub) { gestures.hubView }.makeWindow()
@@ -62,6 +65,7 @@ struct ShellRehearsal {
     @Test(arguments: [false, true]) func settings(dark: Bool) async {
         for tab in SettingsTab.allCases {
             let fixture = tab == .permissions ? ShellFixture(canPostEvents: true, assistant: .turnedOff) : ShellFixture()
+            fixture.settings.appearance = dark ? .dark : .light
             if tab == .permissions { fixture.settings.language = .english }
             if tab == .privacy { await fixture.fillData() }
             tab.select()
@@ -72,6 +76,7 @@ struct ShellRehearsal {
 
     @Test func settingsProblems() async {
         let fixture = ShellFixture(assistant: .turnedOff, loginFails: true)
+        fixture.settings.appearance = .light
         fixture.permissions.setLaunchesAtLogin(true)
         fixture.settings.layout = .qwerty
         fixture.settings.learnsFromWriting = false
@@ -163,11 +168,28 @@ struct ShellRehearsal {
         await ShellStage.film(window, "onboarding-\(name)", dark: true, settle: settle)
     }
 
+    @Test(arguments: [false, true]) func kit(dark: Bool) async {
+        await ShellStage.snapshot(KitBoard(), size: KitBoard.size, "kit-components", dark: dark, settle: .milliseconds(1500))
+        await ShellStage.snapshot(TypeBoard(), size: TypeBoard.size, "kit-type", dark: dark)
+    }
+
+    @Test func plates() async {
+        ShellStage.registerFonts()
+        for mood in Mood.allCases {
+            for (name, size) in [("banner", CGSize(width: 880, height: 176)), ("onboarding", CGSize(width: 680, height: 580))] {
+                let key = ExposureCache.Key(mood: mood, width: Int(size.width), height: Int(size.height), scale: 2, ribbons: 46)
+                guard let image = await ExposureCache.shared.image(for: key) else { continue }
+                ShellStage.write(NSBitmapImageRep(cgImage: image), "kit-plate-\(name)-\(mood.rawValue)")
+            }
+        }
+    }
+
     @Test func menuBarIcon() {
         let icon = MenuBarIcon(bundle: MenuBarIconTests.resources)
+        let states = [(false, false), (true, false), (false, true), (true, true)]
         for scale in [1, 2] {
             for dark in [false, true] {
-                let size = NSSize(width: 64, height: 24)
+                let size = NSSize(width: 8 + CGFloat(states.count) * 30, height: 24)
                 let rep = NSBitmapImageRep(
                     bitmapDataPlanes: nil, pixelsWide: Int(size.width) * scale, pixelsHigh: Int(size.height) * scale, bitsPerSample: 8,
                     samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
@@ -176,9 +198,9 @@ struct ShellRehearsal {
                 NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
                 (dark ? NSColor(white: 0.13, alpha: 1) : NSColor(white: 0.93, alpha: 1)).setFill()
                 NSRect(origin: .zero, size: size).fill()
-                for (index, paused) in [false, true].enumerated() {
+                for (index, state) in states.enumerated() {
                     let glyph = NSImage(size: Metrics.MenuBarIcon.canvas, flipped: false) { rect in
-                        icon.image(isPaused: paused).draw(in: rect)
+                        icon.image(isPaused: state.0, needsAttention: state.1).draw(in: rect)
                         (dark ? NSColor.white : NSColor.black.withAlphaComponent(0.85)).setFill()
                         rect.fill(using: .sourceAtop)
                         return true

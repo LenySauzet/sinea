@@ -23,7 +23,7 @@ struct WelcomeStep: View {
                 }
                 .accessibilityHidden(true)
             Text(OnboardingStep.welcome.title)
-                .textRole(.welcome)
+                .displayRole(.hero)
                 .foregroundStyle(Palette.Ink.primary)
                 .padding(.top, Space.l)
                 .accessibilityAddTraits(.isHeader)
@@ -35,7 +35,7 @@ struct WelcomeStep: View {
                 .padding(.top, Space.s)
                 .modifier(arrival(1))
             Button(OnboardingStep.welcome.primaryTitle, action: primary)
-                .buttonStyle(CapsuleButtonStyle(kind: .primary, minWidth: 120))
+                .buttonStyle(.pill(.primary, minWidth: 120))
                 .keyboardShortcut(.defaultAction)
                 .padding(.top, Space.xxl)
                 .modifier(arrival(2))

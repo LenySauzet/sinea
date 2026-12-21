@@ -22,6 +22,7 @@ struct HubView: View {
                 .background(Palette.Surface.canvas)
         }
         .frame(minWidth: Metrics.Hub.minimumSize.width, minHeight: Metrics.Hub.minimumSize.height)
+        .windowAppearance(settings.appearance)
         .background {
             ForEach(HubSection.allCases) { section in
                 Color.clear.hubShortcut(section.keyEquivalent) { model.section = section }

@@ -13,17 +13,18 @@ nonisolated struct TextRole: Sendable {
         return numeric ? base.monospacedDigit() : base
     }
 
-    static let hero = TextRole(size: 56, weight: .regular, tracking: -2, numeric: true)
-    static let welcome = TextRole(size: 30, weight: .semibold, tracking: -0.5, lineSpacing: 2)
-    static let display = TextRole(size: 26, weight: .semibold, tracking: -0.5, lineSpacing: 2)
     static let title = TextRole(size: 20, weight: .semibold, tracking: -0.3)
     static let figure = TextRole(size: 20, weight: .medium, tracking: -0.3, numeric: true)
     static let bodyLarge = TextRole(size: 15, weight: .regular, tracking: -0.1, lineSpacing: 4)
-    static let headline = TextRole(size: 13, weight: .semibold)
     static let body = TextRole(size: 13, weight: .regular, lineSpacing: 3)
-    static let callout = TextRole(size: 12, weight: .regular, lineSpacing: 2)
-    static let caption = TextRole(size: 11, weight: .regular, tracking: 0.05, numeric: true)
-    static let captionStrong = TextRole(size: 11, weight: .medium, tracking: 0.05)
+    static let control = TextRole(size: 13, weight: .medium)
+    static let headline = TextRole(size: 13, weight: .semibold)
+    static let callout = TextRole(size: 12.5, weight: .regular, lineSpacing: 2)
+    static let label = TextRole(size: 11, weight: .semibold)
+    static let sectionTitle = TextRole(size: 12, weight: .semibold)
+    static let caption = TextRole(size: 11.5, weight: .regular, numeric: true)
+    static let captionStrong = TextRole(size: 11.5, weight: .medium, numeric: true)
+    static let tooltip = TextRole(size: 11.5, weight: .medium, numeric: true)
     static let keycap = TextRole(size: 11, weight: .medium)
     static let literal = TextRole(size: 12, weight: .regular, monospaced: true)
 }

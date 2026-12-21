@@ -21,7 +21,7 @@ struct AboutSettings: View {
                         .resizable()
                         .frame(width: 96, height: 96)
                         .accessibilityHidden(true)
-                    Text("Sinea").textRole(.title)
+                    Text("Sinea").displayRole(.wordmark)
                     Text(version).textRole(.caption).foregroundStyle(Palette.Ink.secondary).textSelection(.enabled)
                     Text("Write by swiping on your trackpad.").foregroundStyle(Palette.Ink.secondary)
                     Button("Sinea Help", action: openHelp)

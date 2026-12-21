@@ -8,6 +8,10 @@ struct GeneralSettings: View {
 
     var body: some View {
         Form {
+            Section("Appearance") {
+                AppearancePicker(selection: $settings.appearance)
+                    .padding(.vertical, Space.xs)
+            }
             Section {
                 Toggle(isOn: Binding(get: { permissions.launchesAtLogin }, set: permissions.setLaunchesAtLogin)) {
                     Text("Open Sinea at login")

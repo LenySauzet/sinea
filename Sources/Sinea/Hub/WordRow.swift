@@ -43,7 +43,7 @@ struct WordRow: View {
         .frame(minHeight: 30)
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
-        .animation(Motion.hover, value: isHovered)
+        .animation(isHovered ? Motion.hoverIn : Motion.hoverOut, value: isHovered)
         .accessibilityElement(children: .combine)
         .accessibilityAction(named: actionTitle, action)
     }

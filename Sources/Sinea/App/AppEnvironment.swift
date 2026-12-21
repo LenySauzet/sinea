@@ -16,7 +16,7 @@ final class AppEnvironment {
     let overlay: OverlayController
     let personal = PersonalStore()
     let hotKey = HotKey()
-    let menuBarIcon = MenuBarIcon()
+    private let menuBarIcon = MenuBarIcon()
     private let decoders = DecoderStore()
     private let dock = DockPresence()
     private lazy var hub: HubWindow = HubWindow(model: HubModel()) { [unowned self] in
@@ -82,9 +82,12 @@ final class AppEnvironment {
         hub.show(section)
     }
 
-    func menuItems(surface: AppMenu.Surface, openSettings: @escaping () -> Void) -> [MenuItem] {
-        let showSettings: (SettingsTab?) -> Void = { SettingsTab.open($0, with: openSettings) }
-        let state = AppMenu.State(
+    var menuBarImage: NSImage {
+        menuBarIcon.image(isPaused: overlay.isPaused, needsAttention: AppMenu(state: menuState, actions: AppMenu.Actions()).status != nil)
+    }
+
+    private var menuState: AppMenu.State {
+        AppMenu.State(
             isWidgetOpen: overlay.isOpen,
             isPaused: overlay.isPaused,
             shortcut: settings.shortcut,
@@ -93,6 +96,10 @@ final class AppEnvironment {
             hotKeyFailed: hotKey.registrationFailed,
             today: activity.today
         )
+    }
+
+    func menuItems(surface: AppMenu.Surface, openSettings: @escaping () -> Void) -> [MenuItem] {
+        let showSettings: (SettingsTab?) -> Void = { SettingsTab.open($0, with: openSettings) }
         let actions = AppMenu.Actions(
             toggleWidget: { [overlay] in overlay.toggle() },
             togglePause: { [overlay] in overlay.isPaused.toggle() },
@@ -112,7 +119,7 @@ final class AppEnvironment {
             gestures: { [unowned self] in openHub(.gestures) },
             help: { [unowned self] in openHub(.gestures) }
         )
-        return AppMenu(state: state, actions: actions, surface: surface).items
+        return AppMenu(state: menuState, actions: actions, surface: surface).items
     }
 
     func eraseEverything() {

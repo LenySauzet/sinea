@@ -1,12 +1,21 @@
 import AppKit
 import Foundation
 import SineaCore
+import SwiftUI
 import Testing
 
 @testable import Sinea
 
 struct SettingsStoreTests {
     let defaults = MemoryDefaults()
+
+    @Test func appearanceDefaultsToDarkAndPersists() {
+        let settings = SettingsStore(defaults: defaults)
+        #expect(settings.appearance == .dark)
+        settings.appearance = .system
+        #expect(SettingsStore(defaults: defaults).appearance == .system)
+        #expect(Appearance.system.colorScheme == nil && Appearance.light.colorScheme == .light)
+    }
 
     @Test func customWordsAreTrimmedUniqueAndSorted() {
         let settings = SettingsStore(defaults: defaults)

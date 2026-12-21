@@ -17,7 +17,7 @@ struct TrackpadDemo: View {
                 TimelineView(.animation) { context in
                     frame(
                         GestureMotion.progress(
-                            after: context.date.timeIntervalSince(start), loop: Motion.gestureLoop, rest: Motion.gestureRest))
+                            after: context.date.timeIntervalSince(start), loop: Motion.demoLoop, rest: Motion.gestureRest))
                 }
             } else {
                 frame(1)

@@ -18,7 +18,7 @@ struct StepIndicator: View {
     }
 
     private func fill(_ step: OnboardingStep) -> Color {
-        if step == model.step { return Palette.Violet.v400 }
+        if step == model.step { return Palette.Violet.v300 }
         return model.isDone(step) ? .white.opacity(0.5) : .white.opacity(0.14)
     }
 }

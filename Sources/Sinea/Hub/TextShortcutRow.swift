@@ -32,7 +32,7 @@ struct TextShortcutRow: View {
         .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
         .contentShape(Rectangle())
         .onHover { isHovered = $0 }
-        .animation(Motion.hover, value: isHovered)
+        .animation(isHovered ? Motion.hoverIn : Motion.hoverOut, value: isHovered)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(shortcut.trigger), replaced with \(shortcut.expansion)")
         .accessibilityAction(named: "Edit", edit)

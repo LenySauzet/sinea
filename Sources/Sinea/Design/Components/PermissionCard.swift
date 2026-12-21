@@ -63,12 +63,12 @@ struct PermissionCard: View {
                 StatusLabel("Not allowed yet", status: .warning)
                 Spacer()
                 Button("Open System Settings") { permissions.resolve(capability) }
-                    .buttonStyle(.primaryCapsule)
+                    .buttonStyle(.pill(.primary))
             case .waiting:
                 StatusLabel("Waiting for you to turn on Sinea…", status: .checking)
                 Spacer()
                 Button("Open Again") { permissions.openSystemSettings(for: capability) }
-                    .buttonStyle(.secondaryCapsule)
+                    .buttonStyle(.pill(.ghost))
             case .granted:
                 StatusLabel("Allowed", status: .success)
                 Spacer()
@@ -78,9 +78,9 @@ struct PermissionCard: View {
                 Button("Copy App Path") {
                     NSPasteboard.general.replaceContents(with: Bundle.main.bundlePath)
                 }
-                .buttonStyle(.secondaryCapsule)
+                .buttonStyle(.pill(.ghost))
                 Button("Open Again") { permissions.openSystemSettings(for: capability) }
-                    .buttonStyle(.secondaryCapsule)
+                    .buttonStyle(.pill(.ghost))
             }
         }
         .textRole(.callout)

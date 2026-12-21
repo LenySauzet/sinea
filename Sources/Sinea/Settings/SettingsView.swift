@@ -23,6 +23,7 @@ struct SettingsView: View {
                 }
             }
         }
+        .windowAppearance(settings.appearance)
         .onAppear { NSApp.activate() }
     }
 

@@ -8,6 +8,10 @@
 
 `Resources/Phrases/fr.txt` was written for this project. It is not taken from a third-party corpus.
 
+## Font
+
+`Resources/Fonts/InstrumentSerif-Regular.ttf` and `Resources/Fonts/InstrumentSerif-Italic.ttf` are [Instrument Serif](https://github.com/Instrument/instrument-serif), Copyright 2022 The Instrument Serif Project Authors, licensed under the [SIL Open Font License 1.1](https://openfontlicense.org) (`Resources/Fonts/OFL.txt`). They are bundled unmodified and are not covered by the licence of the code.
+
 ## Flow network
 
 `Resources/Flow/FlowDecoder.mlpackage` is distributed. It was trained by `Training/flow/train.py` on synthetic traces of French sentences from [Tatoeba](https://tatoeba.org), licensed under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). Tatoeba sentences are the work of the Tatoeba contributors.

@@ -15,13 +15,13 @@ struct SetUpLaterSheet: View {
             HStack(spacing: Space.s) {
                 Spacer()
                 Button("Go Back") { model.isConfirmingSetUpLater = false }
-                    .buttonStyle(.secondaryCapsule)
+                    .buttonStyle(.pill(.ghost))
                     .keyboardShortcut(.cancelAction)
                 Button("Continue Without It") {
                     model.isConfirmingSetUpLater = false
                     model.skip()
                 }
-                .buttonStyle(.primaryCapsule)
+                .buttonStyle(.pill(.primary))
                 .keyboardShortcut(.defaultAction)
             }
         }

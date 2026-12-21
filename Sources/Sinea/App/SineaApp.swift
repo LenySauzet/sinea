@@ -9,7 +9,7 @@ struct SineaApp: App {
         MenuBarExtra(isInserted: $settings.showsMenuBarItem) {
             MenuBarContent(environment: appDelegate.environment)
         } label: {
-            Image(nsImage: appDelegate.environment.menuBarIcon.image(isPaused: appDelegate.environment.overlay.isPaused))
+            Image(nsImage: appDelegate.environment.menuBarImage)
         }
         Settings {
             SettingsView(

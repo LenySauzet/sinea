@@ -14,6 +14,15 @@ struct MenuBarIconTests {
         #expect(icon.normal.accessibilityDescription == "Sinea")
     }
 
+    @Test func shipsAnAttentionVariant() {
+        let icon = MenuBarIcon(bundle: Self.resources)
+        #expect(icon.attention.isTemplate && icon.pausedAttention.isTemplate)
+        #expect(Set(icon.attention.representations.map(\.pixelsWide)) == [18, 36])
+        #expect(icon.image(isPaused: false, needsAttention: true) === icon.attention)
+        #expect(coverage(icon.attention) != coverage(icon.normal))
+        #expect(coverage(icon.image(isPaused: true, needsAttention: true)) < coverage(icon.attention) * 0.5)
+    }
+
     @Test func dimsWhilePaused() {
         let icon = MenuBarIcon(bundle: Self.resources)
         #expect(coverage(icon.image(isPaused: true)) < coverage(icon.image(isPaused: false)) * 0.5)

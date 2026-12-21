@@ -1,0 +1,35 @@
+import SwiftUI
+
+struct RevealRow<Leading: View, Actions: View, Values: View>: View {
+    var isSelected = false
+    @ViewBuilder let leading: Leading
+    @ViewBuilder let actions: Actions
+    @ViewBuilder let values: Values
+    @State private var isHovered = false
+    @Environment(\.pinnedInteraction) private var pinned
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let revealed = pinned?.isHovered ?? isHovered
+        HStack(spacing: 0) {
+            leading.frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: 6) { actions }
+                .padding(.trailing, 14)
+                .opacity(revealed ? 1 : 0)
+                .offset(x: revealed || reduceMotion ? 0 : 6)
+                .allowsHitTesting(revealed)
+                .animation(Motion.adaptive(Motion.rowReveal, reduceMotion: reduceMotion), value: revealed)
+            values
+        }
+        .padding(.horizontal, 14)
+        .frame(minHeight: 40)
+        .background {
+            let shape = RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
+            shape.fill(isSelected ? Palette.Signal.accentWash : revealed ? Palette.Surface.raised : .clear)
+                .overlay(shape.strokeBorder(isSelected ? Palette.Signal.accent.opacity(0.6) : .clear, lineWidth: 1))
+        }
+        .contentShape(Rectangle())
+        .hoverState($isHovered)
+        .accessibilityElement(children: .contain)
+    }
+}

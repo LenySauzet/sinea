@@ -1,13 +1,26 @@
 import AppKit
+import CoreText
 import SwiftUI
 
 @testable import Sinea
 
 enum ShellStage {
     nonisolated static let output = WidgetStage.output
+    static let fonts = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Resources/Fonts")
+    private static let registersFonts: Void = {
+        let files = (try? FileManager.default.contentsOfDirectory(at: fonts, includingPropertiesForKeys: nil)) ?? []
+        for file in files where file.pathExtension == "ttf" {
+            CTFontManagerRegisterFontsForURL(file as CFURL, .process, nil)
+        }
+    }()
+
+    static func registerFonts() {
+        registersFonts
+    }
 
     static func film(_ window: NSWindow, _ name: String, dark: Bool, settle: Duration = .milliseconds(900)) async {
         _ = NSApplication.shared
+        registerFonts()
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
         window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
         window.orderFrontRegardless()
@@ -39,6 +52,26 @@ enum ShellStage {
         }
         descendants(of: frame, named: "_NSTheme").forEach { draw($0, in: frame) }
         NSGraphicsContext.restoreGraphicsState()
+        write(rep, "\(name)-\(dark ? "dark" : "light")")
+        window.orderOut(nil)
+    }
+
+    static func snapshot(_ content: some View, size: CGSize, _ name: String, dark: Bool, settle: Duration = .milliseconds(700)) async {
+        _ = NSApplication.shared
+        registerFonts()
+        let view = NSHostingView(rootView: content.frame(width: size.width, height: size.height))
+        let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = view
+        window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+        window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
+        window.orderFrontRegardless()
+        try? await Task.sleep(for: settle)
+        view.layoutSubtreeIfNeeded()
+        let rep = NSBitmapImageRep(
+            bitmapDataPlanes: nil, pixelsWide: Int(size.width) * 2, pixelsHigh: Int(size.height) * 2, bitsPerSample: 8, samplesPerPixel: 4,
+            hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
+        rep.size = size
+        view.cacheDisplay(in: view.bounds, to: rep)
         write(rep, "\(name)-\(dark ? "dark" : "light")")
         window.orderOut(nil)
     }

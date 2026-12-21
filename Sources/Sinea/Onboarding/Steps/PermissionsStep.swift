@@ -98,13 +98,13 @@ struct PermissionsStep: View {
             CheckRow(title: "Apple Intelligence cleanup", detail: "Off · Text will be inserted as you traced it", status: .neutral) {
                 if status.isGranted {
                     Button("Turn On") { settings.revisesText = true }
-                        .buttonStyle(.secondaryCapsule)
+                        .buttonStyle(.pill(.ghost))
                 } else {
                     Button("Turn On…") {
                         settings.revisesText = true
                         permissions.open(.appleIntelligence)
                     }
-                    .buttonStyle(.secondaryCapsule)
+                    .buttonStyle(.pill(.ghost))
                 }
             }
         }

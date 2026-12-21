@@ -20,6 +20,7 @@ final class SettingsStore {
         static let learnsFromWriting = "recordsTraces"
         static let tracesPhrases = "tracesPhrases"
         static let learnsWords = "learnsWords"
+        static let appearance = "appearance"
     }
 
     var language: Language {
@@ -78,6 +79,10 @@ final class SettingsStore {
         didSet { defaults.set(tracesPhrases, forKey: Key.tracesPhrases) }
     }
 
+    var appearance: Appearance {
+        didSet { defaults.set(appearance.rawValue, forKey: Key.appearance) }
+    }
+
     var textShortcuts: [TextShortcut] {
         didSet { defaults.set(try? JSONEncoder().encode(textShortcuts), forKey: Key.textShortcuts) }
     }
@@ -104,6 +109,7 @@ final class SettingsStore {
         learnsFromWriting = defaults.object(forKey: Key.learnsFromWriting) as? Bool ?? true
         tracesPhrases = defaults.object(forKey: Key.tracesPhrases) as? Bool ?? true
         learnsWords = defaults.object(forKey: Key.learnsWords) as? Bool ?? true
+        appearance = defaults.string(forKey: Key.appearance).flatMap(Appearance.init(rawValue:)) ?? .dark
         textShortcuts = defaults.data(forKey: Key.textShortcuts).flatMap { try? JSONDecoder().decode([TextShortcut].self, from: $0) } ?? []
     }
 

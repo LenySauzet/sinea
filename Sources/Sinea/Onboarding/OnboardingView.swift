@@ -41,7 +41,7 @@ struct OnboardingView: View {
             VStack(spacing: 0) {
                 VStack(spacing: Space.s) {
                     Text(title)
-                        .textRole(.display)
+                        .displayRole(.step)
                         .foregroundStyle(Palette.Ink.primary)
                         .accessibilityAddTraits(.isHeader)
                     Text(message)
@@ -91,15 +91,15 @@ struct OnboardingView: View {
         HStack(spacing: Space.m) {
             if model.step != .done {
                 Button("Back", action: model.back)
-                    .buttonStyle(.quiet)
+                    .buttonStyle(.pill(.quiet))
             }
             Spacer()
             if let quiet = quietAction {
                 Button(quiet.title, action: quiet.perform)
-                    .buttonStyle(.quiet)
+                    .buttonStyle(.pill(.quiet))
             }
             Button(model.step.primaryTitle, action: primary)
-                .buttonStyle(CapsuleButtonStyle(kind: .primary, minWidth: model.step == .done ? 120 : 0))
+                .buttonStyle(.pill(.primary, minWidth: model.step == .done ? 120 : 0))
                 .keyboardShortcut(.defaultAction)
                 .disabled(model.isContinueBlocked)
         }

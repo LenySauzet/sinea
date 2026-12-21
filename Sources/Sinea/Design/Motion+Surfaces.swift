@@ -1,15 +1,38 @@
 import SwiftUI
 
 nonisolated extension Motion {
-    static let hover = Animation.easeOut(duration: 0.12)
-    static let press = Animation.snappy(duration: 0.12)
+    static let hoverIn = Animation.easeOut(duration: 0.12)
+    static let hoverOut = Animation.easeOut(duration: 0.22)
+    static let pressDown = Animation.spring(duration: 0.16, bounce: 0)
+    static let pressUp = Animation.spring(duration: 0.34, bounce: 0.35)
+    static let focus = Animation.easeOut(duration: 0.12)
+    static let selection = Animation.spring(duration: 0.36, bounce: 0.14)
+    static let segment = Animation.spring(duration: 0.3, bounce: 0.15)
+    static let chip = Animation.easeInOut(duration: 0.15)
+    static let pageOut = Animation.easeOut(duration: 0.1)
+    static let pageIn = Animation.spring(duration: 0.38, bounce: 0)
+    static let pageStagger: Double = 0.035
+    static let count = Animation.spring(duration: 0.45, bounce: 0.1)
+    static let rowReveal = Animation.easeOut(duration: 0.15)
+    static let insert = Animation.spring(duration: 0.32, bounce: 0.1)
+    static let resort = Animation.spring(duration: 0.4, bounce: 0.1)
+    static let toastIn = Animation.spring(duration: 0.42, bounce: 0.2)
+    static let toastOut = Animation.easeIn(duration: 0.18)
+    static let tooltipIn = Animation.easeOut(duration: 0.15)
+    static let dismiss = Animation.spring(duration: 0.4, bounce: 0)
+    static let plateFade = Animation.easeOut(duration: 0.3)
     static let state = Animation.smooth(duration: 0.22)
     static let page = Animation.spring(duration: 0.42, bounce: 0)
     static let grant = Animation.spring(duration: 0.36, bounce: 0.14)
-    static let count = Animation.smooth(duration: 0.7)
     static let reduced = Animation.easeInOut(duration: 0.2)
     static let stagger: Double = 0.04
-    static let gestureLoop: Double = 2.6
+    static let tooltipDelay: Double = 0.4
+    static let tooltipSkip: Double = 0.5
+    static let toastDwell: Double = 3
+    static let toastActionDwell: Double = 5
+    static let copyConfirmation: Double = 1.2
+    static let deltaDelay: Double = 0.65
+    static let demoLoop: Double = 2.4
     static let gestureRest: Double = 0.8
     static let pollInterval = Duration.seconds(1)
 

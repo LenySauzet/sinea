@@ -8,9 +8,9 @@ struct HeroStatement: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(alignment: .firstTextBaseline, spacing: 10) {
                     Text(DisplayFormat.percent(rate))
-                        .textRole(.hero)
+                        .displayRole(.figure)
                         .foregroundStyle(Palette.Ink.primary)
-                        .contentTransition(.numericText(value: rate))
+                        .slidingNumber(rate)
                     Text("of traced words were right\non the first try")
                         .font(.system(size: 17))
                         .tracking(-0.2)

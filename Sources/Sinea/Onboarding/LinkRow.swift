@@ -33,7 +33,7 @@ struct LinkRow: View {
         }
         .buttonStyle(.plain)
         .onHover { hovering in
-            withAnimation(Motion.adaptive(Motion.hover, reduceMotion: reduceMotion)) { isHovered = hovering }
+            withAnimation(Motion.adaptive(hovering ? Motion.hoverIn : Motion.hoverOut, reduceMotion: reduceMotion)) { isHovered = hovering }
         }
     }
 }
