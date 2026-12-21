@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 struct PointingHandArea: NSViewRepresentable {
@@ -6,7 +5,5 @@ struct PointingHandArea: NSViewRepresentable {
         PointingHandView()
     }
 
-    func updateNSView(_ view: PointingHandView, context: Context) {
-        view.window?.invalidateCursorRects(for: view)
-    }
+    func updateNSView(_ view: PointingHandView, context: Context) {}
 }
