@@ -6,6 +6,7 @@ struct GesturesSection: View {
     @State private var selected = GestureDemo.openAnywhere
     @State private var hovered: GestureDemo?
     @State private var replay = 0
+    @State private var isFiring = false
     @FocusState private var isListFocused: Bool
     @Environment(\.controlActiveState) private var activeState
 
@@ -84,6 +85,9 @@ struct GesturesSection: View {
                     .id("\(gesture.demo.rawValue)-\(replay)")
                     .transition(.opacity)
             }
+            .onPreferenceChange(GesturePhaseKey.self) { phase in
+                isFiring = phase.isFiring
+            }
             .frame(height: Metrics.Hub.gestureStageHeight)
             .frame(maxWidth: .infinity)
             .clipShape(UnevenRoundedRectangle(topLeadingRadius: Radius.card - 3, topTrailingRadius: Radius.card - 3, style: .continuous))
@@ -125,7 +129,7 @@ struct GesturesSection: View {
         } else {
             HStack(spacing: 6) {
                 ForEach(Array(gesture.keys.enumerated()), id: \.offset) { _, keys in
-                    KeyCombination(keys)
+                    KeyCombination(keys, isLit: isFiring)
                 }
             }
         }
