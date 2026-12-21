@@ -4,9 +4,11 @@ struct KeyCombination: View {
     private static let spokenNames = ["⌘": "Command", "⌥": "Option", "⇧": "Shift", "⌃": "Control"]
 
     let keys: [String]
+    var isLit = false
 
-    init(_ keys: [String]) {
+    init(_ keys: [String], isLit: Bool = false) {
         self.keys = keys
+        self.isLit = isLit
     }
 
     init(_ shortcut: Shortcut?) {
@@ -16,7 +18,7 @@ struct KeyCombination: View {
     var body: some View {
         HStack(spacing: 3) {
             ForEach(Array(keys.enumerated()), id: \.offset) { _, key in
-                KeyChip(key)
+                KeyChip(key, isLit: isLit)
             }
         }
         .accessibilityElement(children: .ignore)

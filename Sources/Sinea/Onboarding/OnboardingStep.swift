@@ -10,12 +10,12 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Comparable {
 
     var title: String {
         switch self {
-        case .welcome: "Write by swiping"
-        case .permissions: "Let Sinea type for you"
-        case .trackpad: "Check your trackpad"
-        case .firstSentence: "Trace your first sentence"
-        case .summon: "Open Sinea from anywhere"
-        case .done: "You’re ready"
+        case .welcome: "Write by *swiping.*"
+        case .permissions: "Let Sinea *type for you.*"
+        case .trackpad: "Check your *trackpad.*"
+        case .firstSentence: "Trace your *first sentence.*"
+        case .summon: "Open Sinea from *anywhere.*"
+        case .done: "You’re *ready.*"
         }
     }
 
@@ -51,7 +51,7 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Comparable {
         case .trackpad: "Trackpad check"
         case .firstSentence: "First sentence"
         case .summon: "Shortcut and startup"
-        case .welcome, .done: title
+        case .welcome, .done: AccentedText.plain(title)
         }
     }
 
@@ -75,7 +75,7 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Comparable {
         }
     }
 
-    static let reducedTitle = "You can finish setting up any time"
+    static let reducedTitle = "You can finish setting up *any time.*"
 
     static func readyMessage(shortcut: Shortcut?, opensWithSwipe: Bool) -> String {
         switch (shortcut, opensWithSwipe) {

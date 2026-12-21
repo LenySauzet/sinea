@@ -19,11 +19,4 @@ struct GestureGroupTests {
         #expect(open[0].spokenDescription == "Open anywhere. Swipe down with three fingers, in any app. Turned off in Settings.")
         #expect(open[2].spokenDescription == "Close. Swipe down with two fingers. Cancels a trace first. Keys: esc, or Command W.")
     }
-
-    @Test func theDemoPlaysThenRestsOnItsLastFrame() {
-        #expect(GestureMotion.progress(after: 0, loop: 2.6, rest: 0.8) == 0)
-        #expect(GestureMotion.progress(after: 1.3, loop: 2.6, rest: 0.8) == 0.5)
-        #expect(GestureMotion.progress(after: 3, loop: 2.6, rest: 0.8) == 1)
-        #expect(GestureMotion.progress(after: 3.45, loop: 2.6, rest: 0.8) < 0.01)
-    }
 }

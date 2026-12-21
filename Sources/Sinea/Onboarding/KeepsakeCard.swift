@@ -20,8 +20,8 @@ struct KeepsakeCard: View {
                     .accessibilityHidden(true)
             }
             Text("“\(sentence.sent)”")
-                .font(.system(size: 28, weight: .medium))
-                .tracking(-0.6)
+                .font(.displayItalic(32))
+                .tracking(-0.3)
                 .foregroundStyle(Palette.Ink.onWell)
                 .lineLimit(2)
                 .minimumScaleFactor(0.7)

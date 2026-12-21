@@ -1,4 +1,4 @@
-nonisolated enum GestureDemo: String, CaseIterable, Sendable {
+nonisolated enum GestureDemo: String, CaseIterable, Hashable, Sendable {
     case openAnywhere
     case openFromPill
     case close
@@ -13,4 +13,31 @@ nonisolated enum GestureDemo: String, CaseIterable, Sendable {
     case redo
     case moveCursor
     case otherReadings
+
+    var loopDuration: Double {
+        self == .sentence ? 4.2 : 2.4
+    }
+
+    var showsKeyboard: Bool {
+        switch self {
+        case .trace, .sentence, .typeKey: true
+        default: false
+        }
+    }
+
+    var keyboardRows: [String] {
+        self == .sentence ? ["azertyuiop", "qsdfghjklm", "wxcvbn"] : ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+    }
+
+    var tracedWords: [String] {
+        switch self {
+        case .trace: ["sinea"]
+        case .sentence: ["on", "se", "voit"]
+        default: []
+        }
+    }
+
+    var keycaps: [String] {
+        self == .sendAsTraced ? ["⌥", "return"] : []
+    }
 }

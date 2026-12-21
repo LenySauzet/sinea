@@ -20,6 +20,9 @@ struct FirstSentenceStep: View {
                 if let traced = sandbox.traced {
                     SentenceComparison(traced: traced, result: sandbox.result)
                         .transition(.opacity.combined(with: .offset(y: reduceMotion ? 0 : 6)))
+                } else {
+                    SentencePrompt(prompt: sandbox.prompt, typing: sandbox.typing)
+                        .transition(.opacity)
                 }
             }
             .frame(minHeight: 56)
