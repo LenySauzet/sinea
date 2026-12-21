@@ -10,6 +10,7 @@ final class OverlayModel {
     var isOpen = false
     var isPaused = false
     var isPillHovered = false
+    var dockLift: CGFloat = 0
     var notice: PillNotice?
     var pendingRevisions = 0
     var departure: Departure?

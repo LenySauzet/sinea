@@ -23,6 +23,7 @@ final class OverlayController: NSObject {
     private let gestureTail = GestureTail()
 
     private var screen: NSScreen?
+    private let dock = DockReveal()
     private var pointerMonitors: [Any] = []
     private var swipe = SwipeTracker()
     private var openingSwipe = MultitouchSwipeRecognizer()
@@ -90,6 +91,12 @@ final class OverlayController: NSObject {
         capture.handler = self
         panel.delegate = self
         trackpad.onFrame = { [weak self] frame in self?.receive(frame) }
+        dock.onChange = { [weak self] lift in
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) { self?.overlay.dockLift = lift }
+            self?.pointerDidMove()
+        }
         NotificationCenter.default.addObserver(
             self, selector: #selector(screensDidChange), name: NSApplication.didChangeScreenParametersNotification, object: nil)
         pointerMonitors = [
@@ -418,7 +425,7 @@ final class OverlayController: NSObject {
     }
 
     private var pillFrame: NSRect {
-        geometry.pillFrame(isHovered: overlay.isPillHovered)
+        geometry.pillFrame(isHovered: overlay.isPillHovered, lift: overlay.dockLift)
     }
 
     private var panelFrame: NSRect {
@@ -441,6 +448,7 @@ final class OverlayController: NSObject {
 
     private func pointerDidMove() {
         let location = NSEvent.mouseLocation
+        dock.pointerMoved(to: location, on: screen ?? NSScreen.main)
         let isOverPill = pillFrame.contains(location)
         let isHovering = !overlay.isOpen && isOverPill
         if overlay.isPillHovered != isHovering { overlay.isPillHovered = isHovering }

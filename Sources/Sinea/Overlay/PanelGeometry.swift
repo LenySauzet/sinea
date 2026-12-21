@@ -10,9 +10,9 @@ struct PanelGeometry {
         return NSRect(x: (visibleFrame.midX - width / 2).rounded(), y: visibleFrame.minY, width: width, height: visibleFrame.height)
     }
 
-    func pillFrame(isHovered: Bool) -> NSRect {
+    func pillFrame(isHovered: Bool, lift: CGFloat) -> NSRect {
         let area = isHovered ? Metrics.pillHoveredArea : Metrics.pillHoverArea
-        return NSRect(x: windowFrame.midX - area.width / 2, y: windowFrame.minY, width: area.width, height: area.height)
+        return NSRect(x: windowFrame.midX - area.width / 2, y: windowFrame.minY + lift, width: area.width, height: area.height)
     }
 
     func panelFrame(draftHeight: CGFloat) -> NSRect {

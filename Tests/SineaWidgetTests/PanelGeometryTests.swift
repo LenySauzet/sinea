@@ -18,13 +18,18 @@ struct PanelGeometryTests {
 
     @Test func growsThePillHitAreaWhileHovered() {
         let geometry = PanelGeometry(windowFrame: NSRect(x: 0, y: 0, width: 800, height: 600), layout: layout)
-        let resting = geometry.pillFrame(isHovered: false)
-        let hovered = geometry.pillFrame(isHovered: true)
+        let resting = geometry.pillFrame(isHovered: false, lift: 0)
+        let hovered = geometry.pillFrame(isHovered: true, lift: 0)
         #expect(resting.size == Metrics.pillHoverArea)
         #expect(hovered.size == Metrics.pillHoveredArea)
         #expect(resting.midX == 400)
         #expect(hovered.midX == 400)
         #expect(resting.minY == 0)
+    }
+
+    @Test func liftsThePillAboveARevealedDock() {
+        let geometry = PanelGeometry(windowFrame: NSRect(x: 0, y: 0, width: 800, height: 600), layout: layout)
+        #expect(geometry.pillFrame(isHovered: false, lift: 64).minY == 64)
     }
 
     @Test func coversThePanelAndItsHintBar() {
