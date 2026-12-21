@@ -25,6 +25,7 @@ private struct ChipButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         Chip(label: configuration.label, isSelected: isSelected, isPressed: configuration.isPressed)
+            .interactivePointer()
     }
 }
 

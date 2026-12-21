@@ -12,6 +12,7 @@ struct IconButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         IconButton(label: configuration.label, isPressed: configuration.isPressed, kind: kind, tint: tint, wash: wash)
+            .interactivePointer()
     }
 }
 

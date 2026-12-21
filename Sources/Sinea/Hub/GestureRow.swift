@@ -41,6 +41,7 @@ struct GestureRow: View {
             .contentShape(shape)
         }
         .buttonStyle(.plain)
+        .interactivePointer()
         .hoverState($isHovered)
         .onHover(perform: hover)
         .accessibilityLabel(gesture.spokenDescription)

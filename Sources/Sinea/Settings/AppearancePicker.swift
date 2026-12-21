@@ -19,6 +19,7 @@ struct AppearancePicker: View {
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
+                .interactivePointer()
                 .accessibilityLabel(appearance.title)
                 .accessibilityAddTraits(isSelected ? [.isSelected] : [])
             }

@@ -3,6 +3,7 @@ import SwiftUI
 struct TitlebarButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         TitlebarButton(label: configuration.label, isPressed: configuration.isPressed)
+            .interactivePointer()
     }
 }
 

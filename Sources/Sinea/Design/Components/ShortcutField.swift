@@ -14,6 +14,7 @@ struct ShortcutField: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .interactivePointer()
             .accessibilityLabel("Shortcut")
             .accessibilityValue(model.isRecording ? "Type a shortcut" : settings.shortcut?.spokenTitle ?? "No shortcut")
             .accessibilityHint("Records a new shortcut. Press Escape to cancel, Delete to remove it.")
@@ -24,6 +25,7 @@ struct ShortcutField: View {
                         .foregroundStyle(Palette.Ink.tertiary)
                 }
                 .buttonStyle(.plain)
+                .interactivePointer()
                 .accessibilityLabel("Remove Shortcut")
             }
         }

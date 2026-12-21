@@ -18,6 +18,7 @@ struct ColumnHeader: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
+        .interactivePointer()
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityHint("Sorts the list")
     }

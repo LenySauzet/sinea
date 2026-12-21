@@ -19,6 +19,7 @@ struct ToastCapsule: View {
                 Rectangle().fill(Palette.Tooltip.separator).frame(width: 0.5, height: 14)
                 Button(action.title, action: perform)
                     .buttonStyle(.plain)
+                    .interactivePointer()
                     .font(.system(size: 12.5, weight: .medium))
                     .foregroundStyle(Palette.Tooltip.actionInk)
             }

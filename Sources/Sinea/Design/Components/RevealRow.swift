@@ -24,6 +24,7 @@ struct RevealRow<Leading: View, Actions: View, Values: View>: View {
         }
         .padding(.horizontal, 14)
         .frame(minHeight: 40)
+        .interactivePointer()
         .background {
             let shape = RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
             shape.fill(isSelected ? Palette.Signal.accentWash : revealed ? Palette.Surface.raised : .clear)

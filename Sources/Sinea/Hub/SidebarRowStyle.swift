@@ -6,6 +6,7 @@ struct SidebarRowStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         SidebarRowBody(label: configuration.label, isPressed: configuration.isPressed, isSelected: isSelected, width: width)
+            .interactivePointer()
     }
 }
 

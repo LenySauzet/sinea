@@ -26,6 +26,7 @@ struct PillButtonStyle: ButtonStyle {
 
     func makeBody(configuration: Configuration) -> some View {
         PillButton(label: configuration.label, isPressed: configuration.isPressed, kind: kind, size: size, minWidth: minWidth)
+            .interactivePointer()
     }
 }
 

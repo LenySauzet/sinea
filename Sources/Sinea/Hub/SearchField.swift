@@ -27,6 +27,7 @@ struct SearchField: View {
                     Image(systemName: "xmark.circle.fill").font(.system(size: 12)).foregroundStyle(Palette.Ink.tertiary)
                 }
                 .buttonStyle(.plain)
+                .interactivePointer()
                 .accessibilityLabel("Clear Search")
             }
         }
