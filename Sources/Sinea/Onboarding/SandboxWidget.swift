@@ -3,7 +3,6 @@ import SwiftUI
 
 struct SandboxWidget: View {
     static let scale: CGFloat = 0.8
-    private static let ghostSize: CGFloat = 16
 
     @Bindable var sandbox: TracingSandbox
 
@@ -40,16 +39,8 @@ struct SandboxWidget: View {
         .accessibilityLabel("Sinea keyboard")
     }
 
-    @ViewBuilder
     private var ghost: some View {
-        if let point = sandbox.ghost {
-            Circle()
-                .fill(Color.white.opacity(0.55))
-                .frame(width: Self.ghostSize, height: Self.ghostSize)
-                .shadow(color: .black.opacity(0.4), radius: 3)
-                .position(x: CGFloat(point.x) * Metrics.keyPitch, y: CGFloat(point.y) * Metrics.keyPitch)
-                .accessibilityHidden(true)
-        }
+        GhostFinger(position: sandbox.ghost.map { CGPoint(x: CGFloat($0.x) * Metrics.keyPitch, y: CGFloat($0.y) * Metrics.keyPitch) })
     }
 
     private var inertActions: OverlayActions {

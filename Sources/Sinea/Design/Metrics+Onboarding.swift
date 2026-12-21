@@ -2,13 +2,17 @@ import CoreGraphics
 
 nonisolated extension Metrics {
     enum Onboarding {
-        static let size = CGSize(width: 640, height: 520)
-        static let contentWidth: CGFloat = 460
-        static let stageSize = CGSize(width: 460, height: 210)
-        static let topBarHeight: CGFloat = 32
-        static let titleInset: CGFloat = 28
-        static let footerInset = CGSize(width: 24, height: 20)
-        static let stepMark = CGSize(width: 14, height: 4)
+        static let size = CGSize(width: 680, height: 580)
+        static let contentWidth: CGFloat = 500
+        static let stageSize = CGSize(width: 500, height: 220)
+        static let topBarHeight: CGFloat = 48
+        static let titleInset: CGFloat = 18
+        static let footerInset = CGSize(width: 24, height: 22)
+        static let stepMark = CGSize(width: 6, height: 6)
         static let currentStepMarkWidth: CGFloat = 22
+        static let welcomeIcon: CGFloat = 104
+        static let welcomeRibbons = 52
+        static let driftPeriod: Double = 24
+        static let plateFade: CGFloat = 0.62
     }
 }

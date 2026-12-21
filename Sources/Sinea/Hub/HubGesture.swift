@@ -1,7 +1,7 @@
 struct HubGesture: Identifiable {
     let title: String
     let detail: String
-    let motion: GestureMotion
+    let demo: GestureDemo
     var keys: [[String]] = []
     var note: String?
     var isTurnedOff = false

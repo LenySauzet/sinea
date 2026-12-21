@@ -13,6 +13,7 @@ struct OnboardingView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
+            OnboardingBackdrop(isWelcome: model.step == .welcome)
             if model.step == .welcome {
                 WelcomeStep(model: model, primary: primary)
                     .transition(.opacity)
@@ -21,7 +22,7 @@ struct OnboardingView: View {
             }
         }
         .frame(width: Metrics.Onboarding.size.width, height: Metrics.Onboarding.size.height)
-        .background(Palette.Surface.canvas)
+        .background(Palette.Surface.base)
         .ignoresSafeArea()
         .environment(\.colorScheme, .dark)
         .tint(Palette.Signal.accent)
@@ -39,15 +40,15 @@ struct OnboardingView: View {
             StepIndicator(model: model)
                 .frame(height: Metrics.Onboarding.topBarHeight)
             VStack(spacing: 0) {
-                VStack(spacing: Space.s) {
-                    Text(title)
-                        .displayRole(.step)
-                        .foregroundStyle(Palette.Ink.primary)
+                VStack(spacing: Space.m) {
+                    AccentedText(title, role: .step, color: .white)
+                        .multilineTextAlignment(.center)
                         .accessibilityAddTraits(.isHeader)
                     Text(message)
                         .textRole(.bodyLarge)
-                        .foregroundStyle(Palette.Ink.secondary)
+                        .foregroundStyle(.white.opacity(0.75))
                         .multilineTextAlignment(.center)
+                        .lineSpacing(2)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .padding(.top, Metrics.Onboarding.titleInset)
@@ -99,9 +100,11 @@ struct OnboardingView: View {
                     .buttonStyle(.pill(.quiet))
             }
             Button(model.step.primaryTitle, action: primary)
-                .buttonStyle(.pill(.primary, minWidth: model.step == .done ? 120 : 0))
+                .buttonStyle(.pill(model.isContinueBlocked ? .ghost : .onArt, minWidth: model.step == .done ? 120 : 96))
                 .keyboardShortcut(.defaultAction)
                 .disabled(model.isContinueBlocked)
+                .animation(
+                    Motion.adaptive(.spring(duration: 0.35, bounce: 0.2), reduceMotion: reduceMotion), value: model.isContinueBlocked)
         }
         .padding(.horizontal, Metrics.Onboarding.footerInset.width)
         .padding(.bottom, Metrics.Onboarding.footerInset.height)

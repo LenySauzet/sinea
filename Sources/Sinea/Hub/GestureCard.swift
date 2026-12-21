@@ -4,21 +4,20 @@ struct GestureCard: View {
     let gesture: HubGesture
     @State private var isHovered = false
     @State private var replay = 0
+    @State private var phase = GesturePhase()
     @FocusState private var isFocused: Bool
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            TrackpadDemo(motion: gesture.motion, isPlaying: (isHovered || isFocused) && !reduceMotion, replay: replay)
+            GestureStage(gesture: gesture.demo, isPlaying: isHovered || isFocused)
+                .id(replay)
                 .frame(maxWidth: .infinity)
-                .frame(height: 100)
-                .background(
-                    UnevenRoundedRectangle(
-                        topLeadingRadius: Radius.card - 3, topTrailingRadius: Radius.card - 3, style: .continuous
-                    )
-                    .fill(Palette.Surface.well)
+                .frame(height: 128)
+                .clipShape(
+                    UnevenRoundedRectangle(topLeadingRadius: Radius.card - 3, topTrailingRadius: Radius.card - 3, style: .continuous)
                 )
                 .padding(3)
+                .onPreferenceChange(GesturePhaseKey.self) { phase = $0 }
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text(gesture.title).textRole(.headline).foregroundStyle(Palette.Ink.primary)
                 Text(gesture.detail)
@@ -63,7 +62,7 @@ struct GestureCard: View {
         } else {
             HStack(spacing: 6) {
                 ForEach(Array(gesture.keys.enumerated()), id: \.offset) { _, keys in
-                    KeyCombination(keys)
+                    KeyCombination(keys, isLit: phase.isFiring)
                 }
             }
         }

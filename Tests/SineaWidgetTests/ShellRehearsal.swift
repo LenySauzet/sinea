@@ -163,6 +163,7 @@ struct ShellRehearsal {
         prepare: () -> Void = {}
     ) async {
         if let step { fixture.onboarding.step = step }
+        ShellStage.registerFonts()
         let window = OnboardingWindow(model: fixture.onboarding) { fixture.onboardingView }.makeWindow()
         prepare()
         await ShellStage.film(window, "onboarding-\(name)", dark: true, settle: settle)
