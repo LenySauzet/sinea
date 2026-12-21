@@ -43,14 +43,16 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
         let hosting = NSHostingController(rootView: makeView())
         hosting.sizingOptions = []
         hosting.view.setFrameSize(Metrics.Onboarding.size)
-        let window = NSWindow(contentViewController: hosting)
+        let window = NSWindow(
+            contentRect: NSRect(origin: .zero, size: Metrics.Onboarding.size), styleMask: [.titled, .closable, .fullSizeContentView],
+            backing: .buffered, defer: false)
+        window.contentViewController = hosting
         window.identifier = Self.identifier
-        window.styleMask = [.titled, .closable, .fullSizeContentView]
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden
         window.title = "Welcome to Sinea"
         window.appearance = NSAppearance(named: .darkAqua)
-        window.backgroundColor = NSColor(Palette.Surface.canvas)
+        window.backgroundColor = NSColor(Palette.Silk.void)
         window.setContentSize(Metrics.Onboarding.size)
         window.isReleasedWhenClosed = false
         window.isRestorable = false

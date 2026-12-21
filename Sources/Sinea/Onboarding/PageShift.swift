@@ -2,24 +2,27 @@ import SwiftUI
 
 struct PageShift: ViewModifier {
     let progress: Double
-    let reduceMotion: Bool
+    let scale: CGFloat
 
     func body(content: Content) -> some View {
         content
+            .scaleEffect(1 + (scale - 1) * (1 - progress))
+            .blur(radius: Metrics.Onboarding.pageBlur * (1 - progress))
             .opacity(progress)
-            .offset(y: reduceMotion ? 0 : 8 * (1 - progress))
-            .blur(radius: reduceMotion ? 0 : 3 * (1 - progress))
     }
 }
 
 extension AnyTransition {
-    static func page(reduceMotion: Bool) -> AnyTransition {
-        .asymmetric(
+    static func page(forward: Bool, reduceMotion: Bool) -> AnyTransition {
+        guard !reduceMotion else { return .opacity.animation(Motion.reduced) }
+        let step = Metrics.Onboarding.pageScale
+        return .asymmetric(
             insertion: .modifier(
-                active: PageShift(progress: 0, reduceMotion: reduceMotion), identity: PageShift(progress: 1, reduceMotion: reduceMotion)
+                active: PageShift(progress: 0, scale: forward ? 1 + step : 1 - step), identity: PageShift(progress: 1, scale: 1)
             )
-            .animation(reduceMotion ? Motion.reduced : Motion.pageIn.delay(0.06)),
-            removal: .opacity.animation(reduceMotion ? Motion.reduced : Motion.pageOut)
+            .animation(Motion.pageEnter),
+            removal: .modifier(active: PageShift(progress: 0, scale: 1 - step), identity: PageShift(progress: 1, scale: 1))
+                .animation(Motion.pageExit)
         )
     }
 }

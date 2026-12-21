@@ -45,10 +45,9 @@ struct WelcomeStep: View {
                 .padding(.top, Space.m)
                 .modifier(arrival(2))
             Spacer()
-            StepIndicator(model: model)
-                .padding(.bottom, Space.xxl)
         }
         .padding(.top, Metrics.Onboarding.topBarHeight)
+        .padding(.bottom, Metrics.Onboarding.welcomeLift)
         .onAppear {
             playsArrival = !model.hasPlayedWelcome
             model.hasPlayedWelcome = true

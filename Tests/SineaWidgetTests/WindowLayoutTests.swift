@@ -12,6 +12,23 @@ struct WindowLayoutTests {
         expectSettled(window, size: Metrics.Onboarding.size)
     }
 
+    @Test func onboardingArtReachesTheBottomEdgeWhateverTheContentHeight() {
+        let fixture = ShellFixture()
+        _ = NSApplication.shared
+        let window = OnboardingWindow(model: fixture.onboarding) { fixture.onboardingView }.makeWindow()
+        let size = Metrics.Onboarding.size
+        window.setContentSize(CGSize(width: size.width, height: size.height + 32))
+        guard let content = window.contentView else {
+            Issue.record("missing content view")
+            return
+        }
+        content.layoutSubtreeIfNeeded()
+        let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds)!
+        content.cacheDisplay(in: content.bounds, to: rep)
+        let bottom = rep.colorAt(x: rep.pixelsWide * 3 / 4, y: rep.pixelsHigh - 4)?.usingColorSpace(.sRGB)
+        #expect((bottom?.blueComponent ?? 0) > 0.25)
+    }
+
     @Test func hubIsLaidOutAtItsFinalSizeBeforeItShows() {
         let fixture = ShellFixture()
         fixture.hub.section = .practice
