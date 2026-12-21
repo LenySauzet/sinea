@@ -1,4 +1,3 @@
-import AppKit
 import SwiftUI
 
 struct InteractivePointer: ViewModifier {
@@ -7,12 +6,8 @@ struct InteractivePointer: ViewModifier {
     func body(content: Content) -> some View {
         content
             .pointerStyle(isEnabled ? .link : nil)
-            .onContinuousHover { phase in
-                guard isEnabled else { return }
-                switch phase {
-                case .active: NSCursor.pointingHand.set()
-                case .ended: NSCursor.arrow.set()
-                }
+            .background {
+                if isEnabled { PointingHandArea() }
             }
     }
 }
