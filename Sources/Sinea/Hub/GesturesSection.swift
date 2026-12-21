@@ -3,41 +3,162 @@ import SwiftUI
 struct GesturesSection: View {
     let settings: SettingsStore
     let showWelcome: () -> Void
+    @State private var selected = GestureDemo.openAnywhere
+    @State private var hovered: GestureDemo?
+    @State private var replay = 0
+    @FocusState private var isListFocused: Bool
+    @Environment(\.controlActiveState) private var activeState
 
-    private let columns = [GridItem(.adaptive(minimum: 180), spacing: Space.m, alignment: .top)]
+    private var groups: [GestureGroup] {
+        GestureGroup.all(shortcut: settings.shortcut, opensWithSwipe: settings.opensWithSwipe, showsPill: settings.showsPill)
+    }
 
     var body: some View {
+        let groups = groups
+        let gestures = groups.flatMap(\.gestures)
+        let shown = gestures.first { $0.id == (hovered ?? selected) } ?? gestures[0]
         HubPage {
-            ForEach(GestureGroup.all(shortcut: settings.shortcut, opensWithSwipe: settings.opensWithSwipe, showsPill: settings.showsPill)) {
-                group in
-                VStack(alignment: .leading, spacing: 0) {
-                    SectionHeader(group.title)
-                    LazyVGrid(columns: columns, alignment: .leading, spacing: Space.m) {
-                        ForEach(group.gestures) { GestureCard(gesture: $0) }
-                    }
+            PageHeader("Gestures", subtitle: "Every swipe, tap and key. Hover one to see it.") {
+                Button("Show Welcome Again", action: showWelcome).buttonStyle(.pill(.ghost))
+            }
+            .pageEntrance(0)
+            HStack(alignment: .top, spacing: Space.l) {
+                list(groups, gestures: gestures)
+                    .frame(width: Metrics.Hub.gestureListWidth)
+                    .pageEntrance(1)
+                VStack(spacing: Space.m) {
+                    stageCard(shown)
+                    keysCard
+                }
+                .frame(maxWidth: .infinity)
+                .pageEntrance(2)
+            }
+        }
+    }
+
+    private func list(_ groups: [GestureGroup], gestures: [HubGesture]) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ForEach(groups) { group in
+                Text(group.title)
+                    .textRole(.label)
+                    .foregroundStyle(Palette.Ink.tertiary)
+                    .padding(.leading, 8)
+                    .padding(.top, group.id == groups.first?.id ? 0 : 10)
+                    .padding(.bottom, 4)
+                    .accessibilityAddTraits(.isHeader)
+                ForEach(group.gestures) { gesture in
+                    GestureRow(
+                        gesture: gesture, isSelected: gesture.id == selected, isFocused: isListFocused,
+                        select: {
+                            selected = gesture.id
+                            replay += 1
+                        },
+                        hover: { hovered = $0 ? gesture.id : (hovered == gesture.id ? nil : hovered) })
                 }
             }
-            VStack(alignment: .leading, spacing: 0) {
-                SectionHeader("Keys")
-                Grid(alignment: .leadingFirstTextBaseline, horizontalSpacing: Space.xl, verticalSpacing: Space.m) {
-                    ForEach(KeyReference.all) { reference in
-                        GridRow {
-                            HStack(spacing: 6) {
-                                ForEach(Array(reference.keys.enumerated()), id: \.offset) { _, keys in KeyCombination(keys) }
-                            }
-                            Text(reference.effect)
-                                .textRole(.callout)
-                                .foregroundStyle(Palette.Ink.secondary)
+        }
+        .focusable()
+        .focused($isListFocused)
+        .focusEffectDisabled()
+        .onMoveCommand { direction in
+            guard let index = gestures.firstIndex(where: { $0.id == selected }) else { return }
+            switch direction {
+            case .up where index > 0: selected = gestures[index - 1].id
+            case .down where index < gestures.count - 1: selected = gestures[index + 1].id
+            default: return
+            }
+            hovered = nil
+        }
+        .onKeyPress(.space) {
+            replay += 1
+            return .handled
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Gestures")
+    }
+
+    private func stageCard(_ gesture: HubGesture) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ZStack {
+                GestureStage(gesture: gesture.demo, isPlaying: activeState == .key)
+                    .id("\(gesture.demo.rawValue)-\(replay)")
+                    .transition(.opacity)
+            }
+            .frame(height: Metrics.Hub.gestureStageHeight)
+            .frame(maxWidth: .infinity)
+            .clipShape(UnevenRoundedRectangle(topLeadingRadius: Radius.card - 3, topTrailingRadius: Radius.card - 3, style: .continuous))
+            .padding(3)
+            .animation(.easeInOut(duration: 0.2), value: gesture.demo)
+            VStack(alignment: .leading, spacing: Space.s) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(gesture.title)
+                        .displayRole(.card)
+                        .foregroundStyle(Palette.Ink.primary)
+                    Spacer(minLength: Space.s)
+                    trailing(gesture)
+                }
+                Text(gesture.detail)
+                    .textRole(.callout)
+                    .foregroundStyle(Palette.Ink.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(.horizontal, Space.l)
+            .padding(.top, Space.s)
+            .padding(.bottom, Space.l)
+        }
+        .cardSurface()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(gesture.spokenDescription)
+    }
+
+    @ViewBuilder
+    private func trailing(_ gesture: HubGesture) -> some View {
+        if gesture.isTurnedOff {
+            Text("Turned off in Settings").textRole(.caption).foregroundStyle(Palette.Ink.tertiary)
+        } else if let note = gesture.note {
+            Text(note)
+                .font(.system(size: 10.5, weight: .semibold))
+                .foregroundStyle(Palette.Signal.accentText)
+                .padding(.horizontal, 7)
+                .frame(height: 18)
+                .background(Capsule(style: .continuous).fill(Palette.Signal.accentWash))
+        } else {
+            HStack(spacing: 6) {
+                ForEach(Array(gesture.keys.enumerated()), id: \.offset) { _, keys in
+                    KeyCombination(keys)
+                }
+            }
+        }
+    }
+
+    private var keysCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Keys")
+                .textRole(.sectionTitle)
+                .foregroundStyle(Palette.Ink.secondary)
+                .accessibilityAddTraits(.isHeader)
+            VStack(spacing: 0) {
+                ForEach(Array(KeyReference.all.enumerated()), id: \.element.id) { index, reference in
+                    HStack(spacing: Space.m) {
+                        Text(reference.effect)
+                            .font(.system(size: 12))
+                            .foregroundStyle(Palette.Ink.primary)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Spacer(minLength: Space.s)
+                        HStack(spacing: 6) {
+                            ForEach(Array(reference.keys.enumerated()), id: \.offset) { _, keys in KeyCombination(keys) }
                         }
-                        .accessibilityElement(children: .combine)
                     }
+                    .padding(.vertical, 6)
+                    .overlay(alignment: .top) {
+                        if index > 0 { Rectangle().fill(Palette.Line.hairline).frame(height: 0.5) }
+                    }
+                    .accessibilityElement(children: .combine)
                 }
             }
         }
-        .toolbar {
-            ToolbarItem {
-                Button("Show Welcome Again", action: showWelcome)
-            }
-        }
+        .padding(Space.l)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .cardSurface()
     }
 }

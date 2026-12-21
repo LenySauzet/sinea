@@ -11,6 +11,7 @@ struct Banner: View {
     let mood: Mood
     let headline: String
     let message: String
+    var chips: [String] = []
     var action: Action?
     var dismiss: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -29,6 +30,21 @@ struct Banner: View {
                     .textRole(.body)
                     .foregroundStyle(.white.opacity(0.78))
                     .fixedSize(horizontal: false, vertical: true)
+                if !chips.isEmpty {
+                    HStack(spacing: 6) {
+                        ForEach(chips, id: \.self) { chip in
+                            Text(chip)
+                                .font(.system(size: 11.5, weight: .medium))
+                                .foregroundStyle(.white.opacity(0.88))
+                                .lineLimit(1)
+                                .padding(.horizontal, 9)
+                                .frame(height: 22)
+                                .background(Capsule(style: .continuous).fill(.white.opacity(0.12)))
+                                .overlay(Capsule(style: .continuous).strokeBorder(.white.opacity(0.14), lineWidth: 0.5))
+                        }
+                    }
+                    .padding(.top, 2)
+                }
                 if let action {
                     Button(action.title, action: action.perform)
                         .buttonStyle(.pill(.onArt, size: .small))
@@ -36,6 +52,7 @@ struct Banner: View {
                 }
             }
             .padding(Space.xl)
+            .padding(.trailing, Space.xxl)
         }
         .frame(height: Self.height)
         .clipShape(shape)

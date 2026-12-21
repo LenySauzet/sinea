@@ -7,19 +7,15 @@ struct PermissionRow<Trailing: View>: View {
     @ViewBuilder let trailing: Trailing
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            StatusSymbol(status: status)
-                .font(.system(size: 14))
-                .padding(.top, 1)
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                Text(detail)
-                    .font(.system(size: 11))
-                    .foregroundStyle(Palette.Ink.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+        SettingsRow {
+            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                StatusSymbol(status: status).font(.system(size: 13))
+                SettingsLabel(title: title, detail: detail)
             }
-            Spacer(minLength: Space.m)
+        } trailing: {
             trailing
+                .font(.system(size: 12))
+                .foregroundStyle(Palette.Ink.secondary)
         }
     }
 }

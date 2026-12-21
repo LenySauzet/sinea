@@ -17,12 +17,11 @@ struct SettingsView: View {
             ForEach(SettingsTab.allCases) { tab in
                 Tab(tab.title, systemImage: tab.symbol, value: tab) {
                     pane(tab)
-                        .formStyle(.grouped)
-                        .frame(width: Metrics.SettingsWindow.width)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         }
+        .containerBackground(Palette.Surface.base, for: .window)
         .windowAppearance(settings.appearance)
         .onAppear { NSApp.activate() }
     }

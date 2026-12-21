@@ -5,13 +5,13 @@ struct HubPage<Content: View>: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: Metrics.Hub.sectionGap) {
+            VStack(alignment: .leading, spacing: Metrics.Hub.blockGap) {
                 content
             }
-            .frame(maxWidth: Metrics.Hub.contentMaxWidth, alignment: .leading)
-            .padding(Metrics.Hub.contentInset)
+            .frame(maxWidth: Metrics.Hub.pageMaxWidth, alignment: .leading)
+            .padding(Metrics.Hub.pagePadding)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .background(Palette.Surface.canvas)
+        .scrollIndicators(.automatic)
     }
 }

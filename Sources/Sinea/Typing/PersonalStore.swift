@@ -42,6 +42,10 @@ final class PersonalStore {
         }
     }
 
+    func restore(_ snapshot: PersonalModel) {
+        change { $0 = snapshot }
+    }
+
     func erase() {
         stored.erase()
         publishWords()

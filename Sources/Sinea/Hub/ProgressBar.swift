@@ -6,13 +6,13 @@ struct ProgressBar: View {
     var body: some View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
-                RoundedRectangle(cornerRadius: Radius.grid, style: .continuous).fill(Palette.Activity.levels[0])
-                RoundedRectangle(cornerRadius: Radius.grid, style: .continuous)
-                    .fill(Palette.Ink.primary)
-                    .frame(width: geometry.size.width * min(max(fraction, 0), 1))
+                Capsule(style: .continuous).fill(Palette.Activity.levels[0])
+                Capsule(style: .continuous)
+                    .fill(Palette.Signal.accent)
+                    .frame(width: max(geometry.size.width * min(max(fraction, 0), 1), fraction > 0 ? 6 : 0))
             }
         }
-        .frame(height: 4)
+        .frame(height: 6)
         .accessibilityHidden(true)
     }
 }

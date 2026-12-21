@@ -2,12 +2,18 @@ import SineaCore
 import SwiftUI
 
 struct TextShortcutsSection: View {
+    static let bannerID = "shortcuts-intro"
+
+    @Bindable var model: HubModel
     @Bindable var settings: SettingsStore
     @State private var query = ""
     @State private var draft: TextShortcutDraft?
     @State private var selection = Set<String>()
     @State private var confirmation: DestructiveConfirmation?
     @FocusState private var isSearchFocused: Bool
+    @FocusState private var isListFocused: Bool
+    @Environment(ToastHost.self) private var toasts: ToastHost?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var shown: [TextShortcut] {
         let query = query.trimmingCharacters(in: .whitespaces)
@@ -19,78 +25,144 @@ struct TextShortcutsSection: View {
 
     var body: some View {
         let shown = shown
-        Group {
-            if settings.textShortcuts.isEmpty {
-                ContentUnavailableView {
-                    Text("No shortcuts yet").textRole(.title).foregroundStyle(Palette.Ink.primary)
-                } description: {
-                    Text("Trace or type a short word and Sinea replaces it with longer text, like an address or a signature.")
-                } actions: {
-                    Button("Add Shortcut") { draft = TextShortcutDraft() }.buttonStyle(.borderedProminent)
+        HubPage {
+            PageHeader("Text Shortcuts", subtitle: "Trace or type a short word, and Sinea replaces it when you send.") {
+                Button {
+                    draft = TextShortcutDraft()
+                } label: {
+                    Label("Add Shortcut", systemImage: "plus")
                 }
-            } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    if shown.isEmpty {
-                        ContentUnavailableView.search(text: query).frame(maxHeight: .infinity)
-                    } else {
-                        List(selection: $selection) {
-                            ForEach(shown) { shortcut in
-                                TextShortcutRow(shortcut: shortcut) {
-                                    draft = TextShortcutDraft(editing: shortcut)
-                                } remove: {
-                                    settings.removeTextShortcut(shortcut)
-                                }
-                                .tag(shortcut.trigger)
-                                .contextMenu {
-                                    Button("Edit…") { draft = TextShortcutDraft(editing: shortcut) }
-                                    Button("Copy Text") {
-                                        NSPasteboard.general.replaceContents(with: shortcut.expansion)
-                                    }
-                                    Divider()
-                                    Button("Remove") { settings.removeTextShortcut(shortcut) }
-                                }
-                            }
-                        }
-                        .listStyle(.plain)
-                        .scrollContentBackground(.hidden)
-                        .environment(\.defaultMinListRowHeight, 44)
-                        .onDeleteCommand(perform: removeSelection)
-                    }
-                    Text("Trace or type the shortcut, and Sinea replaces it when you send.")
-                        .textRole(.caption)
-                        .foregroundStyle(Palette.Ink.tertiary)
-                        .padding(.top, Space.l)
-                        .padding(.horizontal, Space.s)
-                }
-                .padding(Metrics.Hub.contentInset)
-                .frame(maxWidth: Metrics.Hub.contentMaxWidth + Metrics.Hub.contentInset.leading * 2, alignment: .leading)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                .buttonStyle(.pill(.primary))
             }
+            .pageEntrance(0)
+            if !model.isDismissed(Self.bannerID) {
+                Banner(
+                    mood: HubSection.textShortcuts.mood, headline: "Short words, *long texts.*",
+                    message: "An address, a signature, a link you paste all day: give it a shortcut and trace that instead.",
+                    chips: ["addr → 12 rue des Lilas", "sig → your signature"]
+                ) {
+                    model.dismiss(Self.bannerID)
+                }
+                .pageEntrance(1)
+            }
+            if !settings.textShortcuts.isEmpty {
+                HStack {
+                    Text(DisplayFormat.counted(settings.textShortcuts.count, "shortcut", "shortcuts"))
+                        .textRole(.callout)
+                        .foregroundStyle(Palette.Ink.secondary)
+                    Spacer()
+                    SearchField(prompt: "Search shortcuts", text: $query, isFocused: $isSearchFocused)
+                }
+                .pageEntrance(2)
+            }
+            listCard(shown).pageEntrance(3)
         }
-        .background(Palette.Surface.canvas)
-        .searchable(text: $query, placement: .toolbar, prompt: "Search")
-        .searchFocused($isSearchFocused)
         .hubShortcut("f") { isSearchFocused = true }
-        .toolbar {
-            ToolbarItem {
-                Button("Add Shortcut", systemImage: "plus") { draft = TextShortcutDraft() }
-            }
-        }
         .sheet(item: $draft) { draft in
             TextShortcutEditor(draft: draft, settings: settings)
         }
         .destructiveConfirmation($confirmation)
     }
 
-    private func removeSelection() {
-        let removed = settings.textShortcuts.filter { selection.contains($0.trigger) }
-        guard removed.count > 1 else { return removed.forEach(settings.removeTextShortcut) }
+    private func listCard(_ shortcuts: [TextShortcut]) -> some View {
+        LazyVStack(spacing: 2) {
+            if shortcuts.isEmpty {
+                emptyState
+            }
+            ForEach(shortcuts) { shortcut in
+                let isSelected = selection.contains(shortcut.trigger)
+                TextShortcutRow(
+                    shortcut: shortcut, isSelected: isSelected, isFocused: isListFocused && isSelected && selection.count == 1,
+                    copy: { copy(shortcut) }, edit: { draft = TextShortcutDraft(editing: shortcut) }, remove: { remove([shortcut]) }
+                )
+                .onTapGesture(count: 2) { draft = TextShortcutDraft(editing: shortcut) }
+                .onTapGesture { select(shortcut.trigger) }
+                .contextMenu {
+                    Button("Edit…") { draft = TextShortcutDraft(editing: shortcut) }
+                    Button("Copy Text") { copy(shortcut) }
+                    Divider()
+                    Button("Remove") { remove(selection.contains(shortcut.trigger) ? selected : [shortcut]) }
+                }
+            }
+        }
+        .animation(Motion.adaptive(Motion.resort, reduceMotion: reduceMotion), value: shortcuts)
+        .padding(6)
+        .focusable()
+        .focused($isListFocused)
+        .focusEffectDisabled()
+        .onMoveCommand { move($0, in: shortcuts) }
+        .onDeleteCommand { if !selected.isEmpty { remove(selected) } }
+        .cardSurface()
+    }
+
+    private var selected: [TextShortcut] {
+        settings.textShortcuts.filter { selection.contains($0.trigger) }
+    }
+
+    @ViewBuilder
+    private var emptyState: some View {
+        VStack(spacing: Space.s) {
+            if settings.textShortcuts.isEmpty {
+                Text("No shortcuts yet").textRole(.headline).foregroundStyle(Palette.Ink.primary)
+                Text("Add one with a short word, like “addr”, and the text it stands for.")
+                    .textRole(.callout)
+                    .foregroundStyle(Palette.Ink.secondary)
+            } else {
+                Text("No shortcuts match “\(query.trimmingCharacters(in: .whitespaces))”")
+                    .textRole(.headline)
+                    .foregroundStyle(Palette.Ink.primary)
+                Text("Search looks in shortcuts and in their text.").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 36)
+    }
+
+    private func select(_ trigger: String) {
+        isListFocused = true
+        if NSEvent.modifierFlags.contains(.command) {
+            if selection.contains(trigger) { selection.remove(trigger) } else { selection.insert(trigger) }
+        } else {
+            selection = [trigger]
+        }
+    }
+
+    private func move(_ direction: MoveCommandDirection, in shortcuts: [TextShortcut]) {
+        guard !shortcuts.isEmpty, direction == .up || direction == .down else { return }
+        let current = shortcuts.firstIndex { selection.contains($0.trigger) }
+        let next: Int
+        switch (current, direction) {
+        case (nil, .up): next = shortcuts.count - 1
+        case (nil, _): next = 0
+        case (let index?, .up): next = max(index - 1, 0)
+        case (let index?, _): next = min(index + 1, shortcuts.count - 1)
+        }
+        selection = [shortcuts[next].trigger]
+    }
+
+    private func copy(_ shortcut: TextShortcut) {
+        NSPasteboard.general.replaceContents(with: shortcut.expansion)
+        toasts?.show(Toast("Copied “\(shortcut.trigger)”"))
+    }
+
+    private func remove(_ removed: [TextShortcut]) {
+        guard removed.count > 1 else { return perform(removing: removed) }
         confirmation = DestructiveConfirmation(
             title: "Remove \(DisplayFormat.counted(removed.count, "shortcut", "shortcuts"))?",
             message: "Sinea will no longer replace them when you send.", verb: "Remove"
-        ) {
-            removed.forEach(settings.removeTextShortcut)
-            selection = []
-        }
+        ) { perform(removing: removed) }
+    }
+
+    private func perform(removing removed: [TextShortcut]) {
+        removed.forEach(settings.removeTextShortcut)
+        selection.subtract(removed.map(\.trigger))
+        let name = removed.count == 1 ? "“\(removed[0].trigger)”" : DisplayFormat.counted(removed.count, "shortcut", "shortcuts")
+        toasts?.show(
+            Toast(
+                "Removed \(name)", symbol: "trash.circle.fill",
+                action: Toast.Action(title: "Undo") { [settings] in
+                    for shortcut in removed { settings.addTextShortcut(trigger: shortcut.trigger, expansion: shortcut.expansion) }
+                }))
     }
 }

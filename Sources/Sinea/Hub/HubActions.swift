@@ -5,4 +5,5 @@ struct HubActions {
     var showWelcome: () -> Void = {}
     var isPracticing: () -> Bool = { false }
     var loadPractice: () async -> PracticeProgress = { PracticeProgress(total: 0, records: []) }
+    var status: (_ openSettings: @escaping () -> Void) -> AppMenu.Status? = { _ in nil }
 }

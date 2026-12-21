@@ -3,38 +3,43 @@ import SwiftUI
 
 struct TextShortcutRow: View {
     let shortcut: TextShortcut
+    var isSelected = false
+    var isFocused = false
+    let copy: () -> Void
     let edit: () -> Void
     let remove: () -> Void
-    @State private var isHovered = false
 
     var body: some View {
-        HStack(spacing: Space.m) {
-            KeyChip(shortcut.trigger, role: .literal)
-            Image(systemName: "arrow.right")
-                .font(.system(size: 11))
-                .foregroundStyle(Palette.Ink.tertiary)
-                .accessibilityHidden(true)
-            Text(shortcut.expansion.split(whereSeparator: \.isNewline).first.map(String.init) ?? "")
-                .textRole(.body)
-                .foregroundStyle(Palette.Ink.secondary)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: Space.xs) {
-                Button("Edit", action: edit)
-                Button("Remove", action: remove)
+        RevealRow(isSelected: isSelected, isFocused: isFocused) {
+            HStack(spacing: Space.m) {
+                KeyChip(shortcut.trigger, role: .literal)
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Palette.Ink.tertiary)
+                Text(shortcut.expansion.split(whereSeparator: \.isNewline).first.map(String.init) ?? "")
+                    .font(.system(size: 13))
+                    .foregroundStyle(Palette.Ink.primary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
             }
-            .controlSize(.small)
-            .opacity(isHovered ? 1 : 0)
-            .accessibilityHidden(!isHovered)
+        } actions: {
+            CopyButton(shortcut.expansion, name: shortcut.trigger)
+            Button(action: edit) {
+                Image(systemName: "pencil")
+            }
+            .buttonStyle(.icon())
+            .richTooltip("Edit")
+            .accessibilityLabel("Edit")
+            Button("Remove", action: remove)
+                .buttonStyle(.pill(.ghost, size: .small))
+        } values: {
+            EmptyView()
         }
-        .frame(minHeight: 40)
-        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
-        .contentShape(Rectangle())
-        .onHover { isHovered = $0 }
-        .animation(isHovered ? Motion.hoverIn : Motion.hoverOut, value: isHovered)
+        .frame(minHeight: 44)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(shortcut.trigger), replaced with \(shortcut.expansion)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
+        .accessibilityAction(named: "Copy Text", copy)
         .accessibilityAction(named: "Edit", edit)
         .accessibilityAction(named: "Remove", remove)
     }

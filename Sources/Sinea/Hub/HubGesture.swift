@@ -1,12 +1,13 @@
 struct HubGesture: Identifiable {
     let title: String
     let detail: String
-    let motion: GestureMotion
+    let demo: GestureDemo
+    let symbol: String
     var keys: [[String]] = []
     var note: String?
     var isTurnedOff = false
 
-    var id: String { title }
+    var id: GestureDemo { demo }
 
     var spokenDescription: String {
         let keys = keys.map { $0.map(KeyCombination.spokenName).joined(separator: " ") }

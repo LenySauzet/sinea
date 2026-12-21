@@ -13,27 +13,88 @@ struct PrivacySettings: View {
     @State private var exportFailed = false
 
     var body: some View {
-        Form {
-            Section {
-                HStack(spacing: Space.m) {
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 15))
-                        .foregroundStyle(Palette.Ink.secondary)
-                        .frame(width: 30, height: 30)
-                        .background(Circle().fill(Palette.Surface.raised))
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Everything stays on this Mac").fontWeight(.medium)
-                        Text("Sinea never connects to the internet. Cleanup runs on Apple Intelligence, on this Mac.")
-                            .font(.system(size: 11))
-                            .foregroundStyle(Palette.Ink.secondary)
-                            .fixedSize(horizontal: false, vertical: true)
+        SettingsPane {
+            SettingsGroup {
+                SettingsRow {
+                    HStack(spacing: Space.m) {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 14))
+                            .foregroundStyle(Palette.Signal.accentText)
+                            .frame(width: 30, height: 30)
+                            .background(Circle().fill(Palette.Signal.accentWash))
+                            .accessibilityHidden(true)
+                        SettingsLabel(
+                            title: "Everything stays on this Mac",
+                            detail: "Sinea never connects to the internet. Cleanup runs on Apple Intelligence, on this Mac.")
                     }
+                } trailing: {
+                    EmptyView()
                 }
-                .accessibilityElement(children: .combine)
             }
-            storedSection
-            eraseSection
+            SettingsGroup("Stored on this Mac") {
+                SettingsToggle(
+                    "Keep traces and sent texts",
+                    detail: "Used for your progress and to learn how you trace. When off, Sinea keeps only daily totals.",
+                    isOn: $settings.learnsFromWriting)
+                sizeRow(.traces, value: (bytes[.traces] ?? 0).dataSize())
+                sizeRow(.sentTexts, value: (bytes[.sentTexts] ?? 0).dataSize())
+                sizeRow(.learning, value: DisplayFormat.words(data.learnedWords))
+                sizeRow(.practice, value: DisplayFormat.counted(practiceSentences, "sentence", "sentences"))
+                sizeRow(.history, value: "\(history.entries.count) of \(HistoryStore.limit)")
+            } footer: {
+                HStack(spacing: Space.s) {
+                    Spacer()
+                    Button("Show in Finder", action: showInFinder)
+                    Button("Export…", action: export)
+                }
+                .buttonStyle(.pill(.ghost, size: .small))
+            }
+            SettingsGroup("Erase") {
+                eraseRow(.statistics, button: "Erase…") {
+                    DestructiveConfirmation(
+                        title: "Erase statistics and activity?",
+                        message:
+                            "Your accuracy, speed, activity grid and milestones start over. Traces and words are kept. This can’t be undone.",
+                        verb: "Erase"
+                    ) { erase([.statistics], done: "Statistics erased") }
+                }
+                SettingsRow("Traces, sentences and sent texts") {
+                    Button("Erase…") {
+                        confirmation = DestructiveConfirmation(
+                            title: "Erase traces, sentences and sent texts?",
+                            message: Self.eraseTracesMessage(traces: bytes[.traces] ?? 0, sentTexts: bytes[.sentTexts] ?? 0),
+                            verb: "Erase"
+                        ) { erase([.traces, .sentTexts], done: "Traces erased") }
+                    }
+                    .buttonStyle(.pill(.ghost, size: .small))
+                    .disabled(stored.isDisjoint(with: [.traces, .sentTexts]))
+                }
+                eraseRow(.learning, button: "Forget…") {
+                    DestructiveConfirmation(
+                        title: "Forget \(DisplayFormat.counted(data.learnedWords, "learned word", "learned words"))?",
+                        message: "Words you added yourself are kept. Sinea will learn again as you write.",
+                        verb: "Forget"
+                    ) { erase([.learning], done: "Learned words forgotten") }
+                }
+                eraseRow(.history, button: "Clear…") {
+                    DestructiveConfirmation(
+                        title: "Clear recent texts?", message: "The texts under Insert Again will be removed.", verb: "Clear"
+                    ) { erase([.history], done: "Recent texts cleared") }
+                }
+                SettingsRow("Everything, including settings") {
+                    Button {
+                        confirmation = DestructiveConfirmation(
+                            title: "Erase everything and reset Sinea?",
+                            message:
+                                "All data and settings are deleted and Sinea quits. Permissions stay in System Settings until you remove them there.",
+                            verb: "Erase All",
+                            perform: eraseEverything)
+                    } label: {
+                        Text("Erase All…").foregroundStyle(Palette.Signal.critical)
+                    }
+                    .buttonStyle(.pill(.ghost, size: .small))
+                }
+            }
         }
         .task { await measure() }
         .destructiveConfirmation($confirmation)
@@ -42,85 +103,16 @@ struct PrivacySettings: View {
         }
     }
 
-    private var storedSection: some View {
-        Section {
-            Toggle(isOn: $settings.learnsFromWriting) {
-                Text("Keep traces and sent texts")
-                Text("Used for your progress and to learn how you trace. When off, Sinea keeps only daily totals.")
-            }
-            sizeRow(.traces, value: (bytes[.traces] ?? 0).dataSize())
-            sizeRow(.sentTexts, value: (bytes[.sentTexts] ?? 0).dataSize())
-            sizeRow(.learning, value: DisplayFormat.words(data.learnedWords))
-            sizeRow(.practice, value: DisplayFormat.counted(practiceSentences, "sentence", "sentences"))
-            sizeRow(.history, value: "\(history.entries.count) of \(HistoryStore.limit)")
-        } header: {
-            Text("Stored on this Mac")
-        } footer: {
-            HStack {
-                Spacer()
-                Button("Show in Finder", action: showInFinder)
-                Button("Export…", action: export)
-            }
-            .controlSize(.small)
-        }
-    }
-
-    private var eraseSection: some View {
-        Section("Erase") {
-            eraseRow(.statistics, button: "Erase…") {
-                DestructiveConfirmation(
-                    title: "Erase statistics and activity?",
-                    message:
-                        "Your accuracy, speed, activity grid and milestones start over. Traces and words are kept. This can’t be undone.",
-                    verb: "Erase"
-                ) { erase([.statistics], done: "Statistics erased") }
-            }
-            LabeledContent("Traces, sentences and sent texts") {
-                Button("Erase…") {
-                    confirmation = DestructiveConfirmation(
-                        title: "Erase traces, sentences and sent texts?",
-                        message: Self.eraseTracesMessage(traces: bytes[.traces] ?? 0, sentTexts: bytes[.sentTexts] ?? 0),
-                        verb: "Erase"
-                    ) { erase([.traces, .sentTexts], done: "Traces erased") }
-                }
-                .disabled(stored.isDisjoint(with: [.traces, .sentTexts]))
-            }
-            eraseRow(.learning, button: "Forget…") {
-                DestructiveConfirmation(
-                    title: "Forget \(DisplayFormat.counted(data.learnedWords, "learned word", "learned words"))?",
-                    message: "Words you added yourself are kept. Sinea will learn again as you write.",
-                    verb: "Forget"
-                ) { erase([.learning], done: "Learned words forgotten") }
-            }
-            eraseRow(.history, button: "Clear…") {
-                DestructiveConfirmation(
-                    title: "Clear recent texts?", message: "The texts under Insert Again will be removed.", verb: "Clear"
-                ) { erase([.history], done: "Recent texts cleared") }
-            }
-            LabeledContent("Everything, including settings") {
-                Button {
-                    confirmation = DestructiveConfirmation(
-                        title: "Erase everything and reset Sinea?",
-                        message:
-                            "All data and settings are deleted and Sinea quits. Permissions stay in System Settings until you remove them there.",
-                        verb: "Erase All",
-                        perform: eraseEverything)
-                } label: {
-                    Text("Erase All…").foregroundStyle(Palette.Signal.critical)
-                }
-            }
-        }
-    }
-
     private func sizeRow(_ category: DataCategory, value: String) -> some View {
-        LabeledContent(category.title) {
-            Text(value).foregroundStyle(Palette.Ink.secondary).monospacedDigit()
+        SettingsRow(category.title) {
+            Text(value).font(.system(size: 12.5)).foregroundStyle(Palette.Ink.secondary).monospacedDigit()
         }
     }
 
     private func eraseRow(_ category: DataCategory, button: String, confirm: @escaping () -> DestructiveConfirmation) -> some View {
-        LabeledContent(category.title) {
+        SettingsRow(category.title) {
             Button(button) { confirmation = confirm() }
+                .buttonStyle(.pill(.ghost, size: .small))
                 .disabled(!stored.contains(category))
         }
     }

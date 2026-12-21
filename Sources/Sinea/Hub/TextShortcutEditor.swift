@@ -9,7 +9,7 @@ struct TextShortcutEditor: View {
         let problem = draft.problem(among: settings.textShortcuts)
         VStack(alignment: .leading, spacing: Space.l) {
             Text(draft.original == nil ? "New Text Shortcut" : "Edit Text Shortcut")
-                .textRole(.headline)
+                .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Palette.Ink.primary)
             VStack(alignment: .leading, spacing: Space.xs) {
                 Text("Shortcut").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
@@ -50,16 +50,18 @@ struct TextShortcutEditor: View {
                 Spacer()
                 Button("Cancel", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
+                    .buttonStyle(.pill(.quiet))
                 Button(draft.original == nil ? "Add Shortcut" : "Save") {
                     draft.save(into: settings)
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(.pill(.primary))
                 .disabled(!draft.canSave(among: settings.textShortcuts))
             }
         }
         .padding(Space.xl)
-        .frame(width: 400)
+        .frame(width: 420)
+        .background(Palette.Surface.panel)
     }
 }

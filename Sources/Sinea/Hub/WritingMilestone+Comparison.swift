@@ -11,4 +11,15 @@ extension WritingMilestone {
         case .novels(let count): "about the length of \(count) novels"
         }
     }
+
+    var shortComparison: String {
+        switch self {
+        case .bookPages: "About three book pages."
+        case .magazineArticle: "A long magazine article."
+        case .shortStory: "About a short story."
+        case .shortNovel: "About a short novel."
+        case .novels(1): "About a whole novel."
+        case .novels(let count): "About \(count) novels."
+        }
+    }
 }

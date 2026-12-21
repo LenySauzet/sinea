@@ -14,23 +14,24 @@ struct AboutSettings: View {
     }
 
     var body: some View {
-        Form {
-            Section {
+        SettingsPane {
+            SettingsGroup {
                 VStack(spacing: Space.s) {
                     Image(nsImage: NSApp.applicationIconImage)
                         .resizable()
                         .frame(width: 96, height: 96)
                         .accessibilityHidden(true)
-                    Text("Sinea").displayRole(.wordmark)
+                    Text("Sinea").displayRole(.wordmark).foregroundStyle(Palette.Ink.primary)
                     Text(version).textRole(.caption).foregroundStyle(Palette.Ink.secondary).textSelection(.enabled)
-                    Text("Write by swiping on your trackpad.").foregroundStyle(Palette.Ink.secondary)
+                    Text("Write by swiping on your trackpad.").font(.system(size: 13)).foregroundStyle(Palette.Ink.secondary)
                     Button("Sinea Help", action: openHelp)
+                        .buttonStyle(.pill(.ghost, size: .small))
                         .padding(.top, Space.s)
                 }
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, Space.l)
+                .padding(.vertical, Space.xl)
             }
-            Section("Acknowledgements") {
+            SettingsGroup("Acknowledgements") {
                 credit(
                     "Tatoeba", url: "https://tatoeba.org",
                     detail: "French sentences for whole-sentence tracing, by the Tatoeba contributors. CC BY 2.0 FR.")
@@ -40,8 +41,11 @@ struct AboutSettings: View {
                 credit(
                     "FrequencyWords", url: "https://github.com/hermitdave/FrequencyWords",
                     detail: "English and French word lists, by Hermit Dave. CC BY-SA 4.0.")
+                credit(
+                    "Instrument Serif", url: "https://github.com/Instrument/instrument-serif",
+                    detail: "Display typeface, by Instrument. SIL Open Font License 1.1.")
             }
-            Section {
+            SettingsGroup {
                 credit(
                     "Licence", url: "https://polyformproject.org/licenses/noncommercial/1.0.0",
                     detail: "PolyForm Noncommercial 1.0.0. Word lists keep their own licence.")
@@ -55,14 +59,15 @@ struct AboutSettings: View {
     }
 
     private func credit(_ title: String, url: String, detail: String) -> some View {
-        LabeledContent {
+        SettingsRow(title, detail: detail) {
             if let link = URL(string: url) {
-                Link(destination: link) { Image(systemName: "arrow.up.right.square") }
-                    .accessibilityLabel("Open \(title) website")
+                Link(destination: link) {
+                    Image(systemName: "arrow.up.right")
+                }
+                .buttonStyle(.icon())
+                .richTooltip("Open website")
+                .accessibilityLabel("Open \(title) website")
             }
-        } label: {
-            Text(title)
-            Text(detail)
         }
     }
 }

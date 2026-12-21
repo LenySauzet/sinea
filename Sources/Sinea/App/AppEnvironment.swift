@@ -99,6 +99,10 @@ final class AppEnvironment {
     }
 
     func menuItems(surface: AppMenu.Surface, openSettings: @escaping () -> Void) -> [MenuItem] {
+        menu(surface: surface, openSettings: openSettings).items
+    }
+
+    private func menu(surface: AppMenu.Surface, openSettings: @escaping () -> Void) -> AppMenu {
         let showSettings: (SettingsTab?) -> Void = { SettingsTab.open($0, with: openSettings) }
         let actions = AppMenu.Actions(
             toggleWidget: { [overlay] in overlay.toggle() },
@@ -119,7 +123,7 @@ final class AppEnvironment {
             gestures: { [unowned self] in openHub(.gestures) },
             help: { [unowned self] in openHub(.gestures) }
         )
-        return AppMenu(state: menuState, actions: actions, surface: surface).items
+        return AppMenu(state: menuState, actions: actions, surface: surface)
     }
 
     func eraseEverything() {
@@ -141,7 +145,8 @@ final class AppEnvironment {
             exportRecordings: { [overlay] in overlay.exportRecordings() },
             showWelcome: { [unowned self] in showWelcome() },
             isPracticing: { [overlay] in overlay.isRecordingPhrases },
-            loadPractice: { [phrases] in await PracticeProgress.load(from: phrases, prompts: TypingSession.promptsURL(for: .french)) }
+            loadPractice: { [phrases] in await PracticeProgress.load(from: phrases, prompts: TypingSession.promptsURL(for: .french)) },
+            status: { [unowned self] openSettings in menu(surface: .menuBar, openSettings: openSettings).status }
         )
     }
 

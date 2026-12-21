@@ -12,11 +12,11 @@ struct ProgressSummaryTests {
         return log
     }
 
-    @Test func aFreshInstallHasNoHistoryAndNoFacts() {
+    @Test func aFreshInstallHasNoHistoryAndNoFigures() {
         let summary = ProgressSummary(log: ActivityLog(), range: .month, today: today)
         #expect(!summary.hasHistory)
         #expect(summary.firstTryRate == nil)
-        #expect(summary.facts.isEmpty)
+        #expect(summary.figures.map { $0.figure($0.value) } == ["–", "0", "–"])
     }
 
     @Test func statesTheRateWithItsBasisAndTheTrendAgainstThePreviousWindow() {
@@ -27,13 +27,12 @@ struct ProgressSummaryTests {
             ]), range: .month, today: today)
         #expect(DisplayFormat.percent(summary.firstTryRate ?? 0) == "94%")
         #expect(summary.basis == "2,140 words in the last 30 days, up from 91% the month before.")
-        #expect(
-            summary.facts == [
-                ProgressFact(value: "33", unit: "wpm", label: "Average speed"),
-                ProgressFact(value: "2,000", label: "Words this month"),
-                ProgressFact(value: "1", unit: "of 30", label: "Days you wrote"),
-                ProgressFact(value: "40", label: "Fixes by cleanup"),
-            ])
+        let figures = summary.figures
+        #expect(figures.map { $0.figure($0.value) } == ["94", "2,000", "33"])
+        #expect(figures.map { $0.unit($0.value) } == ["%", nil, "wpm"])
+        #expect(figures.map(\.label) == ["right on the first try", "words this month", "average speed"])
+        #expect(figures[0].delta == "3 pts")
+        #expect(figures[0].basis == "Based on 2,140 words traced in the last 30 days")
     }
 
     @Test func aLowerOrEqualPreviousRateIsStatedWithoutJudgement() {
@@ -55,14 +54,21 @@ struct ProgressSummaryTests {
         let empty = ProgressSummary(log: log([(20, ActivityTotals(words: 80, tracedWords: 60))]), range: .week, today: today)
         #expect(empty.hasHistory)
         #expect(empty.firstTryRate == nil)
-        #expect(empty.facts.isEmpty)
+        #expect(empty.figures[0].figure(empty.figures[0].value) == "–")
+        #expect(empty.figures[0].delta == nil)
     }
 
     @Test func allTimeCountsFromTheFirstDay() {
         let summary = ProgressSummary(
             log: log([(9, ActivityTotals(words: 100, tracedWords: 100)), (0, ActivityTotals(words: 20))]), range: .allTime, today: today)
         #expect(summary.basis == "100 words in all.")
-        #expect(summary.facts.map(\.label) == ["Words in all", "Days you wrote"])
-        #expect(summary.facts.last?.unit == "of 10")
+        #expect(summary.figures[1].label == "words in all")
+        #expect(summary.figures[1].basis == "Written on 2 days in all")
+    }
+
+    @Test func largeWordCountsAreShownInThousands() {
+        let summary = ProgressSummary(log: log([(1, ActivityTotals(words: 12_240, tracedWords: 12_204))]), range: .month, today: today)
+        #expect(summary.figures[1].figure(summary.figures[1].value) == "12.2")
+        #expect(summary.figures[1].unit(summary.figures[1].value) == "K")
     }
 }

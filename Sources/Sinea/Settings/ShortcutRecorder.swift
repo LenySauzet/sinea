@@ -10,14 +10,8 @@ struct ShortcutRecorder: View {
     }
 
     var body: some View {
-        LabeledContent {
+        SettingsRow("Shortcut", detail: model.problem ?? "Press it in any app.", warning: model.problem != nil) {
             ShortcutField(model: model, settings: settings)
-        } label: {
-            Text("Shortcut")
-            if let problem = model.problem {
-                Label(problem, systemImage: Symbol.attention)
-                    .foregroundStyle(Palette.Signal.warning)
-            }
         }
     }
 }

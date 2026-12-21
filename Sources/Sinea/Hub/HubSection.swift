@@ -7,6 +7,12 @@ enum HubSection: String, CaseIterable, Identifiable {
     case textShortcuts
     case gestures
 
+    static let groups: [(title: String, sections: [HubSection])] = [
+        ("Writing", [.progress, .practice]),
+        ("Words", [.dictionary, .textShortcuts]),
+        ("Learn", [.gestures]),
+    ]
+
     var id: Self { self }
 
     var title: String {
@@ -29,11 +35,28 @@ enum HubSection: String, CaseIterable, Identifiable {
         }
     }
 
+    var mood: Mood {
+        switch self {
+        case .progress: .dawn
+        case .practice: .ember
+        case .dictionary, .textShortcuts: .tide
+        case .gestures: .dusk
+        }
+    }
+
     var number: Int {
         (Self.allCases.firstIndex(of: self) ?? 0) + 1
     }
 
     var keyEquivalent: KeyEquivalent {
         KeyEquivalent(Character(String(number)))
+    }
+
+    var previous: HubSection? {
+        number > 1 ? Self.allCases[number - 2] : nil
+    }
+
+    var next: HubSection? {
+        number < Self.allCases.count ? Self.allCases[number] : nil
     }
 }

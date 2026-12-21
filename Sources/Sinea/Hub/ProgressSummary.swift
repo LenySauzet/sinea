@@ -56,22 +56,26 @@ struct ProgressSummary {
         "Trace about \(Self.minimumTracedWords) words \(range.span) to see how often Sinea gets them right on the first try."
     }
 
-    var facts: [ProgressFact] {
-        var facts: [ProgressFact] = []
-        if let speed = totals.wordsPerMinute {
-            facts.append(ProgressFact(value: DisplayFormat.count(Int(speed.rounded())), unit: "wpm", label: "Average speed"))
-        }
-        if totals.words > 0 {
-            facts.append(ProgressFact(value: DisplayFormat.count(totals.words), label: range.wordsLabel))
-        }
-        if activeDays > 0 {
-            facts.append(
-                ProgressFact(value: DisplayFormat.count(activeDays), unit: "of \(DisplayFormat.count(dayCount))", label: "Days you wrote"))
-        }
-        if totals.corrections > 0 {
-            facts.append(ProgressFact(value: DisplayFormat.count(totals.corrections), label: "Fixes by cleanup"))
-        }
-        return facts
+    var rateDelta: Int? {
+        guard let rate = firstTryRate, let previousRate else { return nil }
+        let delta = DisplayFormat.percentage(rate) - DisplayFormat.percentage(previousRate)
+        return delta > 0 ? delta : nil
+    }
+
+    var figures: [ProgressFigure] {
+        [
+            ProgressFigure(
+                format: .percent, value: firstTryRate, label: "right on the first try",
+                delta: rateDelta.map { "\($0) \($0 == 1 ? "pt" : "pts")" },
+                spokenDelta: rateDelta.map { "Up \($0) \($0 == 1 ? "point" : "points") from \(range.previousSpan)" },
+                basis: firstTryRate == nil ? missingRate : "Based on \(DisplayFormat.words(totals.tracedWords)) traced \(range.span)"),
+            ProgressFigure(
+                format: .compact, value: Double(totals.words), label: range.wordsLabel.lowercased(),
+                basis: "Written on \(DisplayFormat.counted(activeDays, "day", "days")) \(range.span)"),
+            ProgressFigure(
+                format: .speed, value: totals.wordsPerMinute, label: "average speed",
+                basis: "Words per minute while writing, \(range.span)"),
+        ]
     }
 
     private static func rate(of totals: ActivityTotals) -> Double? {

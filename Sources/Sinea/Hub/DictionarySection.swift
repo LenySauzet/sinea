@@ -2,6 +2,9 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct DictionarySection: View {
+    static let bannerID = "dictionary-intro"
+
+    @Bindable var model: HubModel
     @Bindable var settings: SettingsStore
     let personal: PersonalStore
     @State private var tab = DictionaryTab.yours
@@ -12,6 +15,9 @@ struct DictionarySection: View {
     @State private var confirmation: DestructiveConfirmation?
     @FocusState private var isAddingFocused: Bool
     @FocusState private var isSearchFocused: Bool
+    @FocusState private var isListFocused: Bool
+    @Environment(ToastHost.self) private var toasts: ToastHost?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var yourWords: [DictionaryEntry] {
         DictionaryList.yourWords(settings.customWords, dates: settings.customWordDates, counts: personal.wordCounts)
@@ -21,59 +27,46 @@ struct DictionarySection: View {
         DictionaryList.learned(personal.familiarWords, counts: personal.wordCounts, excluding: settings.customWords)
     }
 
+    private var effectiveOrder: WordOrder {
+        tab == .learned && order == .added ? .name : order
+    }
+
     var body: some View {
         let yours = yourWords
         let learned = learnedWords
         let all = tab == .yours ? yours : learned
-        let shown = DictionaryList.arranged(all, matching: query, by: tab == .learned && order == .added ? .name : order)
-        VStack(alignment: .leading, spacing: 0) {
-            HStack {
-                Picker("Words", selection: $tab) {
-                    Text("Your Words  \(yours.count)").tag(DictionaryTab.yours)
-                    Text("Learned  \(learned.count)").tag(DictionaryTab.learned)
+        let shown = DictionaryList.arranged(all, matching: query, by: effectiveOrder)
+        HubPage {
+            PageHeader("Dictionary", subtitle: "Names, brands and jargon Sinea should recognise when you trace them.") {
+                moreMenu
+                Button(action: startAdding) {
+                    Label("Add Word", systemImage: "plus")
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                .fixedSize()
+                .buttonStyle(.pill(.primary))
+            }
+            .pageEntrance(0)
+            if !model.isDismissed(Self.bannerID) {
+                Banner(
+                    mood: HubSection.dictionary.mood, headline: "Teach Sinea *your words.*",
+                    message: "Add a word once, then trace it like any other. Sinea also learns the words you write often.",
+                    chips: ["Figma", "Kubernetes", "Montréal", "SwiftUI"]
+                ) {
+                    model.dismiss(Self.bannerID)
+                }
+                .pageEntrance(1)
+            }
+            HStack(spacing: Space.m) {
+                SlidingSegment(
+                    label: "Words", selection: $tab, options: [.yours, .learned], title: { $0 == .yours ? "Your Words" : "Learned" },
+                    count: { $0 == .yours ? yours.count : learned.count })
                 Spacer()
-                if !shown.isEmpty {
-                    Text((tab == .learned && order == .added ? WordOrder.name : order).caption)
-                        .textRole(.caption)
-                        .foregroundStyle(Palette.Ink.tertiary)
-                }
+                SearchField(prompt: "Search \(DisplayFormat.words(all.count))", text: $query, isFocused: $isSearchFocused)
             }
-            if shown.isEmpty && newWord == nil {
-                emptyState(hasWords: !all.isEmpty)
-            } else {
-                columnHeader.padding(.top, Space.xl)
-                list(shown)
-            }
-            Text(
-                "Names, brands, jargon: words you add can be traced like any other. Sinea also learns words you write often; find them under Learned and forget any it picked up wrong."
-            )
-            .textRole(.caption)
-            .foregroundStyle(Palette.Ink.tertiary)
-            .padding(.top, Space.l)
-            .padding(.horizontal, Space.s)
+            .pageEntrance(2)
+            listCard(shown, hasWords: !all.isEmpty)
+                .pageEntrance(3)
         }
-        .padding(Metrics.Hub.contentInset)
-        .frame(maxWidth: Metrics.Hub.contentMaxWidth + Metrics.Hub.contentInset.leading * 2, maxHeight: .infinity, alignment: .topLeading)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Palette.Surface.canvas)
-        .searchable(text: $query, placement: .toolbar, prompt: "Search")
-        .searchFocused($isSearchFocused)
         .hubShortcut("f") { isSearchFocused = true }
-        .toolbar {
-            ToolbarItem {
-                Button("Add Word", systemImage: "plus", action: startAdding)
-            }
-            ToolbarItem {
-                Menu("More", systemImage: "ellipsis") {
-                    Button("Import Words…", action: importWords)
-                    Button("Export Words…", action: exportWords).disabled(settings.customWords.isEmpty)
-                }
-            }
-        }
         .destructiveConfirmation($confirmation)
         .onChange(of: tab) {
             selection = []
@@ -81,78 +74,133 @@ struct DictionarySection: View {
         }
     }
 
-    private var columnHeader: some View {
-        VStack(spacing: Space.s) {
+    private var moreMenu: some View {
+        Menu {
+            Button("Import Words…", action: importWords)
+            Button("Export Words…", action: exportWords).disabled(settings.customWords.isEmpty)
+        } label: {
+            Image(systemName: "ellipsis")
+        }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .buttonStyle(.pill(.ghost))
+        .fixedSize()
+        .richTooltip("Import and export")
+        .accessibilityLabel("More")
+    }
+
+    private func listCard(_ entries: [DictionaryEntry], hasWords: Bool) -> some View {
+        VStack(spacing: 0) {
             HStack(spacing: 0) {
-                headerButton("Word", order: .name).frame(maxWidth: .infinity, alignment: .leading)
-                headerButton("Uses", order: .uses).frame(width: WordRow.usesWidth, alignment: .trailing)
+                ColumnHeader(title: "Word", isActive: effectiveOrder == .name) { order = .name }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                ColumnHeader(title: "Uses", isActive: effectiveOrder == .uses) { order = .uses }
+                    .frame(width: WordRow.usesWidth, alignment: .trailing)
                 if tab == .yours {
-                    headerButton("Added", order: .added).frame(width: WordRow.addedWidth, alignment: .trailing)
+                    ColumnHeader(title: "Added", isActive: effectiveOrder == .added) { order = .added }
+                        .frame(width: WordRow.addedWidth, alignment: .trailing)
                 }
-                Color.clear.frame(width: WordRow.actionWidth, height: 1)
             }
-            .padding(.horizontal, Space.s)
-            Rectangle().fill(Palette.Line.separator).frame(height: 1)
+            .padding(.horizontal, 20)
+            .padding(.vertical, 10)
+            LazyVStack(spacing: 2) {
+                if newWord != nil {
+                    addRow
+                        .padding(.bottom, 4)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+                if entries.isEmpty && newWord == nil {
+                    emptyState(hasWords: hasWords)
+                }
+                ForEach(entries) { entry in
+                    row(entry, in: entries)
+                }
+            }
+            .animation(Motion.adaptive(Motion.resort, reduceMotion: reduceMotion), value: entries)
+            .animation(Motion.adaptive(Motion.insert, reduceMotion: reduceMotion), value: newWord == nil)
+            .padding(.horizontal, 6)
+            .padding(.bottom, 6)
+            .focusable()
+            .focused($isListFocused)
+            .focusEffectDisabled()
+            .onMoveCommand { move($0, in: entries) }
+            .onDeleteCommand { removeSelection() }
+            .onCopyCommand {
+                selection.isEmpty ? [] : [NSItemProvider(object: selectedWords(in: entries).joined(separator: "\n") as NSString)]
+            }
         }
+        .cardSurface()
     }
 
-    private func headerButton(_ title: String, order: WordOrder) -> some View {
-        Button(title) { self.order = order }
-            .buttonStyle(.plain)
-            .textRole(.captionStrong)
-            .foregroundStyle(self.order == order ? Palette.Ink.secondary : Palette.Ink.tertiary)
-            .accessibilityAddTraits(self.order == order ? .isSelected : [])
-            .accessibilityHint("Sorts the list")
-    }
-
-    private func list(_ entries: [DictionaryEntry]) -> some View {
-        List(selection: $selection) {
-            if newWord != nil {
-                addRow
-            }
-            ForEach(entries) { entry in
-                WordRow(
-                    entry: entry, showsAdded: tab == .yours, actionTitle: tab == .yours ? "Remove" : "Forget", today: .now
-                ) { remove([entry.word]) }
-                .tag(entry.word)
-                .contextMenu { menu(for: entry.word) }
-            }
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .environment(\.defaultMinListRowHeight, 34)
-        .onDeleteCommand { removeSelection() }
+    private func row(_ entry: DictionaryEntry, in entries: [DictionaryEntry]) -> some View {
+        let isSelected = selection.contains(entry.word)
+        return WordRow(
+            entry: entry, showsAdded: tab == .yours, actionTitle: tab == .yours ? "Remove" : "Forget", today: .now,
+            isSelected: isSelected, isFocused: isListFocused && isSelected && selection.count == 1,
+            copy: { copy(entry.word) }, action: { remove([entry.word]) }
+        )
+        .onTapGesture { select(entry.word) }
+        .contextMenu { menu(for: entry.word) }
     }
 
     private var addRow: some View {
         let binding = Binding(get: { newWord ?? "" }, set: { newWord = $0 })
         let problem = DictionaryList.problem(adding: binding.wrappedValue, to: settings.customWords)
-        return VStack(alignment: .leading, spacing: Space.xs) {
-            TextField("New word", text: binding)
-                .textFieldStyle(.roundedBorder)
+        let shape = RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
+        return HStack(spacing: Space.s) {
+            TextField("New word", text: binding, prompt: Text("New word").foregroundStyle(Palette.Ink.tertiary))
+                .textFieldStyle(.plain)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Palette.Ink.primary)
                 .focused($isAddingFocused)
-                .onSubmit {
-                    let word = binding.wrappedValue.trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard problem == nil, !word.isEmpty else { return }
-                    settings.addCustomWord(word)
-                    newWord = nil
-                }
+                .onSubmit { commitNewWord(binding.wrappedValue, problem: problem) }
                 .onExitCommand { newWord = nil }
             if let problem {
                 Label(problem, systemImage: Symbol.missing)
                     .textRole(.caption)
                     .foregroundStyle(Palette.Signal.warning)
+            } else {
+                Text("Return to add · Esc to cancel")
+                    .textRole(.caption)
+                    .foregroundStyle(Palette.Ink.tertiary)
             }
         }
-        .padding(.vertical, Space.xs)
-        .selectionDisabled()
+        .padding(.horizontal, 14)
+        .frame(height: 40)
+        .background(shape.fill(Palette.Surface.card))
+        .overlay(shape.strokeBorder(Palette.Signal.accent, lineWidth: 1.5))
+        .focusRing(isAddingFocused, in: shape)
+    }
+
+    @ViewBuilder
+    private func emptyState(hasWords: Bool) -> some View {
+        VStack(spacing: Space.s) {
+            if hasWords {
+                Text("No words match “\(query.trimmingCharacters(in: .whitespaces))”")
+                    .textRole(.headline)
+                    .foregroundStyle(Palette.Ink.primary)
+                Text("Check the spelling, or search the other list.").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
+            } else if tab == .yours {
+                Text("No words yet").textRole(.headline).foregroundStyle(Palette.Ink.primary)
+                Text("Add names, brands and jargon so Sinea recognises them when you trace them.")
+                    .textRole(.callout)
+                    .foregroundStyle(Palette.Ink.secondary)
+                Button("Import Words…", action: importWords)
+                    .buttonStyle(.pill(.ghost, size: .small))
+                    .padding(.top, Space.xs)
+            } else {
+                Text("Nothing learned yet").textRole(.headline).foregroundStyle(Palette.Ink.primary)
+                Text("Words you use often appear here as Sinea learns them.").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
+            }
+        }
+        .multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 36)
     }
 
     @ViewBuilder
     private func menu(for word: String) -> some View {
-        Button("Copy") {
-            NSPasteboard.general.replaceContents(with: word)
-        }
+        Button("Copy") { copy(word) }
         if tab == .learned {
             Button("Move to Your Words") { settings.addCustomWord(word) }
         }
@@ -160,28 +208,35 @@ struct DictionarySection: View {
         Button(tab == .yours ? "Remove" : "Forget") { remove(selection.contains(word) ? Array(selection) : [word]) }
     }
 
-    @ViewBuilder
-    private func emptyState(hasWords: Bool) -> some View {
-        Group {
-            if hasWords {
-                ContentUnavailableView.search(text: query)
-            } else if tab == .yours {
-                ContentUnavailableView {
-                    Text("No words yet").textRole(.title).foregroundStyle(Palette.Ink.primary)
-                } description: {
-                    Text("Add names, brands and jargon so Sinea recognises them when you trace them.")
-                } actions: {
-                    Button("Add Word", action: startAdding).buttonStyle(.borderedProminent)
-                }
-            } else {
-                ContentUnavailableView {
-                    Text("Nothing learned yet").textRole(.title).foregroundStyle(Palette.Ink.primary)
-                } description: {
-                    Text("Words you use often appear here as Sinea learns them.")
-                }
-            }
+    private func select(_ word: String) {
+        isListFocused = true
+        if NSEvent.modifierFlags.contains(.command) {
+            if selection.contains(word) { selection.remove(word) } else { selection.insert(word) }
+        } else {
+            selection = [word]
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private func move(_ direction: MoveCommandDirection, in entries: [DictionaryEntry]) {
+        guard !entries.isEmpty, direction == .up || direction == .down else { return }
+        let current = entries.firstIndex { selection.contains($0.word) }
+        let next: Int
+        switch (current, direction) {
+        case (nil, .up): next = entries.count - 1
+        case (nil, _): next = 0
+        case (let index?, .up): next = max(index - 1, 0)
+        case (let index?, _): next = min(index + 1, entries.count - 1)
+        }
+        selection = [entries[next].word]
+    }
+
+    private func selectedWords(in entries: [DictionaryEntry]) -> [String] {
+        entries.map(\.word).filter(selection.contains)
+    }
+
+    private func copy(_ word: String) {
+        NSPasteboard.general.replaceContents(with: word)
+        toasts?.show(Toast("Copied “\(word)”"))
     }
 
     private func startAdding() {
@@ -189,6 +244,16 @@ struct DictionarySection: View {
         query = ""
         newWord = ""
         isAddingFocused = true
+    }
+
+    private func commitNewWord(_ text: String, problem: String?) {
+        let word = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard problem == nil, !word.isEmpty else { return }
+        settings.addCustomWord(word)
+        newWord = nil
+        selection = [word]
+        toasts?.show(
+            Toast("Added “\(word)”", action: Toast.Action(title: "Undo") { [settings] in settings.removeCustomWord(word) }))
     }
 
     private func removeSelection() {
@@ -209,10 +274,23 @@ struct DictionarySection: View {
     }
 
     private func perform(removing words: [String]) {
+        let name = words.count == 1 ? "“\(words[0])”" : DisplayFormat.words(words.count)
         if tab == .yours {
+            let dates = settings.customWordDates
             words.forEach(settings.removeCustomWord)
+            toasts?.show(
+                Toast(
+                    "Removed \(name)", symbol: "trash.circle.fill",
+                    action: Toast.Action(title: "Undo") { [settings] in
+                        for word in words { settings.addCustomWord(word, at: dates[word] ?? .now) }
+                    }))
         } else {
+            let snapshot = personal.model
             personal.forget(words)
+            toasts?.show(
+                Toast(
+                    "Forgot \(name)", symbol: "trash.circle.fill",
+                    action: Toast.Action(title: "Undo") { [personal] in personal.restore(snapshot) }))
         }
         selection.subtract(words)
     }
@@ -223,8 +301,10 @@ struct DictionarySection: View {
         panel.message = "Choose a text file with one word per line."
         NSApp.activate()
         guard panel.runModal() == .OK, let url = panel.url, let text = try? String(contentsOf: url, encoding: .utf8) else { return }
-        DictionaryList.importedWords(from: text).forEach { settings.addCustomWord($0) }
+        let words = DictionaryList.importedWords(from: text).filter { !settings.customWords.contains($0) }
+        words.forEach { settings.addCustomWord($0) }
         tab = .yours
+        if !words.isEmpty { toasts?.show(Toast("Imported \(DisplayFormat.words(words.count))")) }
     }
 
     private func exportWords() {

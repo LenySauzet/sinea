@@ -27,12 +27,17 @@ final class HubWindow: NSObject, NSWindowDelegate {
 
     func makeWindow() -> NSWindow {
         let hosting = NSHostingController(rootView: makeView())
-        hosting.sceneBridgingOptions = [.toolbars, .title]
+        hosting.sceneBridgingOptions = [.title]
         hosting.view.setFrameSize(Metrics.Hub.idealSize)
         let window = NSWindow(contentViewController: hosting)
         window.identifier = Self.identifier
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
+        window.titleVisibility = .hidden
+        window.titlebarAppearsTransparent = true
+        window.toolbar = NSToolbar(identifier: "hub")
         window.toolbarStyle = .unified
+        window.isMovableByWindowBackground = true
+        window.backgroundColor = NSColor(Palette.Surface.base)
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.contentMinSize = Metrics.Hub.minimumSize

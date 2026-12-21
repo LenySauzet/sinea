@@ -7,40 +7,43 @@ struct GeneralSettings: View {
     let showWelcome: () -> Void
 
     var body: some View {
-        Form {
-            Section("Appearance") {
+        SettingsPane {
+            SettingsGroup("Appearance") {
                 AppearancePicker(selection: $settings.appearance)
-                    .padding(.vertical, Space.xs)
+                    .padding(Space.l)
             }
-            Section {
-                Toggle(isOn: Binding(get: { permissions.launchesAtLogin }, set: permissions.setLaunchesAtLogin)) {
-                    Text("Open Sinea at login")
+            SettingsGroup("Open the keyboard") {
+                ShortcutRecorder(settings: settings, hotKey: hotKey)
+                let trackpad = permissions.status(of: .trackpadContacts)
+                SettingsToggle("Swipe down with three fingers", detail: trackpad.reason, isOn: $settings.opensWithSwipe)
+                    .disabled(!trackpad.isGranted)
+                SettingsToggle(
+                    "Show the pill", detail: "A small bar at the bottom of the screen. Click it or swipe up on it.",
+                    isOn: $settings.showsPill)
+            }
+            SettingsGroup("Startup") {
+                SettingsToggle(
+                    "Open Sinea at login", detail: loginProblem,
+                    isOn: Binding(get: { permissions.launchesAtLogin }, set: permissions.setLaunchesAtLogin)
+                ) {
                     if permissions.loginItemError != nil {
-                        HStack(alignment: .firstTextBaseline) {
-                            Text("macOS didn’t allow this. Check System Settings › \(permissions.paneLocation(for: .loginItem) ?? "").")
-                                .foregroundStyle(Palette.Signal.warning)
-                            Button("Open…") { permissions.openSystemSettings(for: .loginItem) }
-                                .controlSize(.small)
-                        }
+                        Button("Open…") { permissions.openSystemSettings(for: .loginItem) }
+                            .buttonStyle(.pill(.ghost, size: .small))
                     }
                 }
-                Toggle(isOn: $settings.showsMenuBarItem) {
-                    Text("Show in the menu bar")
-                    Text("If you hide it, open Sinea from Spotlight.")
-                }
+                SettingsToggle(
+                    "Show in the menu bar", detail: "If you hide it, open Sinea from Spotlight.", isOn: $settings.showsMenuBarItem)
             }
-            Section("Open the keyboard") {
-                ShortcutRecorder(settings: settings, hotKey: hotKey)
-                Toggle(isOn: $settings.showsPill) {
-                    Text("Show the pill")
-                    Text("A small bar at the bottom of the screen. Click it or swipe up on it.")
-                }
-            }
-            Section {
-                LabeledContent("Welcome tour") {
-                    Button("Show Again", action: showWelcome)
+            SettingsGroup {
+                SettingsRow("Welcome tour", detail: "The gestures, one at a time, in about three minutes.") {
+                    Button("Show Again", action: showWelcome).buttonStyle(.pill(.ghost, size: .small))
                 }
             }
         }
+    }
+
+    private var loginProblem: String? {
+        guard permissions.loginItemError != nil else { return nil }
+        return "macOS didn’t allow this. Check System Settings › \(permissions.paneLocation(for: .loginItem) ?? "")."
     }
 }

@@ -12,6 +12,7 @@ struct ShellRehearsal {
         let fresh = ShellFixture()
         let used = ShellFixture()
         used.populateHub()
+        used.hub.dismiss(DictionarySection.bannerID)
         for fixture in [fresh, used] { fixture.settings.appearance = dark ? .dark : .light }
         for section in HubSection.allCases {
             for (state, fixture) in [("empty", fresh), ("populated", used)] where section != .gestures || state == "populated" {
@@ -21,6 +22,16 @@ struct ShellRehearsal {
                 await ShellStage.film(window, "hub-\(section.rawValue)-\(state)", dark: dark)
             }
         }
+    }
+
+    @Test func hubStatusProblem() async {
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        fixture.hubActions.status = { _ in AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {}) }
+        fixture.hub.section = .textShortcuts
+        let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+        window.setContentSize(Metrics.Hub.idealSize)
+        await ShellStage.film(window, "hub-status-problem", dark: true)
     }
 
     @Test func hubPracticeStates() async {
