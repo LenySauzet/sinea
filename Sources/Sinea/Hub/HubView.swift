@@ -32,6 +32,7 @@ struct HubView: View {
             .overlay(alignment: .top) { titlebar }
             .animation(reduceMotion ? nil : Motion.sidebar, value: model.isSidebarCollapsed)
             .accessibilityHidden(model.showsSettings)
+            .pointingHandSuppressed(model.showsSettings)
             settingsOverlay
         }
         .ignoresSafeArea()

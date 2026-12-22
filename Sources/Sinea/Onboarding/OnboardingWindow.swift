@@ -43,7 +43,7 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
         let hosting = NSHostingController(rootView: makeView())
         hosting.sizingOptions = []
         hosting.view.setFrameSize(Metrics.Onboarding.size)
-        let window = NSWindow(
+        let window = PointerWindow(
             contentRect: NSRect(origin: .zero, size: Metrics.Onboarding.size), styleMask: [.titled, .closable, .fullSizeContentView],
             backing: .buffered, defer: false)
         window.contentViewController = hosting

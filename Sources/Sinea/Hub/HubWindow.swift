@@ -35,7 +35,7 @@ final class HubWindow: NSObject, NSWindowDelegate {
         let hosting = NSHostingController(rootView: makeView())
         hosting.sceneBridgingOptions = [.title]
         hosting.view.setFrameSize(Metrics.Hub.idealSize)
-        let window = NSWindow(contentViewController: hosting)
+        let window = PointerWindow(contentViewController: hosting)
         window.identifier = Self.identifier
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.titleVisibility = .hidden
