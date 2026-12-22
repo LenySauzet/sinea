@@ -25,7 +25,7 @@ struct TracingSandboxTests {
 
     @Test func theExampleWalksThroughTheThreeBeats() {
         let fixture = ShellFixture()
-        fixture.sandbox.showExample(at: .hold)
+        fixture.sandbox.showExample(at: .press)
         #expect(fixture.sandbox.ghost != nil)
         #expect(fixture.sandbox.typing.draft.isBlank)
         fixture.sandbox.showExample(at: .slide)

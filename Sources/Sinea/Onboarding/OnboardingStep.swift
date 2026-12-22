@@ -23,8 +23,8 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Comparable {
         switch self {
         case .welcome: "Trace words on your trackpad, one-handed, in any app.\nSinea cleans them up on this Mac and types them for you."
         case .permissions: "macOS asks once. Sinea types only the text you send,\nand nothing you write leaves this Mac."
-        case .trackpad: "Rest three fingers on the trackpad, then swipe down to open Sinea."
-        case .firstSentence: "Trace in the real keyboard, below. When the sentence is all there,\nswipe up with two fingers to send it."
+        case .trackpad: "Swipe down with three fingers to open Sinea,\nand with two fingers to close it."
+        case .firstSentence: "Open Sinea and trace a word, or a whole sentence in one stroke.\nSwipe up with two fingers to send it."
         case .summon: "Use the shortcut or the gesture, in any app."
         case .done: Self.readyMessage(shortcut: .optionSpace, opensWithSwipe: true)
         }
@@ -33,7 +33,7 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Comparable {
     var primaryTitle: String {
         switch self {
         case .welcome: "Get Started"
-        case .done: "Start Writing"
+        case .done: "Done"
         default: "Continue"
         }
     }
@@ -58,7 +58,7 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Comparable {
     var resumeDetail: String {
         switch self {
         case .permissions: "Let Sinea paste what you send instead of copying it"
-        case .trackpad: "Make sure the three-finger swipe opens Sinea"
+        case .trackpad: "Open and close Sinea with a swipe"
         case .firstSentence: "Trace a sentence and see how Sinea cleans it up"
         case .summon: "Choose the shortcut and open Sinea at login"
         case .welcome, .done: message

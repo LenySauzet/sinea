@@ -1,15 +1,14 @@
 import SwiftUI
 
 struct TrackpadStep: View {
-    private static let advanceDelay = Duration.milliseconds(900)
-
     let model: OnboardingModel
     @Bindable var settings: SettingsStore
     let permissions: PermissionCenter
     let check: TrackpadCheck
+    let isKeyboardOpen: () -> Bool
     @Environment(\.appearsActive) private var appearsActive
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var opened = false
+    @State private var hasClosed = false
 
     private var verdict: TrackpadVerdict {
         TrackpadVerdict(
@@ -38,15 +37,13 @@ struct TrackpadStep: View {
             model.isContinueBlocked = !$1
         }
         .onChange(of: verdict) { previous, verdict in
-            if verdict == .works, previous != .works {
-                Haptics { settings.playsHaptics }.play(.structure)
-                opened = true
-            }
+            if verdict == .works, previous != .works { Haptics { settings.playsHaptics }.play(.structure) }
         }
-        .task(id: opened) {
-            guard opened else { return }
-            try? await Task.sleep(for: Self.advanceDelay)
-            if model.step == .trackpad { model.advance() }
+        .onChange(of: isKeyboardOpen()) { wasOpen, isOpen in
+            if wasOpen, !isOpen, check.hasSwiped, !hasClosed {
+                hasClosed = true
+                Haptics { settings.playsHaptics }.play(.structure)
+            }
         }
         .onChange(of: appearsActive) { if $1 { check.checkSystemGestures() } }
         .onAppear(perform: check.checkSystemGestures)
@@ -63,9 +60,13 @@ struct TrackpadStep: View {
             StatusLabel("Waiting for a three-finger swipe down…", status: .checking)
                 .textRole(.callout)
         case .works:
-            StatusLabel("It works. Sinea is open, let’s write something.", status: .success)
-                .textRole(.callout)
-                .symbolEffect(.bounce, options: .nonRepeating, value: reduceMotion ? false : check.hasSwiped)
+            StatusLabel(
+                hasClosed ? "Perfect. You can open and close Sinea anytime." : "It works. Now swipe down with two fingers to close it.",
+                status: .success
+            )
+            .textRole(.callout)
+            .contentTransition(.opacity)
+            .symbolEffect(.bounce, options: .nonRepeating, value: reduceMotion ? false : hasClosed)
         case .shortcutOnly:
             if let shortcut = settings.shortcut {
                 StatusLabel(

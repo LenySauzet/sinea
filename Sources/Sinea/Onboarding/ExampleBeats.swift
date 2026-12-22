@@ -19,7 +19,7 @@ struct ExampleBeats: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .foregroundStyle(.white.opacity(beat == current ? 1 : 0.55))
                 }
-                .frame(width: 170)
+                .frame(width: 230)
             }
         }
         .animation(Motion.adaptive(Motion.state, reduceMotion: reduceMotion), value: current)

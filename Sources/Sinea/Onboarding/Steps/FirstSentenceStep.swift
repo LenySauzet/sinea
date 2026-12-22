@@ -9,10 +9,6 @@ struct FirstSentenceStep: View {
     let actions: OnboardingActions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var tracesSentences: Bool {
-        permissions.availability(of: .wholeSentence).isAvailable && settings.tracesPhrases
-    }
-
     var body: some View {
         VStack(spacing: Space.l) {
             SandboxWidget(sandbox: sandbox)
@@ -25,14 +21,7 @@ struct FirstSentenceStep: View {
                         .background(Capsule(style: .continuous).fill(.white.opacity(0.1)))
                         .padding(Space.s)
                 }
-            VStack(spacing: Space.s) {
-                ExampleBeats(current: sandbox.exampleBeat)
-                if tracesSentences {
-                    Text("Lift between words, or trace the whole sentence in one stroke.")
-                        .textRole(.callout)
-                        .foregroundStyle(.white.opacity(0.6))
-                }
-            }
+            ExampleBeats(current: sandbox.exampleBeat)
             ZStack {
                 if let traced = sandbox.traced {
                     SentenceComparison(traced: traced, result: sandbox.result)
@@ -49,11 +38,9 @@ struct FirstSentenceStep: View {
             sandbox.onSend = { model.record($0) }
             sandbox.prepare()
             actions.captureSends(true)
-            actions.openKeyboard()
         }
         .onDisappear {
             actions.captureSends(false)
-            actions.closeKeyboard()
         }
         .task {
             if reduceMotion {

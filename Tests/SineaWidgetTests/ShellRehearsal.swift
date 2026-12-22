@@ -368,7 +368,7 @@ struct ShellRehearsal {
         let example = ShellFixture()
         example.settings.language = .english
         example.settings.layout = .qwerty
-        await film(example, "4-first-sentence-example", at: .firstSentence) { example.sandbox.showExample(at: .hold) }
+        await film(example, "4-first-sentence-example", at: .firstSentence) { example.sandbox.showExample(at: .press) }
         await film(fixture, "4-first-sentence", at: .firstSentence) {
             fixture.sandbox.showExample(at: .slide)
             fixture.sandbox.record("sounds good to me", tally: SessionTally(startedAt: .now.addingTimeInterval(-4)), confirmedAt: .now)

@@ -171,10 +171,7 @@ final class AppEnvironment {
 
     private var onboardingActions: OnboardingActions {
         OnboardingActions(
-            startWriting: { [unowned self] in
-                onboarding.close()
-                overlay.open()
-            },
+            finish: { [unowned self] in onboarding.close() },
             openHub: { [unowned self] section in
                 onboarding.close()
                 openHub(section)
@@ -183,8 +180,6 @@ final class AppEnvironment {
                 overlay.contactObserver = reads ? { [trackpadCheck] frame in trackpadCheck.receive(frame) } : nil
             },
             isKeyboardOpen: { [overlay] in overlay.isOpen },
-            openKeyboard: { [overlay] in if !overlay.isOpen { overlay.open(centeringPointer: true) } },
-            closeKeyboard: { [overlay] in overlay.close() },
             captureSends: { [unowned self] captures in
                 overlay.sendCapture = captures ? { [tracingSandbox] in tracingSandbox.record($0, tally: $1, confirmedAt: $2) } : nil
             }
