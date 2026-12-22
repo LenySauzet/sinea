@@ -11,6 +11,7 @@ struct HubPage<Content: View>: View {
             .frame(maxWidth: Metrics.Hub.pageMaxWidth, alignment: .leading)
             .padding(Metrics.Hub.pagePadding)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .rigidScrollEdges()
         }
         .scrollIndicators(.automatic)
     }

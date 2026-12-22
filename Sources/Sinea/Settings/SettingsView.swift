@@ -63,6 +63,7 @@ struct SettingsView: View {
                     .padding(.horizontal, Metrics.SettingsPanel.contentInset)
                     .padding(.top, 2)
                     .padding(.bottom, Metrics.SettingsPanel.contentInset)
+                    .rigidScrollEdges()
             }
             .mask {
                 VStack(spacing: 0) {

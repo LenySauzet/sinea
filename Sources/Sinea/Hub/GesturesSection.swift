@@ -30,6 +30,7 @@ struct GesturesSection: View {
                     list(groups, gestures: gestures)
                         .padding(.leading, Metrics.Hub.pagePadding.leading)
                         .padding(.bottom, Metrics.Hub.pagePadding.bottom)
+                        .rigidScrollEdges()
                 }
                 .scrollIndicators(.never)
                 .frame(width: Metrics.Hub.gestureListWidth + Metrics.Hub.pagePadding.leading)
@@ -41,6 +42,7 @@ struct GesturesSection: View {
                     }
                     .padding(.trailing, Metrics.Hub.pagePadding.trailing)
                     .padding(.bottom, Metrics.Hub.pagePadding.bottom)
+                    .rigidScrollEdges()
                 }
                 .scrollIndicators(.automatic)
                 .frame(maxWidth: .infinity)
