@@ -25,7 +25,7 @@ struct TrackpadStep: View {
                         .font(.system(size: 34, weight: .light))
                         .foregroundStyle(Palette.Ink.onWellSecondary)
                 } else {
-                    TouchStage(check: check)
+                    TouchStage()
                         .padding(.vertical, Space.l)
                 }
             }

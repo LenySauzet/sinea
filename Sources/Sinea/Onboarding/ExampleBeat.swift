@@ -10,8 +10,8 @@ enum ExampleBeat: Int, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .tap: "Tap the first letter"
-        case .hold: "Tap again and keep your finger down"
-        case .slide: "Slide through the other letters, then lift"
+        case .hold: "Tap again, and keep your finger down"
+        case .slide: "Slide through the letters, then lift"
         }
     }
 }

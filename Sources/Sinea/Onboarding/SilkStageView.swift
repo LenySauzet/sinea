@@ -4,8 +4,6 @@ import QuartzCore
 import SwiftUI
 
 final class SilkStageView: NSView {
-    private static let breathPeriod = 9.0
-    private static let breathLow: Float = 0.72
     private static let shiftDuration = 1.6
 
     private let stage = CALayer()
@@ -19,11 +17,7 @@ final class SilkStageView: NSView {
     }
 
     var reducesMotion = false {
-        didSet { if reducesMotion != oldValue { applyMotion() } }
-    }
-
-    var isMoving = true {
-        didSet { if isMoving != oldValue { applyPause() } }
+        didSet { if reducesMotion != oldValue { place(animated: false) } }
     }
 
     override init(frame: NSRect) {
@@ -83,7 +77,6 @@ final class SilkStageView: NSView {
         }
         place(animated: false)
         CATransaction.commit()
-        applyMotion()
     }
 
     private func position(of silk: SilkLayer) -> CGPoint {
@@ -110,58 +103,4 @@ final class SilkStageView: NSView {
         }
     }
 
-    private func applyMotion() {
-        for silk in SilkLayer.allCases {
-            let plate = plates[silk]!
-            plate.removeAnimation(forKey: "driftX")
-            plate.removeAnimation(forKey: "driftY")
-            plate.removeAnimation(forKey: "breath")
-            guard !reducesMotion else { continue }
-            if let drift = silk.drift {
-                plate.add(
-                    Self.sway("transform.translation.x", by: drift.amplitude.width, period: drift.period, phase: drift.phase),
-                    forKey: "driftX")
-                plate.add(
-                    Self.sway("transform.translation.y", by: drift.amplitude.height, period: drift.period / 0.8, phase: drift.phase + 0.25),
-                    forKey: "driftY")
-            }
-            if silk.breathes {
-                let breath = CABasicAnimation(keyPath: "opacity")
-                breath.fromValue = Self.breathLow
-                breath.toValue = 1
-                breath.duration = Self.breathPeriod / 2
-                breath.autoreverses = true
-                breath.repeatCount = .infinity
-                breath.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-                plate.add(breath, forKey: "breath")
-            }
-        }
-        applyPause()
-    }
-
-    private static func sway(_ keyPath: String, by amplitude: CGFloat, period: Double, phase: Double) -> CABasicAnimation {
-        let sway = CABasicAnimation(keyPath: keyPath)
-        sway.fromValue = -amplitude
-        sway.toValue = amplitude
-        sway.duration = period / 2
-        sway.autoreverses = true
-        sway.repeatCount = .infinity
-        sway.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        sway.timeOffset = phase * period
-        return sway
-    }
-
-    private func applyPause() {
-        let now = CACurrentMediaTime()
-        if isMoving, stage.speed == 0 {
-            let paused = stage.timeOffset
-            stage.speed = 1
-            stage.timeOffset = 0
-            stage.beginTime = 0
-            stage.beginTime = stage.convertTime(now, from: nil) - paused
-        } else if !isMoving, stage.speed != 0 {
-            stage.timeOffset = stage.convertTime(now, from: nil)
-            stage.speed = 0
-        }
-    }
 }

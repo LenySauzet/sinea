@@ -1,23 +1,35 @@
 import AppKit
 
 final class RigidScrollEdgesView: NSView {
+    private static let scrollViews = NSHashTable<NSScrollView>.weakObjects()
+
+    static func lockEdges(before event: NSEvent) {
+        guard event.type == .scrollWheel, event.phase == .began || event.phase == .mayBegin else { return }
+        scrollViews.allObjects.forEach(lock)
+    }
+
+    private static func lock(_ scrollView: NSScrollView) {
+        if scrollView.verticalScrollElasticity != .none { scrollView.verticalScrollElasticity = .none }
+        if scrollView.horizontalScrollElasticity != .none { scrollView.horizontalScrollElasticity = .none }
+    }
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        lockEdges()
+        register()
     }
 
     override func layout() {
         super.layout()
-        lockEdges()
+        register()
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         nil
     }
 
-    private func lockEdges() {
+    private func register() {
         guard let scrollView = enclosingScrollView else { return }
-        scrollView.verticalScrollElasticity = .none
-        scrollView.horizontalScrollElasticity = .none
+        Self.scrollViews.add(scrollView)
+        Self.lock(scrollView)
     }
 }

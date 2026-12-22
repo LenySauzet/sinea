@@ -2,7 +2,6 @@ import SwiftUI
 
 struct SilkStage: NSViewRepresentable {
     let depth: Double
-    let isMoving: Bool
     let reducesMotion: Bool
 
     func makeNSView(context: Context) -> SilkStageView {
@@ -18,6 +17,5 @@ struct SilkStage: NSViewRepresentable {
     private func update(_ view: SilkStageView) {
         view.reducesMotion = reducesMotion
         view.depth = depth
-        view.isMoving = isMoving
     }
 }

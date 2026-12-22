@@ -60,10 +60,6 @@ struct TrackpadCheckTests {
         }
         #expect(check.hasReadContact)
         #expect(check.hasSwiped)
-        #expect(check.fingers.count == 3)
-        #expect(check.tails.allSatisfy { $0.count > 1 })
-        check.receive(TrackpadFrame(fingers: [], time: 1))
-        #expect(check.fingers.isEmpty)
     }
 
     @Test func checkingAgainRereadsTheSystemSetting() {

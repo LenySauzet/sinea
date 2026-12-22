@@ -5,7 +5,7 @@ struct SentencePrompt: View {
 
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: Space.s) {
-            Text("Now trace in the keyboard:")
+            Text("Trace anything, for example")
                 .textRole(.callout)
                 .foregroundStyle(.white.opacity(0.6))
             Text("“\(prompt)”")

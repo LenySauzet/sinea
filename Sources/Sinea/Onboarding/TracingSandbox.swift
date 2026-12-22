@@ -6,12 +6,12 @@ import SineaCore
 @Observable
 final class TracingSandbox {
     private static let exampleStart = Duration.milliseconds(600)
-    private static let exampleTap = Duration.milliseconds(130)
-    private static let exampleHold = Duration.milliseconds(260)
+    private static let exampleTap = Duration.milliseconds(220)
+    private static let exampleHold = Duration.milliseconds(700)
     private static let exampleTick = Duration.milliseconds(16)
-    private static let examplePointsPerSecond = 45.0
+    private static let examplePointsPerSecond = 22.0
     private static let exampleFade = Duration.milliseconds(450)
-    private static let exampleRest = Duration.milliseconds(1600)
+    private static let exampleRest = Duration.milliseconds(2200)
 
     let typing: TypingState
     var draftHeight = Metrics.draftMinimumHeight
@@ -34,7 +34,7 @@ final class TracingSandbox {
     }
 
     var prompt: String {
-        settings.language == .french ? "ça me va très bien" : "sounds good to me"
+        settings.language == .french ? "bonjour et bienvenue" : "hello and welcome"
     }
 
     private var exampleWord: String {
@@ -92,8 +92,9 @@ final class TracingSandbox {
         while !Task.isCancelled {
             typing.draft = Draft()
             exampleBeat = .tap
-            await touch(points[0], for: Self.exampleTap)
             try? await Task.sleep(for: Self.exampleTap)
+            await touch(points[0], for: Self.exampleTap)
+            try? await Task.sleep(for: Self.exampleTap * 2)
             exampleBeat = .hold
             ghost = points[0]
             typing.contactKeyID = typing.layout.key(at: points[0])?.id

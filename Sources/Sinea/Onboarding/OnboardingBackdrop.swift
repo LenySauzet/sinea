@@ -3,11 +3,10 @@ import SwiftUI
 struct OnboardingBackdrop: View {
     let step: OnboardingStep
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.appearsActive) private var appearsActive
 
     var body: some View {
         ZStack {
-            SilkStage(depth: Double(step.rawValue), isMoving: appearsActive, reducesMotion: reduceMotion)
+            SilkStage(depth: Double(step.rawValue), reducesMotion: reduceMotion)
             welcomeScrim
                 .opacity(step == .welcome ? 1 : 0)
             stepScrim
