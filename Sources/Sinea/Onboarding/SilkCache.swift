@@ -36,7 +36,7 @@ final class SilkCache {
             }
             .frame(width: size.width, height: size.height))
         renderer.scale = key.scale
-        let image = renderer.cgImage
+        guard let image = renderer.cgImage else { return nil }
         images[key] = image
         return image
     }
