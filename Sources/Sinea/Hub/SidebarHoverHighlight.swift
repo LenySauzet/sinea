@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SidebarHoverHighlight: View {
     let rect: CGRect?
+    let fill: Color
     @State private var shown = CGRect.zero
     @State private var isVisible = false
     @State private var travels = 0
@@ -11,7 +12,7 @@ struct SidebarHoverHighlight: View {
 
     var body: some View {
         RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
-            .fill(Palette.Navigation.hover)
+            .fill(fill)
             .frame(width: shown.width, height: shown.height)
             .keyframeAnimator(initialValue: 1.0, trigger: travels) { pill, scale in
                 pill.scaleEffect(scale)

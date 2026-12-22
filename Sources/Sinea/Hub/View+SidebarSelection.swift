@@ -13,7 +13,7 @@ extension View {
         anchorPreference(key: SidebarHoverKey.self, value: .bounds) { isHovered ? $0 : nil }
     }
 
-    func sidebarHoverPill() -> some View {
-        modifier(SidebarHoverPill())
+    func sidebarHoverPill(fill: Color = Palette.Navigation.hover) -> some View {
+        modifier(SidebarHoverPill(fill: fill))
     }
 }

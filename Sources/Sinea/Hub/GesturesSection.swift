@@ -70,7 +70,7 @@ struct GesturesSection: View {
             }
         }
         .sidebarSelectionPill()
-        .sidebarHoverPill()
+        .sidebarHoverPill(fill: Palette.Navigation.panelHover)
         .animation(Motion.adaptive(Motion.selection, reduceMotion: reduceMotion), value: selected)
         .focusable()
         .focused($isListFocused)
