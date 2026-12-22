@@ -227,17 +227,22 @@ nonisolated struct SilkPainter {
 
     private func paintGlow(in context: inout GraphicsContext) {
         let center = point(Self.crossing)
+        let reach = width * 0.5
+        let lights: [(Color, [(Double, Double)])] = [
+            (Palette.Silk.lavender, [(0.3, 0.42), (0.4, 0.16)]),
+            (Palette.Silk.rim, [(0.75, 0.05)]),
+        ]
         context.drawLayer { layer in
+            layer.addFilter(.blur(radius: 6))
             layer.translateBy(x: center.x, y: center.y)
-            layer.scaleBy(x: 1, y: 0.45)
-            for (radius, color) in [
-                (width * 0.5, Palette.Silk.edge.opacity(0.28)), (width * 0.24, Palette.Silk.lavender.opacity(0.38)),
-                (width * 0.09, Palette.Silk.rim.opacity(0.7)), (width * 0.025, Palette.Silk.rim.opacity(0.9)),
-            ] {
-                layer.fill(
-                    Path(ellipseIn: CGRect(x: -radius, y: -radius, width: 2 * radius, height: 2 * radius)),
-                    with: .radialGradient(
-                        Gradient(colors: [color, color.opacity(0)]), center: .zero, startRadius: 0, endRadius: radius))
+            layer.scaleBy(x: 1, y: 0.42)
+            let disc = Path(ellipseIn: CGRect(x: -reach, y: -reach, width: 2 * reach, height: 2 * reach))
+            for (color, falloffs) in lights {
+                let stops = stride(from: 0.0, through: 1.0, by: 1.0 / 32).map { distance in
+                    let strength = falloffs.reduce(0) { $0 + $1.0 * exp(-pow(distance / $1.1, 2)) } * (1 - pow(distance, 6))
+                    return Gradient.Stop(color: color.opacity(strength), location: distance)
+                }
+                layer.fill(disc, with: .radialGradient(Gradient(stops: stops), center: .zero, startRadius: 0, endRadius: reach))
             }
         }
     }

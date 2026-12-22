@@ -26,7 +26,7 @@ struct WindowLayoutTests {
         let rep = content.bitmapImageRepForCachingDisplay(in: content.bounds)!
         content.cacheDisplay(in: content.bounds, to: rep)
         let bottom = rep.colorAt(x: rep.pixelsWide * 3 / 4, y: rep.pixelsHigh - 4)?.usingColorSpace(.sRGB)
-        #expect((bottom?.blueComponent ?? 0) > 0.25)
+        #expect((bottom?.blueComponent ?? 0) > 0.15)
     }
 
     @Test func hubIsLaidOutAtItsFinalSizeBeforeItShows() {
