@@ -5,15 +5,15 @@ final class PointerWindow: NSWindow {
         .mouseMoved, .mouseEntered, .mouseExited, .cursorUpdate, .leftMouseDown, .leftMouseUp, .scrollWheel,
     ]
 
-    override var acceptsMouseMovedEvents: Bool {
-        get { true }
-        set {}
+    override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) {
+        super.init(contentRect: contentRect, styleMask: style, backing: backing, defer: flag)
+        acceptsMouseMovedEvents = true
     }
 
     override func sendEvent(_ event: NSEvent) {
         super.sendEvent(event)
-        guard Self.pointerEvents.contains(event.type), isKeyWindow else { return }
-        if showsPointingHand(at: mouseLocationOutsideOfEventStream) { NSCursor.pointingHand.set() }
+        guard Self.pointerEvents.contains(event.type), event.window === self else { return }
+        if showsPointingHand(at: event.locationInWindow) { NSCursor.pointingHand.set() }
     }
 
     func showsPointingHand(at point: NSPoint) -> Bool {
