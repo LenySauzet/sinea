@@ -97,29 +97,26 @@ struct TextShortcutsSection: View {
 
     @ViewBuilder
     private var emptyState: some View {
-        VStack(spacing: Space.s) {
-            if settings.textShortcuts.isEmpty {
-                Text("No shortcuts yet").displayRole(.panel).foregroundStyle(Palette.Ink.primary)
-                Text("Add one with a short word, like “addr”, and the text it stands for.")
-                    .textRole(.callout)
-                    .foregroundStyle(Palette.Ink.secondary)
+        if settings.textShortcuts.isEmpty {
+            EmptyHero(title: "No shortcuts yet", caption: "Add one with a short word, like “addr”, and the text it stands for.") {
                 Button {
                     draft = TextShortcutDraft()
                 } label: {
                     Label("Add Shortcut", systemImage: "plus")
                 }
                 .buttonStyle(.pill(.primary))
-                .padding(.top, Space.m)
-            } else {
+            }
+        } else {
+            VStack(spacing: Space.s) {
                 Text("No shortcuts match “\(query.trimmingCharacters(in: .whitespaces))”")
                     .textRole(.headline)
                     .foregroundStyle(Palette.Ink.primary)
                 Text("Search looks in shortcuts and in their text.").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
             }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 36)
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, settings.textShortcuts.isEmpty ? DictionarySection.welcomePadding : 36)
     }
 
     private func select(_ trigger: String) {

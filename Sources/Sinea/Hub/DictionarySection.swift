@@ -2,8 +2,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct DictionarySection: View {
-    static let welcomePadding: CGFloat = 116
-
     @Bindable var model: HubModel
     @Bindable var settings: SettingsStore
     let personal: PersonalStore
@@ -171,34 +169,28 @@ struct DictionarySection: View {
 
     @ViewBuilder
     private func emptyState(hasWords: Bool) -> some View {
-        VStack(spacing: Space.s) {
-            if hasWords {
+        if hasWords {
+            VStack(spacing: Space.s) {
                 Text("No words match “\(query.trimmingCharacters(in: .whitespaces))”")
                     .textRole(.headline)
                     .foregroundStyle(Palette.Ink.primary)
                 Text("Check the spelling, or search the other list.").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
-            } else if tab == .yours {
-                Text("No words yet").displayRole(.panel).foregroundStyle(Palette.Ink.primary)
-                Text("Add names, brands and jargon so Sinea recognises them when you trace them.")
-                    .textRole(.callout)
-                    .foregroundStyle(Palette.Ink.secondary)
-                HStack(spacing: Space.s) {
-                    Button(action: startAdding) {
-                        Label("Add Word", systemImage: "plus")
-                    }
-                    .buttonStyle(.pill(.primary))
-                    Button("Import Words…", action: importWords)
-                        .buttonStyle(.pill(.ghost))
-                }
-                .padding(.top, Space.m)
-            } else {
-                Text("Nothing learned yet").displayRole(.panel).foregroundStyle(Palette.Ink.primary)
-                Text("Words you use often appear here as Sinea learns them.").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
             }
+            .multilineTextAlignment(.center)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 36)
+        } else if tab == .yours {
+            EmptyHero(title: "No words yet", caption: "Add names, brands and jargon so Sinea recognises them when you trace them.") {
+                Button(action: startAdding) {
+                    Label("Add Word", systemImage: "plus")
+                }
+                .buttonStyle(.pill(.primary))
+                Button("Import Words…", action: importWords)
+                    .buttonStyle(.pill(.ghost))
+            }
+        } else {
+            EmptyHero(title: "Nothing learned yet", caption: "Words you use often appear here as Sinea learns them.") {}
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: .infinity)
-        .padding(.vertical, hasWords ? 36 : Self.welcomePadding)
     }
 
     @ViewBuilder
