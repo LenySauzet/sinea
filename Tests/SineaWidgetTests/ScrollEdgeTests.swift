@@ -38,18 +38,16 @@ struct ScrollEdgeTests {
         (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews)
     }
 
-    @Test func aScrollThatBeginsRestoresRigidEdgesSwiftUIReset() throws {
+    @Test func everyScrollEventRestoresRigidEdgesUnderThePointer() throws {
         let fixture = ShellFixture()
-        fixture.populateHub()
         _ = NSApplication.shared
+        fixture.hub.showSettings(.general)
         let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
         expectRigid(window)
-        let scrollView = try #require(window.contentView.map(Self.scrollViews)?.first)
+        let scrollView = try #require(window.contentView.map(Self.scrollViews)?.last)
         scrollView.verticalScrollElasticity = .allowed
-        let begin = try #require(
-            CGEvent(scrollWheelEvent2Source: nil, units: .pixel, wheelCount: 1, wheel1: -4, wheel2: 0, wheel3: 0))
-        begin.setIntegerValueField(.scrollWheelEventScrollPhase, value: Int64(CGScrollPhase.began.rawValue))
-        RigidScrollEdgesView.lockEdges(before: try #require(NSEvent(cgEvent: begin)))
+        RigidScrollEdgesView.lockEdges(
+            in: window, at: scrollView.convert(NSPoint(x: scrollView.bounds.midX, y: scrollView.bounds.midY), to: nil))
         #expect(scrollView.verticalScrollElasticity == .none)
     }
 }
