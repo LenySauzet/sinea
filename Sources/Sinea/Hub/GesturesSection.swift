@@ -4,10 +4,10 @@ struct GesturesSection: View {
     let settings: SettingsStore
     let showWelcome: () -> Void
     @State private var selected = GestureDemo.openAnywhere
-    @State private var hovered: GestureDemo?
     @State private var replay = 0
     @State private var isFiring = false
     @FocusState private var isListFocused: Bool
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.controlActiveState) private var activeState
 
     private var groups: [GestureGroup] {
@@ -17,24 +17,38 @@ struct GesturesSection: View {
     var body: some View {
         let groups = groups
         let gestures = groups.flatMap(\.gestures)
-        let shown = gestures.first { $0.id == (hovered ?? selected) } ?? gestures[0]
-        HubPage {
-            PageHeader("Gestures", subtitle: "Every swipe, tap and key. Hover one to see it.") {
+        let shown = gestures.first { $0.id == selected } ?? gestures[0]
+        VStack(alignment: .leading, spacing: Metrics.Hub.blockGap) {
+            PageHeader("Gestures", subtitle: "Every swipe, tap and key. Pick one to see it.") {
                 Button("Show Welcome Again", action: showWelcome).buttonStyle(.pill(.ghost))
             }
+            .padding(.horizontal, Metrics.Hub.pagePadding.leading)
+            .padding(.top, Metrics.Hub.pagePadding.top)
             .pageEntrance(0)
             HStack(alignment: .top, spacing: Space.l) {
-                list(groups, gestures: gestures)
-                    .frame(width: Metrics.Hub.gestureListWidth)
-                    .pageEntrance(1)
-                VStack(spacing: Space.m) {
-                    stageCard(shown)
-                    keysCard
+                ScrollView {
+                    list(groups, gestures: gestures)
+                        .padding(.leading, Metrics.Hub.pagePadding.leading)
+                        .padding(.bottom, Metrics.Hub.pagePadding.bottom)
                 }
+                .scrollIndicators(.never)
+                .frame(width: Metrics.Hub.gestureListWidth + Metrics.Hub.pagePadding.leading)
+                .pageEntrance(1)
+                ScrollView {
+                    VStack(spacing: Space.m) {
+                        stageCard(shown)
+                        keysCard
+                    }
+                    .padding(.trailing, Metrics.Hub.pagePadding.trailing)
+                    .padding(.bottom, Metrics.Hub.pagePadding.bottom)
+                }
+                .scrollIndicators(.automatic)
                 .frame(maxWidth: .infinity)
                 .pageEntrance(2)
             }
         }
+        .frame(maxWidth: Metrics.Hub.pageMaxWidth + Metrics.Hub.pagePadding.leading + Metrics.Hub.pagePadding.trailing, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private func list(_ groups: [GestureGroup], gestures: [HubGesture]) -> some View {
@@ -48,16 +62,16 @@ struct GesturesSection: View {
                     .padding(.bottom, 4)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(group.gestures) { gesture in
-                    GestureRow(
-                        gesture: gesture, isSelected: gesture.id == selected, isFocused: isListFocused,
-                        select: {
-                            selected = gesture.id
-                            replay += 1
-                        },
-                        hover: { hovered = $0 ? gesture.id : (hovered == gesture.id ? nil : hovered) })
+                    GestureRow(gesture: gesture, isSelected: gesture.id == selected) {
+                        selected = gesture.id
+                        replay += 1
+                    }
                 }
             }
         }
+        .sidebarSelectionPill()
+        .sidebarHoverPill()
+        .animation(Motion.adaptive(Motion.selection, reduceMotion: reduceMotion), value: selected)
         .focusable()
         .focused($isListFocused)
         .focusEffectDisabled()
@@ -68,7 +82,6 @@ struct GesturesSection: View {
             case .down where index < gestures.count - 1: selected = gestures[index + 1].id
             default: return
             }
-            hovered = nil
         }
         .onKeyPress(.space) {
             replay += 1
