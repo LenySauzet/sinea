@@ -485,7 +485,9 @@ struct ShellRehearsal {
                 NSRect(origin: .zero, size: size).fill()
                 for (index, state) in states.enumerated() {
                     let glyph = NSImage(size: Metrics.MenuBarIcon.canvas, flipped: false) { rect in
-                        icon.image(isPaused: state.0, needsAttention: state.1).draw(in: rect)
+                        NSAppearance(named: dark ? .darkAqua : .aqua)!.performAsCurrentDrawingAppearance {
+                            icon.image(isPaused: state.0, needsAttention: state.1).draw(in: rect)
+                        }
                         (dark ? NSColor.white : NSColor.black.withAlphaComponent(0.85)).setFill()
                         rect.fill(using: .sourceAtop)
                         return true

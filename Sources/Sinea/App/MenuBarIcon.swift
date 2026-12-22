@@ -1,8 +1,8 @@
 import AppKit
 
 struct MenuBarIcon {
-    static let resourceName = "SineaMenuBarTemplate"
-    static let attentionResourceName = "SineaMenuBarAttentionTemplate"
+    static let resourceName = "SineaMenuBar"
+    static let attentionResourceName = "SineaMenuBarAttention"
 
     let normal: NSImage
     let paused: NSImage
@@ -10,8 +10,8 @@ struct MenuBarIcon {
     let pausedAttention: NSImage
 
     init(bundle: Bundle = .main) {
-        normal = Self.load(Self.resourceName, from: bundle, description: "Sinea")
-        attention = Self.load(Self.attentionResourceName, from: bundle, description: "Sinea, needs attention")
+        normal = Self.adaptive(Self.resourceName, from: bundle, description: "Sinea")
+        attention = Self.adaptive(Self.attentionResourceName, from: bundle, description: "Sinea, needs attention")
         paused = Self.dimmed(normal, description: "Sinea, paused")
         pausedAttention = Self.dimmed(attention, description: "Sinea, paused, needs attention")
     }
@@ -25,20 +25,28 @@ struct MenuBarIcon {
         }
     }
 
-    private static func load(_ name: String, from bundle: Bundle, description: String) -> NSImage {
+    static func variant(_ name: String, dark: Bool, from bundle: Bundle) -> NSImage {
         let size = Metrics.MenuBarIcon.canvas
+        let file = name + (dark ? "Dark" : "") + "Template"
         let reps = ["", "@2x"].compactMap { suffix in
-            bundle.url(forResource: name + suffix, withExtension: "png", subdirectory: "MenuBar").flatMap { NSImageRep(contentsOf: $0) }
+            bundle.url(forResource: file + suffix, withExtension: "png", subdirectory: "MenuBar").flatMap { NSImageRep(contentsOf: $0) }
         }
-        let image: NSImage
-        if reps.isEmpty {
-            image = NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil) ?? NSImage(size: size)
-        } else {
-            image = NSImage(size: size)
-            for rep in reps {
-                rep.size = size
-                image.addRepresentation(rep)
-            }
+        guard !reps.isEmpty else { return NSImage(systemSymbolName: "keyboard", accessibilityDescription: nil) ?? NSImage(size: size) }
+        let image = NSImage(size: size)
+        for rep in reps {
+            rep.size = size
+            image.addRepresentation(rep)
+        }
+        return image
+    }
+
+    private static func adaptive(_ name: String, from bundle: Bundle, description: String) -> NSImage {
+        let light = variant(name, dark: false, from: bundle)
+        let dark = variant(name, dark: true, from: bundle)
+        let image = NSImage(size: Metrics.MenuBarIcon.canvas, flipped: false) { rect in
+            let isDark = NSAppearance.currentDrawing().bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            (isDark ? dark : light).draw(in: rect)
+            return true
         }
         image.isTemplate = true
         image.accessibilityDescription = description
