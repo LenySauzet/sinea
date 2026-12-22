@@ -3,30 +3,56 @@ import Testing
 
 @testable import Sinea
 
+@Suite(.serialized)
 struct PointerWindowTests {
-    @Test func showsTheHandOnlyOverControls() async {
-        _ = NSApplication.shared
-        let fixture = ShellFixture()
-        let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
-        guard let pointerWindow = window as? PointerWindow else {
-            Issue.record("The hub window is not a PointerWindow")
-            return
-        }
-        window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
-        window.orderFrontRegardless()
+    @Test func showsTheHandOnlyOverControls() async throws {
+        let window = try await shown(hubWindow())
         defer { window.orderOut(nil) }
-        try? await Task.sleep(for: .milliseconds(900))
-        window.contentView?.layoutSubtreeIfNeeded()
-        let hands = pointerWindow.pointingHandFrames
-        #expect(!hands.isEmpty)
+        let hands = window.pointingHandFrames
+        #expect(hands.count >= HubSection.allCases.count)
         #expect(hands.allSatisfy { $0.width < 300 && $0.height < 60 })
         let row = hands[0]
-        #expect(pointerWindow.showsPointingHand(at: NSPoint(x: row.midX, y: row.midY)))
-        #expect(!pointerWindow.showsPointingHand(at: NSPoint(x: window.frame.width * 0.6, y: window.frame.height * 0.45)))
+        #expect(window.showsPointingHand(at: NSPoint(x: row.midX, y: row.midY)))
+        #expect(!window.showsPointingHand(at: NSPoint(x: window.frame.width * 0.6, y: window.frame.height * 0.45)))
         #expect(window.acceptsMouseMovedEvents)
+    }
+
+    @Test func winsBackTheHandFromAWindowThatResetsTheArrow() async throws {
+        let window = try await shown(hubWindow())
+        defer { window.orderOut(nil) }
+        let row = try #require(window.pointingHandFrames.first)
+        let control = window.convertPoint(toScreen: NSPoint(x: row.midX, y: row.midY))
+        NSCursor.pointingHand.set()
         NSCursor.arrow.set()
-        pointerWindow.reassertPointingHand(atScreenPoint: window.convertPoint(toScreen: NSPoint(x: row.midX, y: row.midY)))
+        window.reassertPointingHand(atScreenPoint: control)
         #expect(NSCursor.current == NSCursor.pointingHand)
+        NSCursor.arrow.set()
+        window.reassertPointingHand(
+            atScreenPoint: window.convertPoint(toScreen: NSPoint(x: window.frame.width * 0.6, y: window.frame.height * 0.45)))
+        #expect(NSCursor.current == NSCursor.arrow)
+    }
+
+    @Test func settingsHideTheHandOfTheDashboardBehind() async throws {
+        let fixture = ShellFixture()
+        _ = NSApplication.shared
+        let closed = try await shown(HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow())
+        let dashboard = Set(closed.pointingHandFrames.map(\.debugDescription))
+        closed.orderOut(nil)
+        fixture.hub.showSettings(.general)
+        let open = try await shown(HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow())
+        defer { open.orderOut(nil) }
+        let content = open.pointingHandFrames.filter { $0.minX > Metrics.Hub.sidebarWidth }
+        #expect(!content.isEmpty)
+        #expect(content.allSatisfy { !dashboard.contains($0.debugDescription) || $0.minY > open.frame.height - 60 })
+    }
+
+    @Test func theWelcomeTourShowsTheHandOnItsButtons() async throws {
+        let fixture = ShellFixture()
+        _ = NSApplication.shared
+        let window = try await shown(OnboardingWindow(model: fixture.onboarding) { fixture.onboardingView }.makeWindow())
+        defer { window.orderOut(nil) }
+        #expect(!window.pointingHandFrames.isEmpty)
+        #expect(window.pointingHandFrames.allSatisfy { $0.width < 400 && $0.height < 80 })
     }
 
     @Test func theAppIsTheApplicationThatReassertsTheHand() throws {
@@ -34,5 +60,20 @@ struct PointerWindowTests {
         let info = try #require(NSDictionary(contentsOf: plist))
         let name = try #require(info["NSPrincipalClass"] as? String)
         #expect(NSClassFromString(name) == SineaApplication.self)
+    }
+
+    private func hubWindow() -> NSWindow {
+        _ = NSApplication.shared
+        let fixture = ShellFixture()
+        return HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+    }
+
+    private func shown(_ window: NSWindow) async throws -> PointerWindow {
+        let pointerWindow = try #require(window as? PointerWindow)
+        window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
+        window.orderFrontRegardless()
+        try? await Task.sleep(for: .milliseconds(900))
+        window.contentView?.layoutSubtreeIfNeeded()
+        return pointerWindow
     }
 }
