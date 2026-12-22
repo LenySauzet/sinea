@@ -29,6 +29,7 @@ final class OverlayController: NSObject {
     private var openingSwipe = MultitouchSwipeRecognizer()
     private var taps = MultitouchTapRecognizer()
     private var hold = RestingHoldRecognizer()
+    private var wordHold = RestingHoldRecognizer(fingerCount: 3, holdDuration: 0.34, tolerance: 0.02)
     private var swallowsSecondaryDrag = false
     private var ignoresTouchesUntilLift = false
     private var gestureBelongsToSystem = false
@@ -174,6 +175,7 @@ final class OverlayController: NSObject {
 
         taps = MultitouchTapRecognizer()
         hold = RestingHoldRecognizer()
+        wordHold = RestingHoldRecognizer(fingerCount: 3, holdDuration: 0.34, tolerance: 0.02)
         applyTrackpadReading()
         session.refresh()
         if centeringPointer {
@@ -359,6 +361,9 @@ final class OverlayController: NSObject {
         if let event = hold.track(fingers: frame.fingers, at: frame.time) {
             session.glideCaret(event)
             session.isGliding ? pointerLock.lock() : pointerLock.unlock()
+        }
+        if let event = wordHold.track(fingers: frame.fingers, at: frame.time) {
+            session.holdThreeFingers(event)
         }
         session.handleTrackpadContact(fingerCount: frame.fingers.count)
     }

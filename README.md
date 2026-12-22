@@ -53,9 +53,9 @@ Le modèle livré ne garde que les 2- et 3-grammes. Après un nouvel entraîneme
 | `⇧⏎` | nouvelle ligne |
 | glisser à deux doigts vers le bas, `⎋` ou `⌘W` | annule le geste en cours, sinon ferme |
 | tapoter à deux doigts | efface la lettre précédente (ou la sélection) |
-| glisser à deux doigts vers la gauche, ou cliquer à deux doigts | efface le mot précédent ; garder les doigts posés après le glisser efface en cascade |
-| glisser à deux doigts vers la droite, `⌘Z` | annuler |
-| tapoter à trois doigts, `⇧⌘Z` | rétablir |
+| tapoter à trois doigts, ou cliquer à deux doigts | efface le mot précédent ; garder les trois doigts posés efface en cascade |
+| glisser à deux doigts vers la gauche, `⌘Z` | annuler |
+| glisser à deux doigts vers la droite, `⇧⌘Z` | rétablir |
 | garder deux doigts posés un instant, puis les déplacer | mode curseur : le curseur flotte sur le texte et se place au relâchement ; garder le clic enfoncé sélectionne |
 | cliquer, glisser, double-cliquer dans le texte | placer le curseur, sélectionner, sélectionner un mot (ses autres lectures s'affichent, le retracer le remplace) |
 | `espace` quand une suite grise suit le curseur | accepte la complétion |

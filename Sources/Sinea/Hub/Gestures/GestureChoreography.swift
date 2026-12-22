@@ -54,9 +54,23 @@ nonisolated struct GestureChoreography: Sendable {
 
     private var restingMoment: Double {
         switch demo {
-        case .deleteLetter, .redo, .typeKey, .otherReadings: 0.3
+        case .typeKey, .otherReadings: 0.3
+        case .deleteLetter, .deleteWord, .undo, .redo: demo.editCommand?.primaryMotion.isTap == true ? 0.3 : 0.2
         case .moveCursor: 0.4
         default: 0.2
+        }
+    }
+
+    private func perform(_ motion: TrackpadMotion, at t: Double) -> GestureFrame {
+        let c = layout.center
+        let w = layout.pad.width
+        switch motion {
+        case .twoFingerTap, .twoFingerClick: return tap(count: 2, at: c, time: t)
+        case .threeFingerTap, .threeFingerHold: return tap(count: 3, at: c, time: t)
+        case .twoFingerSwipeLeft:
+            return swipe(count: 2, from: CGPoint(x: c.x + w * 0.17, y: c.y), by: CGVector(dx: -w * 0.34, dy: 0), at: t)
+        case .twoFingerSwipeRight:
+            return swipe(count: 2, from: CGPoint(x: c.x - w * 0.17, y: c.y), by: CGVector(dx: w * 0.34, dy: 0), at: t)
         }
     }
 
@@ -75,14 +89,8 @@ nonisolated struct GestureChoreography: Sendable {
             var frame = swipe(count: 2, from: CGPoint(x: c.x, y: pillRect.midY - 4), by: CGVector(dx: 0, dy: -h * 0.42), at: t)
             frame.padPill = 1 - 0.65 * frame.effect
             return frame
-        case .deleteWord:
-            return swipe(count: 2, from: CGPoint(x: c.x + w * 0.17, y: c.y), by: CGVector(dx: -w * 0.34, dy: 0), at: t)
-        case .undo:
-            return swipe(count: 2, from: CGPoint(x: c.x - w * 0.17, y: c.y), by: CGVector(dx: w * 0.34, dy: 0), at: t)
-        case .deleteLetter:
-            return tap(count: 2, at: c, time: t)
-        case .redo:
-            return tap(count: 3, at: c, time: t)
+        case .deleteLetter, .deleteWord, .undo, .redo:
+            return perform(demo.editCommand?.primaryMotion ?? .twoFingerTap, at: t)
         case .moveCursor:
             return restThenMove(from: CGPoint(x: c.x - w * 0.2, y: c.y), by: w * 0.4, at: t)
         case .typeKey:

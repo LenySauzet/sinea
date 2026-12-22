@@ -69,11 +69,19 @@ final class TypingSessionTests {
         #expect(state.draft.text == "hello ")
     }
 
-    @Test func swipingRightUndoesTheLastEdit() {
+    @Test func swipingLeftUndoesAndRightRedoes() {
         state.draft = Draft(text: "hello world")
         session.deleteWordBackward()
-        session.swipeRight()
+        session.swipeLeft()
         #expect(state.draft.text == "hello world")
+        session.swipeRight()
+        #expect(state.draft.text == "hello ")
+    }
+
+    @Test func aThreeFingerTapDeletesAWord() {
+        state.draft = Draft(text: "hello world")
+        session.handleTap(fingers: 3)
+        #expect(state.draft.text == "hello ")
     }
 
     @Test func cuttingReturnsAndRemovesTheSelection() {

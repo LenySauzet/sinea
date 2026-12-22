@@ -45,16 +45,16 @@ struct GestureGroup: Identifiable {
                 title: "Edit",
                 gestures: [
                     HubGesture(
-                        title: "Delete a letter", detail: "Tap with two fingers. Deletes the selection if there is one.",
+                        title: "Delete a letter", detail: EditCommand.deleteLetter.instructions + " Deletes the selection if there is one.",
                         demo: .deleteLetter, symbol: "delete.left"),
                     HubGesture(
-                        title: "Delete a word", detail: "Swipe left with two fingers, or click with two. Hold to go on.",
-                        demo: .deleteWord, symbol: "arrow.left"),
+                        title: "Delete a word", detail: EditCommand.deleteWord.instructions, demo: .deleteWord,
+                        symbol: "delete.left.fill"),
                     HubGesture(
-                        title: "Undo", detail: "Swipe right with two fingers.", demo: .undo, symbol: "arrow.uturn.backward",
+                        title: "Undo", detail: EditCommand.undo.instructions, demo: .undo, symbol: "arrow.uturn.backward",
                         keys: [["⌘", "Z"]]),
                     HubGesture(
-                        title: "Redo", detail: "Tap with three fingers.", demo: .redo, symbol: "arrow.uturn.forward",
+                        title: "Redo", detail: EditCommand.redo.instructions, demo: .redo, symbol: "arrow.uturn.forward",
                         keys: [["⇧", "⌘", "Z"]]),
                     HubGesture(
                         title: "Move the cursor", detail: "Rest two fingers, then move. Hold the click to select.", demo: .moveCursor,

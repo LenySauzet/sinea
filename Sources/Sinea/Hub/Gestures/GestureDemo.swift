@@ -40,4 +40,14 @@ nonisolated enum GestureDemo: String, CaseIterable, Hashable, Sendable {
     var keycaps: [String] {
         self == .sendAsTraced ? ["⌥", "return"] : []
     }
+
+    var editCommand: EditCommand? {
+        switch self {
+        case .deleteLetter: .deleteLetter
+        case .deleteWord: .deleteWord
+        case .undo: .undo
+        case .redo: .redo
+        default: nil
+        }
+    }
 }

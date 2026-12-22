@@ -16,7 +16,8 @@ enum ShellStage {
 
     static func registerFonts() {
         registersFonts
-        if BrandMark.source == nil { BrandMark.source = BrandMark.load(from: MenuBarIconTests.resources) }
+        if BrandMark.light == nil { BrandMark.light = BrandMark.load("SineaMark", from: MenuBarIconTests.resources) }
+        if BrandMark.dark == nil { BrandMark.dark = BrandMark.load("SineaMarkDark", from: MenuBarIconTests.resources) }
     }
 
     static func film(_ window: NSWindow, _ name: String, dark: Bool, settle: Duration = .milliseconds(900)) async {

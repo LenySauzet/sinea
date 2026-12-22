@@ -139,7 +139,7 @@ struct GestureChoreographyTests {
         #expect(tap.ripples.count == 4)
         #expect(tap.ripples.filter(\.isVisible).count == 4)
         #expect(tap.ripples[1].strength == 0.85)
-        #expect(GestureChoreography(demo: .redo).frame(at: 0.3).fingers.count == 3)
+        #expect(GestureChoreography(demo: .deleteWord).frame(at: 0.3).fingers.count == 3)
     }
 
     @Test func everyDemoHasACalmRestingFrame() {

@@ -35,13 +35,9 @@ extension TypingSession {
     func handleTap(fingers: Int) {
         guard !clickedDuringContact else { return }
         switch fingers {
-        case 2:
-            deleteLetterBackward()
-        case 3:
-            if ink != nil { cancelInk() }
-            redo()
-        default:
-            break
+        case 2: perform(.twoFingerTap)
+        case 3: perform(.threeFingerTap)
+        default: break
         }
     }
 
@@ -51,33 +47,66 @@ extension TypingSession {
         lastTwoFingerClick = now
         clickedDuringContact = true
         if isGliding { return holdGlideSelection() }
-        if ink != nil { return cancelInk() }
-        if recording != nil { return discardRecordedStrokes() }
-        guard !state.draft.isEmpty else { return }
-        deleteWordBackward()
+        perform(.twoFingerClick)
     }
 
     func swipeLeft() {
-        if recording != nil { return discardRecordedStrokes() }
-        if ink != nil { return cancelInk() }
-        guard !state.draft.isEmpty else { return }
-        deleteWordBackward()
-        cascade?.cancel()
-        cascade = Task { [weak self] in
-            try? await Task.sleep(for: Self.cascadeDelay)
-            var pause = Self.cascadePause
-            while let self, !Task.isCancelled, self.fingersOnTrackpad >= 2, !self.state.draft.isEmpty {
-                self.deleteWordBackward()
-                try? await Task.sleep(for: pause)
-                pause = max(pause * Self.cascadeAcceleration, Self.cascadeFastestPause)
-            }
-        }
+        perform(.twoFingerSwipeLeft)
     }
 
     func swipeRight() {
-        guard recording == nil else { return }
-        if ink != nil { cancelInk() }
-        undo()
+        perform(.twoFingerSwipeRight)
+    }
+
+    func holdThreeFingers(_ event: RestingHoldRecognizer.Event) {
+        switch event {
+        case .began:
+            guard let command = EditCommand.bound(to: .threeFingerHold), run(command) else { return }
+            cascade?.cancel()
+            cascade = Task { [weak self] in
+                try? await Task.sleep(for: Self.cascadeDelay)
+                var pause = Self.cascadePause
+                while let self, !Task.isCancelled, self.fingersOnTrackpad >= 3, self.run(command) {
+                    try? await Task.sleep(for: pause)
+                    pause = max(pause * Self.cascadeAcceleration, Self.cascadeFastestPause)
+                }
+            }
+        case .ended:
+            cascade?.cancel()
+        case .moved:
+            break
+        }
+    }
+
+    private func perform(_ motion: TrackpadMotion) {
+        guard let command = EditCommand.bound(to: motion) else { return }
+        run(command)
+    }
+
+    @discardableResult
+    private func run(_ command: EditCommand) -> Bool {
+        switch command {
+        case .deleteLetter:
+            deleteLetterBackward()
+            return true
+        case .deleteWord:
+            if recording != nil {
+                discardRecordedStrokes()
+                return false
+            }
+            if ink != nil {
+                cancelInk()
+                return false
+            }
+            guard !state.draft.isEmpty else { return false }
+            deleteWordBackward()
+            return true
+        case .undo, .redo:
+            guard recording == nil else { return false }
+            if ink != nil { cancelInk() }
+            command == .undo ? undo() : redo()
+            return true
+        }
     }
 
     func cancelGesture() -> Bool {

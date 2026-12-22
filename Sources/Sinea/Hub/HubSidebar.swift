@@ -7,7 +7,6 @@ struct HubSidebar: View {
     let shortcut: Shortcut?
     let openKeyboard: () -> Void
     let openSettings: () -> Void
-    let openHelp: () -> Void
     @FocusState private var isFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -23,9 +22,9 @@ struct HubSidebar: View {
                 .padding(.bottom, 10)
             SidebarRow(
                 title: "Settings", symbol: Symbol.general, keys: ["⌘", ","], showsKeys: true, isCollapsed: isCollapsed, width: rowWidth,
-                action: openSettings)
-            SidebarRow(title: "Help", symbol: "questionmark.circle", isCollapsed: isCollapsed, width: rowWidth, action: openHelp)
-                .padding(.bottom, 10)
+                action: openSettings
+            )
+            .padding(.bottom, 10)
         }
         .padding(.horizontal, Metrics.Hub.sidebarInset)
         .sidebarHoverPill()

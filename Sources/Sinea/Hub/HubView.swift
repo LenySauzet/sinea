@@ -24,8 +24,7 @@ struct HubView: View {
             HStack(spacing: 0) {
                 HubSidebar(
                     selection: $model.section, isCollapsed: model.isSidebarCollapsed, status: actions.status(),
-                    shortcut: settings.shortcut, openKeyboard: actions.openKeyboard, openSettings: { model.showSettings() },
-                    openHelp: { model.section = .gestures }
+                    shortcut: settings.shortcut, openKeyboard: actions.openKeyboard, openSettings: { model.showSettings() }
                 )
                 .zIndex(1)
                 panel
