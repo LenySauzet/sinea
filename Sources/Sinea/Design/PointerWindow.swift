@@ -12,17 +12,25 @@ final class PointerWindow: NSWindow {
 
     override func sendEvent(_ event: NSEvent) {
         super.sendEvent(event)
-        guard Self.pointerEvents.contains(event.type), isKeyWindow, let contentView else { return }
-        if Self.containsPointingHand(at: mouseLocationOutsideOfEventStream, in: contentView) {
-            NSCursor.pointingHand.set()
-        }
+        guard Self.pointerEvents.contains(event.type), isKeyWindow else { return }
+        if showsPointingHand(at: mouseLocationOutsideOfEventStream) { NSCursor.pointingHand.set() }
     }
 
-    private static func containsPointingHand(at point: NSPoint, in view: NSView) -> Bool {
-        guard !view.isHidden, view.alphaValue > 0 else { return false }
+    func showsPointingHand(at point: NSPoint) -> Bool {
+        pointingHandFrames.contains { $0.contains(point) }
+    }
+
+    var pointingHandFrames: [NSRect] {
+        guard let root = contentView?.superview else { return [] }
+        return Self.handFrames(in: root)
+    }
+
+    private static func handFrames(in view: NSView) -> [NSRect] {
+        guard !view.isHidden, view.alphaValue > 0 else { return [] }
         if view is PointingHandView {
-            return view.convert(view.visibleRect, to: nil).contains(point)
+            let visible = view.bounds.intersection(view.visibleRect)
+            return visible.isEmpty ? [] : [view.convert(visible, to: nil)]
         }
-        return view.subviews.contains { containsPointingHand(at: point, in: $0) }
+        return view.subviews.flatMap(handFrames)
     }
 }
