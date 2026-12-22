@@ -2,7 +2,7 @@ import SwiftUI
 
 nonisolated struct RibbonFlourish: Shape {
     static let scale: CGFloat = 1.25
-    static let weight: CGFloat = 0.17
+    static let weight: CGFloat = 0.2
 
     private let advance: CGFloat = 0.5
     private let sway: CGFloat = 0.5
@@ -11,8 +11,12 @@ nonisolated struct RibbonFlourish: Shape {
     private let heading = Angle.degrees(20)
     private let anchor = UnitPoint(x: 0.5, y: 0.55)
 
+    static func span(in size: CGSize) -> CGFloat {
+        max(size.height, size.width * 0.45) * scale
+    }
+
     func path(in rect: CGRect) -> Path {
-        let scale = rect.height * Self.scale
+        let scale = Self.span(in: rect.size)
         let origin = CGPoint(x: rect.minX + anchor.x * rect.width, y: rect.minY + anchor.y * rect.height)
         let reach = ((rect.width / scale) / (2 * advance) + 4) * .pi
         let steps = 1400

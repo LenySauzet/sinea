@@ -9,7 +9,7 @@ extension View {
                         .stroke(
                             Palette.flourish,
                             style: StrokeStyle(
-                                lineWidth: proxy.size.height * RibbonFlourish.scale * RibbonFlourish.weight, lineCap: .round,
+                                lineWidth: RibbonFlourish.span(in: proxy.size) * RibbonFlourish.weight, lineCap: .round,
                                 lineJoin: .round))
                 }
                 .opacity(Palette.flourishOpacity)

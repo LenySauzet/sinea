@@ -2,7 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct DictionarySection: View {
-    static let welcomePadding: CGFloat = 104
+    static let welcomePadding: CGFloat = 116
 
     @Bindable var model: HubModel
     @Bindable var settings: SettingsStore
@@ -178,15 +178,21 @@ struct DictionarySection: View {
                     .foregroundStyle(Palette.Ink.primary)
                 Text("Check the spelling, or search the other list.").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
             } else if tab == .yours {
-                Text("No words yet").textRole(.headline).foregroundStyle(Palette.Ink.primary)
+                Text("No words yet").displayRole(.panel).foregroundStyle(Palette.Ink.primary)
                 Text("Add names, brands and jargon so Sinea recognises them when you trace them.")
                     .textRole(.callout)
                     .foregroundStyle(Palette.Ink.secondary)
-                Button("Import Words…", action: importWords)
-                    .buttonStyle(.pill(.ghost, size: .small))
-                    .padding(.top, Space.xs)
+                HStack(spacing: Space.s) {
+                    Button(action: startAdding) {
+                        Label("Add Word", systemImage: "plus")
+                    }
+                    .buttonStyle(.pill(.primary))
+                    Button("Import Words…", action: importWords)
+                        .buttonStyle(.pill(.ghost))
+                }
+                .padding(.top, Space.m)
             } else {
-                Text("Nothing learned yet").textRole(.headline).foregroundStyle(Palette.Ink.primary)
+                Text("Nothing learned yet").displayRole(.panel).foregroundStyle(Palette.Ink.primary)
                 Text("Words you use often appear here as Sinea learns them.").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
             }
         }

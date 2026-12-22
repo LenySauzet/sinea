@@ -99,10 +99,17 @@ struct TextShortcutsSection: View {
     private var emptyState: some View {
         VStack(spacing: Space.s) {
             if settings.textShortcuts.isEmpty {
-                Text("No shortcuts yet").textRole(.headline).foregroundStyle(Palette.Ink.primary)
+                Text("No shortcuts yet").displayRole(.panel).foregroundStyle(Palette.Ink.primary)
                 Text("Add one with a short word, like “addr”, and the text it stands for.")
                     .textRole(.callout)
                     .foregroundStyle(Palette.Ink.secondary)
+                Button {
+                    draft = TextShortcutDraft()
+                } label: {
+                    Label("Add Shortcut", systemImage: "plus")
+                }
+                .buttonStyle(.pill(.primary))
+                .padding(.top, Space.m)
             } else {
                 Text("No shortcuts match “\(query.trimmingCharacters(in: .whitespaces))”")
                     .textRole(.headline)
