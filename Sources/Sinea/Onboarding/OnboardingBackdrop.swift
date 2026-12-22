@@ -7,9 +7,7 @@ struct OnboardingBackdrop: View {
 
     var body: some View {
         ZStack {
-            TimelineView(.animation(paused: reduceMotion || !appearsActive)) { context in
-                SilkScene(time: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate, depth: Double(step.rawValue))
-            }
+            SilkStage(depth: Double(step.rawValue), isMoving: appearsActive, reducesMotion: reduceMotion)
             welcomeScrim
                 .opacity(step == .welcome ? 1 : 0)
             stepScrim

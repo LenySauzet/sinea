@@ -391,14 +391,10 @@ struct ShellRehearsal {
     }
 
     @Test func onboardingSilk() async {
-        for (index, time) in [0.0, 6.5, 13.0].enumerated() {
-            await ShellStage.snapshot(
-                SilkScene(time: time, depth: 0), size: Metrics.Onboarding.size, "onboarding-silk-time-\(index)", dark: true,
-                settle: .milliseconds(200))
-        }
         for step in OnboardingStep.allCases {
             await ShellStage.snapshot(
-                SilkScene(time: 0, depth: Double(step.rawValue)), size: Metrics.Onboarding.size, "onboarding-silk-step-\(step.rawValue)",
+                SilkStage(depth: Double(step.rawValue), isMoving: false, reducesMotion: false), size: Metrics.Onboarding.size,
+                "onboarding-silk-step-\(step.rawValue)",
                 dark: true, settle: .milliseconds(200))
         }
         for step in [OnboardingStep.welcome, .firstSentence] {
