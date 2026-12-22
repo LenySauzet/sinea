@@ -124,6 +124,7 @@ struct DictionarySection: View {
                 selection.isEmpty ? [] : [NSItemProvider(object: selectedWords(in: entries).joined(separator: "\n") as NSString)]
             }
         }
+        .ribbonFlourish(!hasWords && newWord == nil)
         .cardSurface()
     }
 

@@ -87,6 +87,7 @@ struct TextShortcutsSection: View {
         .focusEffectDisabled()
         .onMoveCommand { move($0, in: shortcuts) }
         .onDeleteCommand { if !selected.isEmpty { remove(selected) } }
+        .ribbonFlourish(settings.textShortcuts.isEmpty)
         .cardSurface()
     }
 

@@ -24,6 +24,8 @@ struct AboutSettings: View {
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Space.xl)
+                .ribbonFlourish()
+                .clipShape(RoundedRectangle(cornerRadius: Radius.group, style: .continuous))
             }
             SettingsGroup("Acknowledgements") {
                 credit(

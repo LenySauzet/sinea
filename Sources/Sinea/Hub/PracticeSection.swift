@@ -89,6 +89,7 @@ struct PracticeSection: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .ribbonFlourish(progress?.isComplete == true)
         .cardSurface()
     }
 
