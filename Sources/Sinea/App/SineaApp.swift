@@ -4,6 +4,10 @@ import SwiftUI
 struct SineaApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
+    init() {
+        _ = SineaApplication.shared
+    }
+
     var body: some Scene {
         @Bindable var settings = appDelegate.environment.settings
         MenuBarExtra(isInserted: $settings.showsMenuBarItem) {

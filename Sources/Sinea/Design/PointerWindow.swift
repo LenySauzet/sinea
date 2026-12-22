@@ -10,10 +10,16 @@ final class PointerWindow: NSWindow {
         acceptsMouseMovedEvents = true
     }
 
-    override func sendEvent(_ event: NSEvent) {
-        super.sendEvent(event)
-        guard Self.pointerEvents.contains(event.type), event.window === self else { return }
-        if showsPointingHand(at: event.locationInWindow) { NSCursor.pointingHand.set() }
+    static func reassertPointingHand(after event: NSEvent) {
+        guard pointerEvents.contains(event.type) else { return }
+        let location = NSEvent.mouseLocation
+        let number = NSWindow.windowNumber(at: location, belowWindowWithWindowNumber: 0)
+        guard let window = NSApp.window(withWindowNumber: number) as? PointerWindow, window.isKeyWindow else { return }
+        window.reassertPointingHand(atScreenPoint: location)
+    }
+
+    func reassertPointingHand(atScreenPoint point: NSPoint) {
+        if showsPointingHand(at: convertPoint(fromScreen: point)) { NSCursor.pointingHand.set() }
     }
 
     func showsPointingHand(at point: NSPoint) -> Bool {

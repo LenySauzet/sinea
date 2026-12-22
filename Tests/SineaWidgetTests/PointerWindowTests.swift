@@ -25,10 +25,14 @@ struct PointerWindowTests {
         #expect(!pointerWindow.showsPointingHand(at: NSPoint(x: window.frame.width * 0.6, y: window.frame.height * 0.45)))
         #expect(window.acceptsMouseMovedEvents)
         NSCursor.arrow.set()
-        let hover = NSEvent.mouseEvent(
-            with: .mouseMoved, location: NSPoint(x: row.midX, y: row.midY), modifierFlags: [], timestamp: 0,
-            windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 0, pressure: 0)
-        window.sendEvent(hover!)
+        pointerWindow.reassertPointingHand(atScreenPoint: window.convertPoint(toScreen: NSPoint(x: row.midX, y: row.midY)))
         #expect(NSCursor.current == NSCursor.pointingHand)
+    }
+
+    @Test func theAppIsTheApplicationThatReassertsTheHand() throws {
+        let plist = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Support/Info.plist")
+        let info = try #require(NSDictionary(contentsOf: plist))
+        let name = try #require(info["NSPrincipalClass"] as? String)
+        #expect(NSClassFromString(name) == SineaApplication.self)
     }
 }

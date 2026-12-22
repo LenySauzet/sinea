@@ -26,6 +26,8 @@
 	<string>en</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>26.0</string>
+	<key>NSPrincipalClass</key>
+	<string>SineaApplication</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>NSHighResolutionCapable</key>
