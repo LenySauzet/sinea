@@ -1,28 +1,57 @@
 import AppKit
+import QuartzCore
 
 final class RigidScrollEdgesView: NSView {
+    private static let settleDuration: TimeInterval = 1
+    private static let tolerance: CGFloat = 0.25
     private static let scrolled = NSHashTable<NSScrollView>.weakObjects()
+    private static let settler = Settler()
+    private static var settleLink: CADisplayLink?
+    private static var lastScroll = Date.distantPast
 
-    static func lockEdges(around event: NSEvent) {
+    static func holdEdges(after event: NSEvent) {
         guard event.type == .scrollWheel, let window = event.window as? PointerWindow else { return }
         if event.phase == .mayBegin || event.phase == .began || scrolled.count == 0 {
-            lockEdges(in: window, at: event.locationInWindow)
-        } else {
-            scrolled.allObjects.forEach(lock)
+            track(in: window, at: event.locationInWindow)
+        }
+        scrolled.allObjects.forEach(holdInside)
+        lastScroll = .now
+        if settleLink == nil, let view = window.contentView {
+            let link = view.displayLink(target: settler, selector: #selector(Settler.tick))
+            link.add(to: .main, forMode: .common)
+            settleLink = link
         }
     }
 
-    static func lockEdges(in window: NSWindow, at location: NSPoint) {
+    static func track(in window: NSWindow, at location: NSPoint) {
+        scrolled.removeAllObjects()
         guard let content = window.contentView else { return }
-        var found: [NSScrollView] = []
         var view = content.hitTest(content.convert(location, from: nil))
         while let current = view {
-            if let scrollView = current as? NSScrollView { found.append(scrollView) }
+            if let scrollView = current as? NSScrollView {
+                lock(scrollView)
+                scrolled.add(scrollView)
+            }
             view = current.superview
         }
-        scrolled.removeAllObjects()
-        found.forEach(scrolled.add)
-        found.forEach(lock)
+    }
+
+    static func holdInside(_ scrollView: NSScrollView) {
+        let clip = scrollView.contentView
+        let origin = clip.bounds.origin
+        let inside = clamped(
+            origin, bounds: clip.bounds.size, document: scrollView.documentView?.frame.size ?? .zero, insets: clip.contentInsets)
+        guard abs(inside.y - origin.y) > tolerance || abs(inside.x - origin.x) > tolerance else { return }
+        clip.scroll(to: inside)
+        scrollView.reflectScrolledClipView(clip)
+    }
+
+    static func clamped(_ origin: NSPoint, bounds: NSSize, document: NSSize, insets: NSEdgeInsets) -> NSPoint {
+        let top = -insets.top
+        let bottom = max(document.height - bounds.height + insets.bottom, top)
+        let leading = -insets.left
+        let trailing = max(document.width - bounds.width + insets.right, leading)
+        return NSPoint(x: min(max(origin.x, leading), trailing), y: min(max(origin.y, top), bottom))
     }
 
     private static func lock(_ scrollView: NSScrollView) {
@@ -30,21 +59,26 @@ final class RigidScrollEdgesView: NSView {
         if scrollView.horizontalScrollElasticity != .none { scrollView.horizontalScrollElasticity = .none }
     }
 
+    private final class Settler: NSObject {
+        @objc func tick(_ link: CADisplayLink) {
+            RigidScrollEdgesView.scrolled.allObjects.forEach(RigidScrollEdgesView.holdInside)
+            guard Date.now.timeIntervalSince(RigidScrollEdgesView.lastScroll) > RigidScrollEdgesView.settleDuration else { return }
+            link.invalidate()
+            RigidScrollEdgesView.settleLink = nil
+        }
+    }
+
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        lockEnclosingScrollView()
+        enclosingScrollView.map(Self.lock)
     }
 
     override func layout() {
         super.layout()
-        lockEnclosingScrollView()
+        enclosingScrollView.map(Self.lock)
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
         nil
-    }
-
-    private func lockEnclosingScrollView() {
-        enclosingScrollView.map(Self.lock)
     }
 }
