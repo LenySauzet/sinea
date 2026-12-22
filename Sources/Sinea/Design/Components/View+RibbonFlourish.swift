@@ -8,8 +8,12 @@ extension View {
                     RibbonFlourish()
                         .stroke(
                             Palette.flourish,
-                            style: StrokeStyle(lineWidth: max(proxy.size.height * 0.2, 36), lineCap: .round, lineJoin: .round))
+                            style: StrokeStyle(
+                                lineWidth: proxy.size.height * RibbonFlourish.scale * RibbonFlourish.weight, lineCap: .round,
+                                lineJoin: .round))
                 }
+                .opacity(Palette.flourishOpacity)
+                .compositingGroup()
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
             }

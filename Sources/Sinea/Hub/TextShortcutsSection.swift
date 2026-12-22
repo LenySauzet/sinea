@@ -112,7 +112,7 @@ struct TextShortcutsSection: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 36)
+        .padding(.vertical, settings.textShortcuts.isEmpty ? DictionarySection.welcomePadding : 36)
     }
 
     private func select(_ trigger: String) {

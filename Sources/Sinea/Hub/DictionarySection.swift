@@ -2,6 +2,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct DictionarySection: View {
+    static let welcomePadding: CGFloat = 104
 
     @Bindable var model: HubModel
     @Bindable var settings: SettingsStore
@@ -191,7 +192,7 @@ struct DictionarySection: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)
-        .padding(.vertical, 36)
+        .padding(.vertical, hasWords ? 36 : Self.welcomePadding)
     }
 
     @ViewBuilder
