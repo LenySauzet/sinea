@@ -4,8 +4,10 @@ struct InteractivePointer: ViewModifier {
     @Environment(\.isEnabled) private var isEnabled
 
     func body(content: Content) -> some View {
-        content.background {
-            if isEnabled { PointingHandArea() }
-        }
+        content
+            .pointerStyle(isEnabled ? .link : nil)
+            .overlay {
+                if isEnabled { PointingHandArea() }
+            }
     }
 }
