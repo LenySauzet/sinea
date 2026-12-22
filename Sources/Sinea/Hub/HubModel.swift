@@ -5,7 +5,6 @@ import Observation
 final class HubModel {
     private static let sectionKey = "hubSection"
     private static let rangeKey = "progressRange"
-    private static let dismissedKey = "hubDismissedBanners"
     private static let figuresKey = "hubSeenFigures"
     private static let settingsTabKey = "settingsTab"
     private static let sidebarCollapsedKey = "hubSidebarCollapsed"
@@ -28,10 +27,6 @@ final class HubModel {
         didSet { defaults.set(progressRange.rawValue, forKey: Self.rangeKey) }
     }
 
-    private(set) var dismissedBanners: Set<String> {
-        didSet { defaults.set(dismissedBanners.sorted(), forKey: Self.dismissedKey) }
-    }
-
     var practice = PracticeSessionTracker()
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -42,7 +37,6 @@ final class HubModel {
         settingsTab = defaults.string(forKey: Self.settingsTabKey).flatMap(SettingsTab.init(rawValue:)) ?? .general
         progressRange = defaults.string(forKey: Self.rangeKey).flatMap(ProgressRange.init(rawValue:)) ?? .month
         isSidebarCollapsed = defaults.bool(forKey: Self.sidebarCollapsedKey)
-        dismissedBanners = Set(defaults.stringArray(forKey: Self.dismissedKey) ?? [])
     }
 
     func showSettings(_ tab: SettingsTab? = nil) {
@@ -57,14 +51,6 @@ final class HubModel {
     func show(_ destination: HubSection) {
         section = destination
         showsSettings = false
-    }
-
-    func isDismissed(_ banner: String) -> Bool {
-        dismissedBanners.contains(banner)
-    }
-
-    func dismiss(_ banner: String) {
-        dismissedBanners.insert(banner)
     }
 
     func seenFigure(_ name: String) -> Double? {

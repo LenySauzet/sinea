@@ -27,12 +27,9 @@ struct SilkScene: View {
 
     @ViewBuilder
     private func plate(_ layer: SilkLayer, size: CGSize) -> some View {
-        let bleed = Metrics.Onboarding.silkBleed
-        let scale = displayScale * layer.resolution
-        let key = SilkCache.Key(
-            layer: layer, width: Int((size.width + 2 * bleed).rounded()), height: Int((size.height + 2 * bleed).rounded()), scale: scale)
+        let key = SilkCache.Key(layer: layer, size: size, displayScale: displayScale)
         if size.width > 0, size.height > 0, let image = SilkCache.shared.image(for: key) {
-            Image(decorative: image, scale: scale)
+            Image(decorative: image, scale: key.scale)
                 .resizable()
                 .frame(width: CGFloat(key.width), height: CGFloat(key.height))
                 .offset(layer.drift(at: time))

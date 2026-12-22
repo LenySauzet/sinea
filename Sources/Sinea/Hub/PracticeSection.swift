@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct PracticeSection: View {
-    static let bannerID = "practice-intro"
 
     @Bindable var model: HubModel
     let settings: SettingsStore
@@ -23,17 +22,13 @@ struct PracticeSection: View {
                     .disabled((progress?.recordings ?? 0) == 0)
             }
             .pageEntrance(0)
-            if !model.isDismissed(Self.bannerID) {
-                Banner(
-                    mood: HubSection.practice.mood, headline: "Trace whole *sentences.*",
-                    message:
-                        "French sentences, one at a time, each in a single stroke. It builds speed, and each one you trace can help train Sinea.",
-                    chips: ["One stroke per sentence", "Pick up where you left off"]
-                ) {
-                    model.dismiss(Self.bannerID)
-                }
-                .pageEntrance(1)
-            }
+            Banner(
+                mood: HubSection.practice.mood, headline: "Trace whole *sentences.*",
+                message:
+                    "French sentences, one at a time, each in a single stroke. It builds speed, and each one you trace can help train Sinea.",
+                chips: ["One stroke per sentence", "Pick up where you left off"]
+            )
+            .pageEntrance(1)
             sessionCard(isPracticing: isPracticing).pageEntrance(2)
             recordingsNote.pageEntrance(3)
         }

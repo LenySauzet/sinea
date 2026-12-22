@@ -2,7 +2,6 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct DictionarySection: View {
-    static let bannerID = "dictionary-intro"
 
     @Bindable var model: HubModel
     @Bindable var settings: SettingsStore
@@ -45,16 +44,12 @@ struct DictionarySection: View {
                 .buttonStyle(.pill(.primary))
             }
             .pageEntrance(0)
-            if !model.isDismissed(Self.bannerID) {
-                Banner(
-                    mood: HubSection.dictionary.mood, headline: "Teach Sinea *your words.*",
-                    message: "Add a word once, then trace it like any other. Sinea also learns the words you write often.",
-                    chips: ["Figma", "Kubernetes", "Montréal", "SwiftUI"]
-                ) {
-                    model.dismiss(Self.bannerID)
-                }
-                .pageEntrance(1)
-            }
+            Banner(
+                mood: HubSection.dictionary.mood, headline: "Teach Sinea *your words.*",
+                message: "Add a word once, then trace it like any other. Sinea also learns the words you write often.",
+                chips: ["Figma", "Kubernetes", "Montréal", "SwiftUI"]
+            )
+            .pageEntrance(1)
             HStack(spacing: Space.m) {
                 SlidingSegment(
                     label: "Words", selection: $tab, options: [.yours, .learned], title: { $0 == .yours ? "Your Words" : "Learned" },

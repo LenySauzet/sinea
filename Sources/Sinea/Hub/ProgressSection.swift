@@ -22,11 +22,9 @@ struct ProgressSection: View {
             }
             .pageEntrance(0)
             if summary.hasHistory {
-                if let milestone = activity.log.milestones.first, !model.isDismissed(milestone.bannerID) {
-                    Banner(mood: HubSection.progress.mood, headline: milestone.headline, message: milestone.message) {
-                        model.dismiss(milestone.bannerID)
-                    }
-                    .pageEntrance(1)
+                if let milestone = activity.log.milestones.first {
+                    Banner(mood: HubSection.progress.mood, headline: milestone.headline, message: milestone.message)
+                        .pageEntrance(1)
                 }
                 figures(summary)
                     .zIndex(1)

@@ -1,19 +1,6 @@
 import SineaCore
 
 extension Milestone {
-    var bannerID: String {
-        let (year, month, date) = day.components
-        let kind =
-            switch kind {
-            case .totalWords(_, let total): "words-\(total)"
-            case .firstSend: "first-send"
-            case .bestDay(let words): "best-day-\(words)"
-            case .accurateWeek: "accurate-week"
-            case .daysWritten(let days): "days-\(days)"
-            }
-        return "milestone-\(year)-\(month)-\(date)-\(kind)"
-    }
-
     var headline: String {
         switch kind {
         case .totalWords(let rung, let total): "\(DisplayFormat.words(total)). *\(rung.shortComparison)*"

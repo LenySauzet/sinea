@@ -2,7 +2,6 @@ import SineaCore
 import SwiftUI
 
 struct TextShortcutsSection: View {
-    static let bannerID = "shortcuts-intro"
 
     @Bindable var model: HubModel
     @Bindable var settings: SettingsStore
@@ -35,16 +34,12 @@ struct TextShortcutsSection: View {
                 .buttonStyle(.pill(.primary))
             }
             .pageEntrance(0)
-            if !model.isDismissed(Self.bannerID) {
-                Banner(
-                    mood: HubSection.textShortcuts.mood, headline: "Short words, *long texts.*",
-                    message: "An address, a signature, a link you paste all day: give it a shortcut and trace that instead.",
-                    chips: ["addr → 12 rue des Lilas", "sig → your signature"]
-                ) {
-                    model.dismiss(Self.bannerID)
-                }
-                .pageEntrance(1)
-            }
+            Banner(
+                mood: HubSection.textShortcuts.mood, headline: "Short words, *long texts.*",
+                message: "An address, a signature, a link you paste all day: give it a shortcut and trace that instead.",
+                chips: ["addr → 12 rue des Lilas", "sig → your signature"]
+            )
+            .pageEntrance(1)
             if !settings.textShortcuts.isEmpty {
                 HStack {
                     Text(DisplayFormat.counted(settings.textShortcuts.count, "shortcut", "shortcuts"))

@@ -7,7 +7,7 @@ struct OnboardingBackdrop: View {
 
     var body: some View {
         ZStack {
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: reduceMotion || !appearsActive)) { context in
+            TimelineView(.animation(paused: reduceMotion || !appearsActive)) { context in
                 SilkScene(time: reduceMotion ? 0 : context.date.timeIntervalSinceReferenceDate, depth: Double(step.rawValue))
             }
             welcomeScrim

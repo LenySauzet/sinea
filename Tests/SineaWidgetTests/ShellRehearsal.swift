@@ -12,7 +12,6 @@ struct ShellRehearsal {
         let fresh = ShellFixture()
         let used = ShellFixture()
         used.populateHub()
-        used.hub.dismiss(DictionarySection.bannerID)
         for fixture in [fresh, used] { fixture.settings.appearance = dark ? .dark : .light }
         for section in HubSection.allCases {
             for (state, fixture) in [("empty", fresh), ("populated", used)] where section != .gestures || state == "populated" {
@@ -27,7 +26,6 @@ struct ShellRehearsal {
     @Test(arguments: [false, true]) func hubSidebar(dark: Bool) async {
         let fixture = ShellFixture()
         fixture.populateHub()
-        fixture.hub.dismiss(DictionarySection.bannerID)
         fixture.settings.appearance = dark ? .dark : .light
         for collapsed in [false, true] {
             fixture.hub.isSidebarCollapsed = collapsed
@@ -60,7 +58,6 @@ struct ShellRehearsal {
     @Test(arguments: [false, true]) func settingsDismiss(dark: Bool) async {
         let fixture = ShellFixture()
         fixture.populateHub()
-        fixture.hub.dismiss(DictionarySection.bannerID)
         fixture.settings.appearance = dark ? .dark : .light
         for presence in [1.0, 0.75, 0.5, 0.25, 0.05] {
             let scene = ZStack {

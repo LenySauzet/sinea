@@ -6,11 +6,25 @@ final class SilkCache {
         let width: Int
         let height: Int
         let scale: CGFloat
+
+        init(layer: SilkLayer, size: CGSize, displayScale: CGFloat) {
+            let bleed = Metrics.Onboarding.silkBleed
+            self.layer = layer
+            width = Int((size.width + 2 * bleed).rounded())
+            height = Int((size.height + 2 * bleed).rounded())
+            scale = displayScale * layer.resolution
+        }
     }
 
     static let shared = SilkCache()
 
     private var images: [Key: CGImage] = [:]
+
+    func prepare(size: CGSize, displayScale: CGFloat) {
+        for layer in SilkLayer.allCases {
+            _ = image(for: Key(layer: layer, size: size, displayScale: displayScale))
+        }
+    }
 
     func image(for key: Key) -> CGImage? {
         if let image = images[key] { return image }

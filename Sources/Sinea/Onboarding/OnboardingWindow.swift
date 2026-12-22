@@ -26,6 +26,7 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
     func show() {
         let window = window ?? makeWindow()
         self.window = window
+        SilkCache.shared.prepare(size: Metrics.Onboarding.size, displayScale: window.backingScaleFactor)
         NSApp.activate()
         window.makeKeyAndOrderFront(nil)
     }

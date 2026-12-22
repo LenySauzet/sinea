@@ -174,6 +174,11 @@ nonisolated struct SilkPainter {
             shading: along(
                 [(Palette.Silk.lavender.opacity(0.35), 0), (Palette.Silk.lavender, 0.75), (Palette.Silk.rim, 1)],
                 from: CGPoint(x: 0, y: 0.98), to: CGPoint(x: 0.56, y: 0.84)), width: 60, blur: 24, clip: left, opacity: 0.8)
+        rim(
+            leftCrest, in: &context,
+            shading: along(
+                [(Palette.Silk.lit.opacity(0.4), 0), (Palette.Silk.lavender, 0.75), (Palette.Silk.rim, 1)], from: CGPoint(x: 0, y: 0.98),
+                to: CGPoint(x: 0.56, y: 0.84)), width: 1.6)
         context.drawLayer { layer in
             layer.addFilter(.shadow(color: .black.opacity(0.6), radius: 14, x: -6, y: 2))
             layer.fill(
@@ -188,11 +193,6 @@ nonisolated struct SilkPainter {
                 [(Palette.Silk.rim, 0), (Palette.Silk.lavender, 0.3), (Palette.Silk.lavender.opacity(0.7), 1)],
                 from: CGPoint(x: 0.52, y: 0.85), to: CGPoint(x: 1.04, y: 0.77)), width: 54, blur: 22, clip: right, opacity: 0.65)
         glow(seam, in: &context, shading: .color(Palette.Silk.edge), width: 16, blur: 9, clip: right, opacity: 0.3)
-        rim(
-            leftCrest, in: &context,
-            shading: along(
-                [(Palette.Silk.lit.opacity(0.4), 0), (Palette.Silk.lavender, 0.75), (Palette.Silk.rim, 1)], from: CGPoint(x: 0, y: 0.98),
-                to: CGPoint(x: 0.56, y: 0.84)), width: 1.6)
         rim(
             rightCrest, in: &context,
             shading: along(

@@ -124,7 +124,7 @@ struct KitBoard: View {
             Banner(
                 mood: .dawn, headline: "40,260 words. *About a short novel.*",
                 message: "You crossed it on 26 November, writing by hand on your trackpad.",
-                action: Banner.Action(title: "Share Card…") {}, dismiss: {})
+                action: Banner.Action(title: "Share Card…") {})
             inks
         }
         .padding(28)

@@ -13,7 +13,6 @@ struct Banner: View {
     let message: String
     var chips: [String] = []
     var action: Action?
-    var dismiss: (() -> Void)?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
@@ -52,23 +51,10 @@ struct Banner: View {
                 }
             }
             .padding(Space.xl)
-            .padding(.trailing, Space.xxl)
         }
         .frame(height: Self.height)
         .clipShape(shape)
         .overlay(shape.strokeBorder(.white.opacity(0.1), lineWidth: 0.5))
-        .overlay(alignment: .topTrailing) {
-            if let dismiss {
-                Button {
-                    withAnimation(Motion.adaptive(Motion.dismiss, reduceMotion: reduceMotion), dismiss)
-                } label: {
-                    Image(systemName: "xmark")
-                }
-                .buttonStyle(.icon(.onArt))
-                .accessibilityLabel("Dismiss")
-                .padding(Space.m)
-            }
-        }
         .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .contain)
         .transition(reduceMotion ? .opacity : .scale(scale: 0.98, anchor: .top).combined(with: .opacity))
