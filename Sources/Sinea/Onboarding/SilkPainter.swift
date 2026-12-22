@@ -144,7 +144,14 @@ nonisolated struct SilkPainter {
         glow(upper, in: &context, shading: upperLight, width: 90, blur: 40, clip: sheet, opacity: 0.75)
         glow(diagonal, in: &context, shading: diagonalLight, width: 80, blur: 36, clip: sheet, opacity: 0.7)
         glow(fold, in: &context, shading: .color(Palette.Silk.edge), width: 36, blur: 20, clip: sheet, opacity: 0.14)
-        glow(fold, in: &context, shading: .color(Palette.Silk.edge), width: 1.2, blur: 1.5, opacity: 0.22)
+        glow(
+            fold, in: &context,
+            shading: along(
+                [
+                    (Palette.Silk.edge.opacity(0), 0), (Palette.Silk.edge, 0.35), (Palette.Silk.edge, 0.7),
+                    (Palette.Silk.edge.opacity(0), 1),
+                ],
+                from: CGPoint(x: 0.14, y: 0.55), to: CGPoint(x: 0.56, y: 0.84)), width: 1.2, blur: 1.5, opacity: 0.22)
         rim(
             upper, in: &context,
             shading: along(
@@ -153,7 +160,10 @@ nonisolated struct SilkPainter {
         rim(
             diagonal, in: &context,
             shading: along(
-                [(Palette.Silk.rim, 0), (Palette.Silk.lavender, 0.35), (Palette.Silk.edge.opacity(0.85), 1)],
+                [
+                    (Palette.Silk.rim.opacity(0), 0), (Palette.Silk.rim, 0.12), (Palette.Silk.lavender, 0.4),
+                    (Palette.Silk.edge.opacity(0.85), 1),
+                ],
                 from: CGPoint(x: 0.56, y: 0.84), to: CGPoint(x: 1.04, y: 0.45)), width: 1.5)
     }
 
@@ -177,8 +187,11 @@ nonisolated struct SilkPainter {
         rim(
             leftCrest, in: &context,
             shading: along(
-                [(Palette.Silk.lit.opacity(0.4), 0), (Palette.Silk.lavender, 0.75), (Palette.Silk.rim, 1)], from: CGPoint(x: 0, y: 0.98),
-                to: CGPoint(x: 0.56, y: 0.84)), width: 1.6)
+                [
+                    (Palette.Silk.lit.opacity(0.4), 0), (Palette.Silk.lavender, 0.7), (Palette.Silk.rim, 0.88),
+                    (Palette.Silk.rim.opacity(0), 1),
+                ],
+                from: CGPoint(x: 0, y: 0.98), to: CGPoint(x: 0.56, y: 0.84)), width: 1.6)
         context.drawLayer { layer in
             layer.addFilter(.shadow(color: .black.opacity(0.6), radius: 14, x: -6, y: 2))
             layer.fill(
@@ -192,13 +205,24 @@ nonisolated struct SilkPainter {
             shading: along(
                 [(Palette.Silk.rim, 0), (Palette.Silk.lavender, 0.3), (Palette.Silk.lavender.opacity(0.7), 1)],
                 from: CGPoint(x: 0.52, y: 0.85), to: CGPoint(x: 1.04, y: 0.77)), width: 54, blur: 22, clip: right, opacity: 0.65)
-        glow(seam, in: &context, shading: .color(Palette.Silk.edge), width: 16, blur: 9, clip: right, opacity: 0.3)
+        glow(
+            seam, in: &context,
+            shading: along(
+                [(Palette.Silk.edge.opacity(0), 0), (Palette.Silk.edge, 0.35), (Palette.Silk.edge.opacity(0.6), 1)],
+                from: CGPoint(x: 0.52, y: 0.848), to: CGPoint(x: 0.24, y: 1.06)), width: 16, blur: 9, clip: right, opacity: 0.3)
         rim(
             rightCrest, in: &context,
             shading: along(
-                [(Palette.Silk.rim, 0), (Palette.Silk.lavender, 0.35), (Palette.Silk.lavender.opacity(0.7), 1)],
+                [
+                    (Palette.Silk.rim.opacity(0), 0), (Palette.Silk.rim, 0.12), (Palette.Silk.lavender, 0.4),
+                    (Palette.Silk.lavender.opacity(0.7), 1),
+                ],
                 from: CGPoint(x: 0.52, y: 0.85), to: CGPoint(x: 1.04, y: 0.77)), width: 1.6)
-        context.stroke(seam, with: .color(Palette.Silk.edge.opacity(0.65)), style: StrokeStyle(lineWidth: 1, lineCap: .round))
+        context.stroke(
+            seam,
+            with: along(
+                [(Palette.Silk.edge.opacity(0), 0), (Palette.Silk.edge.opacity(0.65), 0.3), (Palette.Silk.edge.opacity(0.4), 1)],
+                from: CGPoint(x: 0.52, y: 0.848), to: CGPoint(x: 0.24, y: 1.06)), style: StrokeStyle(lineWidth: 1, lineCap: .round))
     }
 
     private func paintGlow(in context: inout GraphicsContext) {

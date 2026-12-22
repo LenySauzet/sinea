@@ -6,7 +6,7 @@ struct FirstSentenceStep: View {
     let settings: SettingsStore
     let permissions: PermissionCenter
     let sandbox: TracingSandbox
-    let trackpad: TrackpadCheck
+    let actions: OnboardingActions
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var offersOneStroke: Bool {
@@ -14,14 +14,26 @@ struct FirstSentenceStep: View {
     }
 
     var body: some View {
-        VStack(spacing: Space.m) {
-            SandboxWidget(sandbox: sandbox)
+        VStack(spacing: Space.l) {
+            HStack(alignment: .center, spacing: Space.xl) {
+                SandboxWidget(sandbox: sandbox)
+                    .overlay(alignment: .topTrailing) {
+                        Text("Example")
+                            .textRole(.caption)
+                            .foregroundStyle(.white.opacity(0.7))
+                            .padding(.horizontal, 8)
+                            .frame(height: 20)
+                            .background(Capsule(style: .continuous).fill(.white.opacity(0.1)))
+                            .padding(Space.s)
+                    }
+                ExampleBeats(current: sandbox.exampleBeat)
+            }
             ZStack {
                 if let traced = sandbox.traced {
                     SentenceComparison(traced: traced, result: sandbox.result)
                         .transition(.opacity.combined(with: .offset(y: reduceMotion ? 0 : 6)))
                 } else {
-                    SentencePrompt(prompt: sandbox.prompt, typing: sandbox.typing)
+                    SentencePrompt(prompt: sandbox.prompt)
                         .transition(.opacity)
                 }
             }
@@ -35,16 +47,20 @@ struct FirstSentenceStep: View {
         }
         .onAppear {
             sandbox.onSend = { model.record($0) }
-            sandbox.activate()
-            trackpad.forward = { [sandbox] frame in sandbox.receive(frame) }
+            sandbox.prepare()
+            actions.captureSends(true)
+            actions.openKeyboard()
         }
         .onDisappear {
-            trackpad.forward = nil
-            sandbox.deactivate()
+            actions.captureSends(false)
+            actions.closeKeyboard()
         }
         .task {
-            guard !reduceMotion else { return }
-            await sandbox.playGhost()
+            if reduceMotion {
+                sandbox.showExample(at: .slide)
+            } else {
+                await sandbox.playExample()
+            }
         }
         .onChange(of: model.firstSentence == nil, initial: true) { _, missing in
             model.isContinueBlocked = missing

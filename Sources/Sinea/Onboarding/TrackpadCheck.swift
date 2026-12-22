@@ -13,7 +13,6 @@ final class TrackpadCheck {
     private(set) var conflict: TrackpadConflict?
     var hasAddressedConflict = false
 
-    @ObservationIgnored var forward: ((TrackpadFrame) -> Void)?
     @ObservationIgnored private var recognizer = MultitouchSwipeRecognizer()
     @ObservationIgnored private var recent: [TrackpadFrame] = []
     @ObservationIgnored private let readConflict: () -> TrackpadConflict?
@@ -34,6 +33,5 @@ final class TrackpadCheck {
         recent = recent.filter { frame.time - $0.time < Self.tailDuration && $0.fingers.count == frame.fingers.count } + [frame]
         fingers = frame.fingers
         tails = frame.fingers.indices.map { index in recent.map { $0.fingers[index] } }
-        forward?(frame)
     }
 }

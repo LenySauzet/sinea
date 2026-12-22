@@ -11,7 +11,7 @@ struct TouchStage: View {
     @State private var hintStart = Date.now
 
     private var showsHint: Bool {
-        check.fingers.isEmpty && !check.hasSwiped
+        check.fingers.isEmpty
     }
 
     var body: some View {

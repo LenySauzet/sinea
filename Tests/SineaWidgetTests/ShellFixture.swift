@@ -54,9 +54,7 @@ final class ShellFixture {
         phrases = Journal(name: "phrases", directory: directory)
         let flows = Journal(name: "flows", directory: directory)
         sandbox = TracingSandbox(
-            settings: settings, permissions: permissions, decoders: DecoderStore(), personal: personal, stats: stats, traces: traces,
-            phrases: phrases, flows: flows, cleanUp: { text in text.prefix(1).uppercased() + text.dropFirst() + "." })
-        sandbox.hasPlayedGhost = true
+            settings: settings, permissions: permissions, cleanUp: { text in text.prefix(1).uppercased() + text.dropFirst() + "." })
         data = DataStore(
             directory: directory, personal: personal, traces: traces, flows: flows, sends: sends, phrases: phrases, history: history,
             stats: stats, activity: activity)

@@ -1,12 +1,15 @@
 import SwiftUI
 
 struct TrackpadStep: View {
+    private static let advanceDelay = Duration.milliseconds(900)
+
     let model: OnboardingModel
     @Bindable var settings: SettingsStore
     let permissions: PermissionCenter
     let check: TrackpadCheck
     @Environment(\.appearsActive) private var appearsActive
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var opened = false
 
     private var verdict: TrackpadVerdict {
         TrackpadVerdict(
@@ -35,7 +38,15 @@ struct TrackpadStep: View {
             model.isContinueBlocked = !$1
         }
         .onChange(of: verdict) { previous, verdict in
-            if verdict == .works, previous != .works { Haptics { settings.playsHaptics }.play(.structure) }
+            if verdict == .works, previous != .works {
+                Haptics { settings.playsHaptics }.play(.structure)
+                opened = true
+            }
+        }
+        .task(id: opened) {
+            guard opened else { return }
+            try? await Task.sleep(for: Self.advanceDelay)
+            if model.step == .trackpad { model.advance() }
         }
         .onChange(of: appearsActive) { if $1 { check.checkSystemGestures() } }
         .onAppear(perform: check.checkSystemGestures)
@@ -52,7 +63,7 @@ struct TrackpadStep: View {
             StatusLabel("Waiting for a three-finger swipe down…", status: .checking)
                 .textRole(.callout)
         case .works:
-            StatusLabel("Three-finger swipe down works.", status: .success)
+            StatusLabel("It works. Sinea is open, let’s write something.", status: .success)
                 .textRole(.callout)
                 .symbolEffect(.bounce, options: .nonRepeating, value: reduceMotion ? false : check.hasSwiped)
         case .shortcutOnly:

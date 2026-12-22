@@ -13,8 +13,8 @@ struct SandboxWidget: View {
         let shape = RoundedRectangle(cornerRadius: Metrics.panelRadius, style: .continuous)
         ComposerView(
             typing: sandbox.typing, draftHeight: $sandbox.draftHeight,
-            maximumDraftHeight: Metrics.draftLineHeight * 2 + Metrics.draftVerticalPadding * 2, departure: sandbox.departure,
-            actions: inertActions, prompt: sandbox.prompt
+            maximumDraftHeight: Metrics.draftLineHeight * 2 + Metrics.draftVerticalPadding * 2, departure: nil,
+            actions: inertActions, prompt: ""
         )
         .frame(width: panel.width, height: panel.height)
         .overlay(alignment: .bottomLeading) {
@@ -28,15 +28,10 @@ struct SandboxWidget: View {
         .allowsHitTesting(false)
         .scaleEffect(Self.scale, anchor: .topLeading)
         .frame(width: panel.width * Self.scale, height: panel.height * Self.scale, alignment: .topLeading)
-        .overlay(alignment: .bottomLeading) {
-            PointerSurface(layoutSize: layout.size, onInput: sandbox.handle)
-                .frame(width: keyboard.width * Self.scale, height: keyboard.height * Self.scale)
-                .padding(Metrics.panelPadding * Self.scale)
-        }
         .elevation(.lifted)
         .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Sinea keyboard")
+        .accessibilityLabel("Example of tracing a word")
     }
 
     private var ghost: some View {

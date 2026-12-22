@@ -45,6 +45,7 @@ final class OverlayController: NSObject {
     var contactObserver: ((TrackpadFrame) -> Void)? {
         didSet { applyTrackpadReading() }
     }
+    var sendCapture: ((String, SessionTally, Date) -> Void)?
 
     init(
         settings: SettingsStore, permissions: PermissionCenter, decoders: DecoderStore, personal: PersonalStore, history: HistoryStore,
@@ -317,6 +318,7 @@ final class OverlayController: NSObject {
             session.refresh()
         }
         draftBeforeSelection = nil
+        if let sendCapture { return sendCapture(text, tally, confirmedAt) }
         if settings.learnsFromWriting, settings.learnsWords { personal.learn(from: text) }
         delivery.send(text, allowsRevision: revising, tally: tally, confirmedAt: confirmedAt)
     }
@@ -335,10 +337,7 @@ final class OverlayController: NSObject {
     }
 
     private func receive(_ frame: TrackpadFrame) {
-        if let contactObserver, !overlay.isOpen {
-            contactObserver(frame)
-            return
-        }
+        contactObserver?(frame)
         if opensWithSwipe, previousFingerCount < openingSwipe.fingerCount, frame.fingers.count >= openingSwipe.fingerCount {
             gestureBelongsToSystem = !overlay.isOpen && SystemOverview.isShowing
         }

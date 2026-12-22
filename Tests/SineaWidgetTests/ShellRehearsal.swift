@@ -365,17 +365,13 @@ struct ShellRehearsal {
         }
         await film(ShellFixture(conflict: .appExpose), "3-trackpad-conflict", at: .trackpad)
         await film(ShellFixture(trackpads: 0), "3-trackpad-none", at: .trackpad)
-        let ghost = ShellFixture()
-        ghost.settings.language = .english
-        ghost.settings.layout = .qwerty
-        ghost.sandbox.hasPlayedGhost = false
-        await film(ghost, "4-first-sentence-ghost", at: .firstSentence, settle: .milliseconds(1500))
-        fixture.onboarding.advance()
-        await film(fixture, "4-first-sentence") {
-            fixture.sandbox.typing.draft = Draft(text: "sounds good to me")
-            fixture.sandbox.send()
-            fixture.sandbox.typing.draft = Draft(text: "sounds ")
-            fixture.sandbox.typing.composing = "good"
+        let example = ShellFixture()
+        example.settings.language = .english
+        example.settings.layout = .qwerty
+        await film(example, "4-first-sentence-example", at: .firstSentence) { example.sandbox.showExample(at: .hold) }
+        await film(fixture, "4-first-sentence", at: .firstSentence) {
+            fixture.sandbox.showExample(at: .slide)
+            fixture.sandbox.record("sounds good to me", tally: SessionTally(startedAt: .now.addingTimeInterval(-4)), confirmedAt: .now)
         }
         fixture.onboarding.advance()
         await film(fixture, "5-summon")

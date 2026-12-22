@@ -84,7 +84,7 @@ struct OnboardingView: View {
         case .permissions: PermissionsStep(model: model, settings: settings, permissions: permissions, trackpad: trackpad)
         case .trackpad: TrackpadStep(model: model, settings: settings, permissions: permissions, check: trackpad)
         case .firstSentence:
-            FirstSentenceStep(model: model, settings: settings, permissions: permissions, sandbox: sandbox, trackpad: trackpad)
+            FirstSentenceStep(model: model, settings: settings, permissions: permissions, sandbox: sandbox, actions: actions)
         case .summon:
             SummonStep(
                 model: model, settings: settings, hotKey: hotKey, permissions: permissions, isKeyboardOpen: actions.isKeyboardOpen)

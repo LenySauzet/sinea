@@ -30,9 +30,7 @@ final class AppEnvironment {
             sandbox: tracingSandbox, actions: onboardingActions)
     }
     private lazy var trackpadCheck = TrackpadCheck()
-    private lazy var tracingSandbox = TracingSandbox(
-        settings: settings, permissions: permissions, decoders: decoders, personal: personal, stats: stats, traces: traces,
-        phrases: phrases, flows: flows)
+    private lazy var tracingSandbox = TracingSandbox(settings: settings, permissions: permissions)
 
     init() {
         stats = StatsStore(activity: activity)
@@ -184,7 +182,12 @@ final class AppEnvironment {
             readContacts: { [unowned self] reads in
                 overlay.contactObserver = reads ? { [trackpadCheck] frame in trackpadCheck.receive(frame) } : nil
             },
-            isKeyboardOpen: { [overlay] in overlay.isOpen }
+            isKeyboardOpen: { [overlay] in overlay.isOpen },
+            openKeyboard: { [overlay] in if !overlay.isOpen { overlay.open(centeringPointer: true) } },
+            closeKeyboard: { [overlay] in overlay.close() },
+            captureSends: { [unowned self] captures in
+                overlay.sendCapture = captures ? { [tracingSandbox] in tracingSandbox.record($0, tally: $1, confirmedAt: $2) } : nil
+            }
         )
     }
 

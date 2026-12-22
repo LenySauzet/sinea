@@ -54,8 +54,6 @@ struct TrackpadCheckTests {
 
     @Test func aThreeFingerSwipeDownIsRecognisedAndFingersAreShown() {
         let check = TrackpadCheck { nil }
-        var forwarded = 0
-        check.forward = { _ in forwarded += 1 }
         for step in 0..<8 {
             let y = 0.7 - Float(step) * 0.04
             check.receive(TrackpadFrame(fingers: [Point(0.3, y), Point(0.5, y), Point(0.7, y)], time: Double(step) * 0.03))
@@ -64,7 +62,6 @@ struct TrackpadCheckTests {
         #expect(check.hasSwiped)
         #expect(check.fingers.count == 3)
         #expect(check.tails.allSatisfy { $0.count > 1 })
-        #expect(forwarded == 8)
         check.receive(TrackpadFrame(fingers: [], time: 1))
         #expect(check.fingers.isEmpty)
     }
