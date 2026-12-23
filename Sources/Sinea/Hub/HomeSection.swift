@@ -5,7 +5,7 @@ struct HomeSection: View {
     @Bindable var model: HubModel
     let settings: SettingsStore
     let activity: ActivityStore
-    let history: SentHistory
+    let sent: SentHistory
     let fullName: String
     let openKeyboard: () -> Void
     var today: Day?
@@ -22,8 +22,10 @@ struct HomeSection: View {
 
     var body: some View {
         HubPage {
-            PageHeader(HomeGreeting.title(fullName: fullName), subtitle: HomeGreeting.date(.now))
-                .pageEntrance(0)
+            PageHeader(
+                HomeGreeting.title(fullName: fullName, isReturning: activity.log.lifetime.words > 0), subtitle: HomeGreeting.date(.now)
+            )
+            .pageEntrance(0)
             if isWide {
                 HStack(alignment: .top, spacing: Metrics.Hub.blockGap) {
                     VStack(alignment: .leading, spacing: Metrics.Hub.blockGap) {
@@ -45,7 +47,7 @@ struct HomeSection: View {
         } action: {
             width = $0
         }
-        .task { await history.load() }
+        .task { await sent.load() }
     }
 
     private var banner: some View {
@@ -62,7 +64,7 @@ struct HomeSection: View {
 
     private var historyCard: some View {
         SentHistoryCard(
-            history: history, isEnabled: settings.learnsFromWriting, today: currentDay,
+            history: sent, isEnabled: settings.learnsFromWriting, today: currentDay,
             openPrivacy: { model.showSettings(.privacy) }, openKeyboard: openKeyboard)
     }
 }

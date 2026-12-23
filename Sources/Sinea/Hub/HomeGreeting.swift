@@ -8,8 +8,13 @@ nonisolated enum HomeGreeting {
         return String(first)
     }
 
-    static func title(fullName: String) -> String {
-        firstName(from: fullName).map { "Welcome back, *\($0)*" } ?? "Welcome *back*"
+    static func title(fullName: String, isReturning: Bool) -> String {
+        switch (firstName(from: fullName), isReturning) {
+        case (let name?, true): "Welcome back, *\(name)*"
+        case (let name?, false): "Welcome, *\(name)*"
+        case (nil, true): "Welcome *back*"
+        case (nil, false): "Welcome to *Sinea*"
+        }
     }
 
     static func date(_ date: Date) -> String {

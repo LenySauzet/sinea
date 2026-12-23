@@ -38,10 +38,9 @@ struct SineaMenuTests {
     @Test func privacyCopySaysExactlyWhatConnects() {
         #expect(PrivacySettings.connectionNote(updates: false, license: false).detail.hasPrefix("Sinea never connects to the internet."))
         let updates = PrivacySettings.connectionNote(updates: true, license: false)
-        #expect(updates.detail.contains("update feed"))
-        #expect(!updates.detail.contains("Polar"))
-        let both = PrivacySettings.connectionNote(updates: true, license: true).detail
-        #expect(both.contains("update feed") && both.contains("Polar") && both.contains("never leave this Mac"))
-        #expect(!both.contains("never connects"))
+        #expect(updates.detail.hasPrefix("Sinea goes online only to check for updates."))
+        let both = PrivacySettings.connectionNote(updates: true, license: true)
+        #expect(both.detail.contains("updates and to verify your license with Polar"))
+        #expect(both.title == "What you write never leaves this Mac")
     }
 }

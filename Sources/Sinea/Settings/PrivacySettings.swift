@@ -35,7 +35,7 @@ struct PrivacySettings: View {
             SettingsGroup("Stored on this Mac") {
                 SettingsToggle(
                     "Keep traces and sent texts",
-                    detail: "Used for your progress and to learn how you trace. When off, Sinea keeps only daily totals.",
+                    detail: "Used for your history on Home and to learn how you trace. When off, Sinea keeps only daily totals.",
                     isOn: $settings.learnsFromWriting)
                 sizeRow(.traces, value: (bytes[.traces] ?? 0).dataSize())
                 sizeRow(.sentTexts, value: (bytes[.sentTexts] ?? 0).dataSize())
@@ -148,21 +148,18 @@ struct PrivacySettings: View {
     static func connectionNote(updates: Bool, license: Bool) -> (title: String, detail: String) {
         let onDevice = "Cleanup runs on Apple Intelligence, on this Mac."
         let purposes = [
-            updates ? "to check the update feed for new versions" : nil,
-            license ? "to activate and verify your license with Polar, sending your key and this Mac’s name" : nil,
+            updates ? "to check for updates" : nil,
+            license ? "to verify your license with Polar (your key and this Mac’s name)" : nil,
         ].compactMap(\.self)
         guard !purposes.isEmpty else {
             return ("Everything stays on this Mac", "Sinea never connects to the internet. \(onDevice)")
         }
-        return (
-            "What you write stays on this Mac",
-            "Sinea connects to the internet only \(purposes.joined(separator: ", and ")). Your text, traces and words never leave this Mac. \(onDevice)"
-        )
+        return ("What you write never leaves this Mac", "Sinea goes online only \(purposes.joined(separator: " and ")). \(onDevice)")
     }
 
     static func eraseTracesMessage(traces: Int, sentTexts: Int) -> String {
         let parts = [(traces, "traces"), (sentTexts, "sent texts")].filter { $0.0 > 0 }.map { "\($0.0.dataSize()) of \($0.1)" }
         let what = parts.isEmpty ? "Your traces and sent texts" : parts.joined(separator: " and ")
-        return "\(what) will be deleted from this Mac. Your progress keeps its daily totals. This can’t be undone."
+        return "\(what) will be deleted from this Mac. Insights keep their daily totals. This can’t be undone."
     }
 }

@@ -62,10 +62,12 @@ final class HomeTests {
     }
 
     @Test func welcomeUsesTheFirstWordOfTheFullName() {
-        #expect(HomeGreeting.title(fullName: "Léa Martin") == "Welcome back, *Léa*")
-        #expect(HomeGreeting.title(fullName: "  Jean-Luc  Picard ") == "Welcome back, *Jean-Luc*")
-        #expect(HomeGreeting.title(fullName: "") == "Welcome *back*")
-        #expect(HomeGreeting.title(fullName: "  ") == "Welcome *back*")
+        #expect(HomeGreeting.title(fullName: "Léa Martin", isReturning: true) == "Welcome back, *Léa*")
+        #expect(HomeGreeting.title(fullName: "  Jean-Luc  Picard ", isReturning: true) == "Welcome back, *Jean-Luc*")
+        #expect(HomeGreeting.title(fullName: "", isReturning: true) == "Welcome *back*")
+        #expect(HomeGreeting.title(fullName: "  ", isReturning: true) == "Welcome *back*")
+        #expect(HomeGreeting.title(fullName: "Léa Martin", isReturning: false) == "Welcome, *Léa*")
+        #expect(HomeGreeting.title(fullName: "", isReturning: false) == "Welcome to *Sinea*")
         #expect(HomeGreeting.firstName(from: "*") == nil)
     }
 

@@ -3,19 +3,19 @@
 ## 0.1.0
 
 ### A Home for your writing
-Sinea now opens on Home: a greeting, one thing to discover each day, today’s numbers at a glance, and everything you sent, grouped by day.
+Sinea now opens on Home: a greeting, one thing to discover each day, your words, streak and speed at a glance, and everything you sent, grouped by day.
 
 ### Insights and Snippets
-Progress is now Insights, with your activity grid and milestones. Text Shortcuts are now Snippets: type a short trigger, get the whole text.
+Progress is now Insights, with your activity grid and milestones. Text Shortcuts are now Snippets: trace a short word, get the whole text.
 
 ### Get started, one step at a time
 A short checklist in the sidebar walks you through the essentials, from your first traced word to your first sent text.
 
-### Licenses, gently
-Sinea is getting ready for licenses, with a free trial. When it ends, writing keeps working: you only see a short daily reminder.
+### A free trial that never locks you out
+When the trial ends, writing keeps working. You only see a short reminder once a day.
 
 ### Smoother scrolling
 Lists stop cleanly at their edges and fade softly where more content is hidden, everywhere in the app.
 
 ### Updates and notifications
-Sinea can tell you when an update is ready, and a new bell gathers your milestones, learned words and anything that needs your attention.
+The pill at the top of the window shows the one thing that needs you: a permission to fix, an update to install, or Sinea paused. The bell gathers your milestones, learned words and updates.

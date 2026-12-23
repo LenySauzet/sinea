@@ -430,6 +430,12 @@ struct ShellRehearsal {
         now = now.addingTimeInterval(15 * LicenseCenter.day)
         await fixture.license.refresh()
         await filmHub(fixture, "settings-license-unverified", dark: dark)
+        fixture.updates = UpdateCenter(
+            configuration: UpdateConfiguration(info: ["SUFeedURL": "https://sinea.app/appcast.xml", "SUPublicEDKey": "key"]))
+        for tab in [SettingsTab.privacy, .about] {
+            fixture.hub.showSettings(tab)
+            await filmHub(fixture, "settings-\(tab.rawValue)-online", dark: dark)
+        }
     }
 
     @Test func settingsProblems() async {

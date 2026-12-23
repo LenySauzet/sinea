@@ -133,7 +133,7 @@ struct HubView: View {
         switch section {
         case .home:
             HomeSection(
-                model: model, settings: settings, activity: activity, history: sent, fullName: actions.userName(),
+                model: model, settings: settings, activity: activity, sent: sent, fullName: actions.userName(),
                 openKeyboard: actions.openKeyboard, today: today)
         case .insights:
             InsightsSection(

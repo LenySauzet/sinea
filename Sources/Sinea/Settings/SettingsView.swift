@@ -42,6 +42,7 @@ struct SettingsView: View {
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Settings")
         .accessibilityAddTraits(.isModal)
+        .onAppear { if model.settingsTab == .license, !license.isConfigured { model.settingsTab = .general } }
     }
 
     private var page: some View {
