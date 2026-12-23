@@ -62,6 +62,7 @@ extension TypingSession {
         switch event {
         case .began:
             guard let command = EditCommand.bound(to: .threeFingerHold), run(command) else { return }
+            gettingStarted.reach(.fixWithGesture)
             cascade?.cancel()
             cascade = Task { [weak self] in
                 try? await Task.sleep(for: Self.cascadeDelay)
@@ -79,11 +80,10 @@ extension TypingSession {
     }
 
     private func perform(_ motion: TrackpadMotion) {
-        guard let command = EditCommand.bound(to: motion) else { return }
-        run(command)
+        guard let command = EditCommand.bound(to: motion), run(command) else { return }
+        gettingStarted.reach(.fixWithGesture)
     }
 
-    @discardableResult
     private func run(_ command: EditCommand) -> Bool {
         switch command {
         case .deleteLetter:

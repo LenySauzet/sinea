@@ -4,8 +4,8 @@ struct HubSidebar: View {
     @Binding var selection: HubSection
     let isCollapsed: Bool
     let status: AppMenu.Status?
-    let shortcut: Shortcut?
-    let openKeyboard: () -> Void
+    let gettingStarted: GettingStarted
+    let start: (GettingStarted.Goal) -> Void
     let openSettings: () -> Void
     @FocusState private var isFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -17,8 +17,9 @@ struct HubSidebar: View {
                 .padding(.top, Metrics.Hub.titlebarHeight + 6)
                 .padding(.bottom, 20)
             sections
-            Spacer(minLength: Space.l)
-            statusArea
+            SidebarFooter(status: status, gettingStarted: gettingStarted, isCollapsed: isCollapsed, start: start)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .padding(.top, Space.l)
                 .padding(.bottom, 10)
             SidebarRow(
                 title: "Settings", symbol: Symbol.general, keys: ["⌘", ","], showsKeys: true, isCollapsed: isCollapsed, width: rowWidth,
@@ -81,17 +82,6 @@ struct HubSidebar: View {
                     .sidebarLabel(!isCollapsed)
             }
             .accessibilityAddTraits(.isHeader)
-    }
-
-    private var statusArea: some View {
-        ZStack(alignment: .bottomLeading) {
-            SidebarStatusCard(status: status, shortcut: shortcut, openKeyboard: openKeyboard)
-                .frame(width: Metrics.Hub.sidebarRowWidth)
-                .sidebarLabel(isCollapsed)
-            SidebarStatusButton(status: status, shortcut: shortcut, openKeyboard: openKeyboard)
-                .sidebarLabel(!isCollapsed)
-        }
-        .frame(width: rowWidth, alignment: .bottomLeading)
     }
 
     private func row(_ section: HubSection) -> some View {

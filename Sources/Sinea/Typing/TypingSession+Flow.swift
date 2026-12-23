@@ -115,6 +115,7 @@ extension TypingSession {
                 isConfident: choice.index != doubt?.index, flowed: true)
             if let word = correctable { inserted.append(word) }
         }
+        if best.words.count > 1 { gettingStarted.reach(.traceSentence) }
         if let doubt, doubt.index < best.words.count - 1, inserted.indices.contains(doubt.index) {
             let word = inserted[doubt.index]
             correctable = CorrectableWord(

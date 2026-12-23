@@ -18,13 +18,14 @@ final class AppEnvironment {
     let personal = PersonalStore()
     let hotKey = HotKey()
     let license = LicenseCenter(configuration: LicenseConfiguration(info: Bundle.main.infoDictionary ?? [:]))
+    let gettingStarted = GettingStarted()
     private let menuBarIcon = MenuBarIcon()
     private let decoders = DecoderStore()
     private let dock = DockPresence()
     private lazy var hub: HubWindow = HubWindow(model: HubModel()) { [unowned self] in
         HubView(
             model: hub.model, settings: settings, activity: activity, personal: personal, permissions: permissions, history: history,
-            sent: sent, hotKey: hotKey, data: data, license: license, actions: hubActions)
+            sent: sent, hotKey: hotKey, data: data, license: license, gettingStarted: gettingStarted, actions: hubActions)
     }
     private lazy var onboarding: OnboardingWindow = OnboardingWindow(model: OnboardingModel()) { [unowned self] in
         OnboardingView(
@@ -39,7 +40,7 @@ final class AppEnvironment {
         permissions = PermissionCenter(settings: settings)
         overlay = OverlayController(
             settings: settings, permissions: permissions, decoders: decoders, personal: personal, history: history, stats: stats,
-            traces: traces, sends: sends, phrases: phrases, flows: flows)
+            traces: traces, sends: sends, phrases: phrases, flows: flows, gettingStarted: gettingStarted)
         data = DataStore(
             personal: personal, traces: traces, flows: flows, sends: sends, phrases: phrases, history: history, stats: stats,
             activity: activity)
@@ -80,6 +81,9 @@ final class AppEnvironment {
         license.start()
         observe({ [overlay] in overlay.isOpen }) { [license, overlay] isOpen in
             if !isOpen, let notice = license.dailyNotice() { overlay.post(notice, opening: .settings(.license)) }
+        }
+        observe({ [settings, stats] in GettingStarted.evidence(settings: settings, stats: stats) }) { [gettingStarted] goals in
+            gettingStarted.reach(goals)
         }
     }
 
