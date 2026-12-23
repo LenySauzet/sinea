@@ -88,8 +88,8 @@ final class TypingSession {
         Composer(language: state.language)
     }
 
-    var shortcuts: TextShortcuts {
-        TextShortcuts(settings.textShortcuts)
+    var snippets: Snippets {
+        Snippets(settings.snippets)
     }
 
     var before: String {

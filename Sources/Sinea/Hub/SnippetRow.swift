@@ -1,8 +1,8 @@
 import SineaCore
 import SwiftUI
 
-struct TextShortcutRow: View {
-    let shortcut: TextShortcut
+struct SnippetRow: View {
+    let snippet: Snippet
     var isSelected = false
     var isFocused = false
     let copy: () -> Void
@@ -12,18 +12,18 @@ struct TextShortcutRow: View {
     var body: some View {
         RevealRow(isSelected: isSelected, isFocused: isFocused) {
             HStack(spacing: Space.m) {
-                KeyChip(shortcut.trigger, role: .literal)
+                KeyChip(snippet.trigger, role: .literal)
                 Image(systemName: "arrow.right")
                     .font(.system(size: 11, weight: .medium))
                     .foregroundStyle(Palette.Ink.tertiary)
-                Text(shortcut.expansion.split(whereSeparator: \.isNewline).first.map(String.init) ?? "")
+                Text(snippet.expansion.split(whereSeparator: \.isNewline).first.map(String.init) ?? "")
                     .font(.system(size: 13))
                     .foregroundStyle(Palette.Ink.primary)
                     .lineLimit(1)
                     .truncationMode(.tail)
             }
         } actions: {
-            CopyButton(shortcut.expansion, name: shortcut.trigger)
+            CopyButton(snippet.expansion, name: snippet.trigger)
             Button(action: edit) {
                 Image(systemName: "pencil")
             }
@@ -37,7 +37,7 @@ struct TextShortcutRow: View {
         }
         .frame(minHeight: 44)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(shortcut.trigger), replaced with \(shortcut.expansion)")
+        .accessibilityLabel("\(snippet.trigger), replaced with \(snippet.expansion)")
         .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityAction(named: "Copy Text", copy)
         .accessibilityAction(named: "Edit", edit)

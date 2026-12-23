@@ -1,4 +1,4 @@
-public struct TextShortcut: Sendable, Codable, Hashable, Identifiable {
+public struct Snippet: Sendable, Codable, Hashable, Identifiable {
     public var trigger: String
     public var expansion: String
 

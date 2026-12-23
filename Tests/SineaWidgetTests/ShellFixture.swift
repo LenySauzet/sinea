@@ -113,10 +113,10 @@ final class ShellFixture {
         for (word, count) in uses.merging(learned, uniquingKeysWith: +) {
             personal.learn(from: Array(repeating: word, count: count).joined(separator: " "))
         }
-        settings.addTextShortcut(trigger: "addr", expansion: "12 rue des Lilas, 75011 Paris")
-        settings.addTextShortcut(trigger: "sig", expansion: "Léa Martin\nProduct designer")
-        settings.addTextShortcut(trigger: "brb", expansion: "Be right back")
-        settings.addTextShortcut(trigger: "@me", expansion: "lea.martin@example.com")
+        settings.addSnippet(trigger: "addr", expansion: "12 rue des Lilas, 75011 Paris")
+        settings.addSnippet(trigger: "sig", expansion: "Léa Martin\nProduct designer")
+        settings.addSnippet(trigger: "brb", expansion: "Be right back")
+        settings.addSnippet(trigger: "@me", expansion: "lea.martin@example.com")
         let records = (0..<148).map { index in
             PhraseRecord(
                 language: .french, layout: .azerty, sentence: "phrase \(index)",

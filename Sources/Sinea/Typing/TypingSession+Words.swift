@@ -16,7 +16,7 @@ extension TypingSession {
         let separator = composer.separator(after: context)
         let displayed: String
         let casing: Casing
-        if let expansion = shortcuts.expansion(for: word) {
+        if let expansion = snippets.expansion(for: word) {
             displayed = expansion
             casing = .lower
         } else {
@@ -45,7 +45,7 @@ extension TypingSession {
     func completeWord() {
         guard state.draft.selection.isEmpty else { return }
         learnFromRetypedWord()
-        guard let edit = shortcuts.expansionEdit(endingAt: before) else { return }
+        guard let edit = snippets.expansionEdit(endingAt: before) else { return }
         state.draft.apply(edit)
         correctable = nil
     }

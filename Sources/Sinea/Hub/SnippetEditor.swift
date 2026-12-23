@@ -1,19 +1,19 @@
 import SwiftUI
 
-struct TextShortcutEditor: View {
-    @State var draft: TextShortcutDraft
+struct SnippetEditor: View {
+    @State var draft: SnippetDraft
     let settings: SettingsStore
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        let problem = draft.problem(among: settings.textShortcuts)
+        let problem = draft.problem(among: settings.snippets)
         VStack(alignment: .leading, spacing: Space.l) {
-            Text(draft.original == nil ? "New Text Shortcut" : "Edit Text Shortcut")
+            Text(draft.original == nil ? "New Snippet" : "Edit Snippet")
                 .font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(Palette.Ink.primary)
             VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Shortcut").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
-                TextField("Shortcut", text: $draft.trigger, prompt: Text("addr"))
+                Text("Trigger").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
+                TextField("Trigger", text: $draft.trigger, prompt: Text("addr"))
                     .textFieldStyle(.roundedBorder)
                     .font(TextRole.literal.font)
                     .labelsHidden()
@@ -51,13 +51,13 @@ struct TextShortcutEditor: View {
                 Button("Cancel", role: .cancel) { dismiss() }
                     .keyboardShortcut(.cancelAction)
                     .buttonStyle(.pill(.quiet))
-                Button(draft.original == nil ? "Add Shortcut" : "Save") {
+                Button(draft.original == nil ? "Add Snippet" : "Save") {
                     draft.save(into: settings)
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
                 .buttonStyle(.pill(.primary))
-                .disabled(!draft.canSave(among: settings.textShortcuts))
+                .disabled(!draft.canSave(among: settings.snippets))
             }
         }
         .padding(Space.xl)

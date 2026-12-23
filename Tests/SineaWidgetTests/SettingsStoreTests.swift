@@ -37,20 +37,20 @@ struct SettingsStoreTests {
         #expect(SettingsStore(defaults: defaults).customWordDates.isEmpty)
     }
 
-    @Test func textShortcutReplacesTheSameTriggerWhateverItsCase() {
+    @Test func snippetReplacesTheSameTriggerWhateverItsCase() {
         let settings = SettingsStore(defaults: defaults)
-        settings.addTextShortcut(trigger: "brb", expansion: "be right back")
-        settings.addTextShortcut(trigger: " BRB ", expansion: "back soon")
-        settings.addTextShortcut(trigger: "two words", expansion: "ignored")
-        settings.addTextShortcut(trigger: "empty", expansion: "")
-        #expect(settings.textShortcuts == [TextShortcut(trigger: "BRB", expansion: "back soon")])
+        settings.addSnippet(trigger: "brb", expansion: "be right back")
+        settings.addSnippet(trigger: " BRB ", expansion: "back soon")
+        settings.addSnippet(trigger: "two words", expansion: "ignored")
+        settings.addSnippet(trigger: "empty", expansion: "")
+        #expect(settings.snippets == [Snippet(trigger: "BRB", expansion: "back soon")])
     }
 
     @Test func vocabularyAddsOnlyAlphabeticTriggers() {
         let settings = SettingsStore(defaults: defaults)
         settings.addCustomWord("Sinea")
-        settings.addTextShortcut(trigger: "asap", expansion: "as soon as possible")
-        settings.addTextShortcut(trigger: "@me", expansion: "me@example.com")
+        settings.addSnippet(trigger: "asap", expansion: "as soon as possible")
+        settings.addSnippet(trigger: "@me", expansion: "me@example.com")
         #expect(settings.vocabulary == ["Sinea", "asap"])
     }
 
@@ -80,12 +80,12 @@ struct SettingsStoreTests {
         settings.layout = .qwerty
         settings.shortcut = Shortcut(keyCode: 40, modifiers: [.command, .option], character: "k")
         settings.playsHaptics = false
-        settings.addTextShortcut(trigger: "ty", expansion: "thank you")
+        settings.addSnippet(trigger: "ty", expansion: "thank you")
         let relaunched = SettingsStore(defaults: defaults)
         #expect(relaunched.language == .english)
         #expect(relaunched.layout == .qwerty)
         #expect(relaunched.shortcut?.title == "⌥⌘ K")
         #expect(!relaunched.playsHaptics)
-        #expect(relaunched.textShortcuts == settings.textShortcuts)
+        #expect(relaunched.snippets == settings.snippets)
     }
 }

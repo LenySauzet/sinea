@@ -1,7 +1,7 @@
 import SineaCore
 import SwiftUI
 
-struct ProgressSection: View {
+struct InsightsSection: View {
     @Bindable var model: HubModel
     let activity: ActivityStore
     let openKeyboard: () -> Void
@@ -15,15 +15,15 @@ struct ProgressSection: View {
     }
 
     var body: some View {
-        let summary = ProgressSummary(log: activity.log, range: model.progressRange, today: currentDay)
+        let summary = InsightsSummary(log: activity.log, range: model.insightsRange, today: currentDay)
         HubPage {
-            PageHeader("Progress") {
+            PageHeader("Insights") {
                 if summary.hasHistory { rangeMenu }
             }
             .pageEntrance(0)
             if summary.hasHistory {
                 if let milestone = activity.log.milestones.first {
-                    Banner(mood: HubSection.progress.mood, headline: milestone.headline, message: milestone.message)
+                    Banner(mood: HubSection.insights.mood, headline: milestone.headline, message: milestone.message)
                         .pageEntrance(1)
                 }
                 figures(summary)
@@ -31,9 +31,9 @@ struct ProgressSection: View {
                     .pageEntrance(2)
             } else {
                 Banner(
-                    mood: HubSection.progress.mood, headline: "Your progress *starts here.*",
+                    mood: HubSection.insights.mood, headline: "Your progress *starts here.*",
                     message:
-                        "Write a few sentences. After about \(ProgressSummary.minimumTracedWords) traced words you’ll see how often Sinea gets them right on the first try.",
+                        "Write a few sentences. After about \(InsightsSummary.minimumTracedWords) traced words you’ll see how often Sinea gets them right on the first try.",
                     action: Banner.Action(title: "Open Keyboard", perform: openKeyboard)
                 )
                 .pageEntrance(1)
@@ -54,7 +54,7 @@ struct ProgressSection: View {
         .task(id: summary.figures.map(\.value)) { await settle(summary.figures) }
     }
 
-    private func figures(_ summary: ProgressSummary) -> some View {
+    private func figures(_ summary: InsightsSummary) -> some View {
         HStack(spacing: 12) {
             ForEach(summary.figures) { figure in
                 let shown = hasSettled ? figure.value : model.seenFigure(figure.name) ?? figure.value
@@ -97,14 +97,14 @@ struct ProgressSection: View {
 
     private var rangeMenu: some View {
         Menu {
-            Picker("Range", selection: $model.progressRange) {
-                ForEach(ProgressRange.allCases) { Text($0.title).tag($0) }
+            Picker("Range", selection: $model.insightsRange) {
+                ForEach(InsightsRange.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
             HStack(spacing: 6) {
-                Text(model.progressRange.title)
+                Text(model.insightsRange.title)
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
             }
         }
@@ -113,10 +113,10 @@ struct ProgressSection: View {
         .buttonStyle(.pill(.ghost, size: .small))
         .fixedSize()
         .accessibilityLabel("Range")
-        .accessibilityValue(model.progressRange.title)
+        .accessibilityValue(model.insightsRange.title)
     }
 
-    private func settle(_ figures: [ProgressFigure]) async {
+    private func settle(_ figures: [InsightsFigure]) async {
         guard !hasSettled else {
             model.noteSeen(seen(figures))
             return
@@ -127,7 +127,7 @@ struct ProgressSection: View {
         model.noteSeen(seen(figures))
     }
 
-    private func seen(_ figures: [ProgressFigure]) -> [String: Double] {
+    private func seen(_ figures: [InsightsFigure]) -> [String: Double] {
         Dictionary(uniqueKeysWithValues: figures.compactMap { figure in figure.value.map { (figure.name, $0) } })
     }
 }

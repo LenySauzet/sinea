@@ -6,16 +6,16 @@ import Testing
 struct HubModelTests {
     @Test func remembersTheLastSection() {
         let defaults = MemoryDefaults()
-        #expect(HubModel(defaults: defaults).section == .progress)
+        #expect(HubModel(defaults: defaults).section == .insights)
         HubModel(defaults: defaults).section = .gestures
         #expect(HubModel(defaults: defaults).section == .gestures)
     }
 
-    @Test func remembersTheProgressRangeAndDefaultsToThirtyDays() {
+    @Test func remembersTheInsightsRangeAndDefaultsToThirtyDays() {
         let defaults = MemoryDefaults()
-        #expect(HubModel(defaults: defaults).progressRange == .month)
-        HubModel(defaults: defaults).progressRange = .allTime
-        #expect(HubModel(defaults: defaults).progressRange == .allTime)
+        #expect(HubModel(defaults: defaults).insightsRange == .month)
+        HubModel(defaults: defaults).insightsRange = .allTime
+        #expect(HubModel(defaults: defaults).insightsRange == .allTime)
     }
 
     @Test func remembersWhetherTheSidebarIsCollapsed() {

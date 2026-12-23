@@ -1,15 +1,15 @@
 import SwiftUI
 
 enum HubSection: String, CaseIterable, Identifiable {
-    case progress
+    case insights
     case practice
     case dictionary
-    case textShortcuts
+    case snippets
     case gestures
 
     static let groups: [(title: String, sections: [HubSection])] = [
-        ("Writing", [.progress, .practice]),
-        ("Words", [.dictionary, .textShortcuts]),
+        ("Writing", [.insights, .practice]),
+        ("Words", [.dictionary, .snippets]),
         ("Learn", [.gestures]),
     ]
 
@@ -17,29 +17,29 @@ enum HubSection: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .progress: "Progress"
+        case .insights: "Insights"
         case .practice: "Practice"
         case .dictionary: "Dictionary"
-        case .textShortcuts: "Text Shortcuts"
+        case .snippets: "Snippets"
         case .gestures: "Gestures"
         }
     }
 
     var symbol: String {
         switch self {
-        case .progress: Symbol.progress
+        case .insights: Symbol.insights
         case .practice: Symbol.practice
         case .dictionary: Symbol.dictionary
-        case .textShortcuts: Symbol.shortcuts
+        case .snippets: Symbol.snippets
         case .gestures: Symbol.gestures
         }
     }
 
     var mood: Mood {
         switch self {
-        case .progress: .dawn
+        case .insights: .dawn
         case .practice: .ember
-        case .dictionary, .textShortcuts: .tide
+        case .dictionary, .snippets: .tide
         case .gestures: .dusk
         }
     }

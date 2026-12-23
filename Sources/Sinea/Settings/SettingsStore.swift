@@ -15,7 +15,7 @@ final class SettingsStore {
         static let opensWithSwipe = "opensWithSwipe"
         static let revisesText = "revisesText"
         static let playsHaptics = "playsHaptics"
-        static let textShortcuts = "textShortcuts"
+        static let snippets = "textShortcuts"
         static let detectsLanguage = "detectsLanguage"
         static let learnsFromWriting = "recordsTraces"
         static let tracesPhrases = "tracesPhrases"
@@ -83,12 +83,12 @@ final class SettingsStore {
         didSet { defaults.set(appearance.rawValue, forKey: Key.appearance) }
     }
 
-    var textShortcuts: [TextShortcut] {
-        didSet { defaults.set(try? JSONEncoder().encode(textShortcuts), forKey: Key.textShortcuts) }
+    var snippets: [Snippet] {
+        didSet { defaults.set(try? JSONEncoder().encode(snippets), forKey: Key.snippets) }
     }
 
     var vocabulary: [String] {
-        customWords + textShortcuts.map(\.trigger).filter { $0.allSatisfy(\.isLetter) }
+        customWords + snippets.map(\.trigger).filter { $0.allSatisfy(\.isLetter) }
     }
 
     @ObservationIgnored private let defaults: UserDefaults
@@ -110,7 +110,7 @@ final class SettingsStore {
         tracesPhrases = defaults.object(forKey: Key.tracesPhrases) as? Bool ?? true
         learnsWords = defaults.object(forKey: Key.learnsWords) as? Bool ?? true
         appearance = defaults.string(forKey: Key.appearance).flatMap(Appearance.init(rawValue:)) ?? .dark
-        textShortcuts = defaults.data(forKey: Key.textShortcuts).flatMap { try? JSONDecoder().decode([TextShortcut].self, from: $0) } ?? []
+        snippets = defaults.data(forKey: Key.snippets).flatMap { try? JSONDecoder().decode([Snippet].self, from: $0) } ?? []
     }
 
     private static func shortcut(from stored: Any?) -> Shortcut? {
@@ -134,16 +134,16 @@ final class SettingsStore {
         customWordDates[word] = nil
     }
 
-    func addTextShortcut(trigger: String, expansion: String) {
+    func addSnippet(trigger: String, expansion: String) {
         let trigger = trigger.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trigger.isEmpty, !trigger.contains(where: \.isWhitespace), !expansion.isEmpty else { return }
-        textShortcuts.removeAll { $0.trigger.caseInsensitiveCompare(trigger) == .orderedSame }
-        textShortcuts.append(TextShortcut(trigger: trigger, expansion: expansion))
-        textShortcuts.sort { $0.trigger.localizedCaseInsensitiveCompare($1.trigger) == .orderedAscending }
+        snippets.removeAll { $0.trigger.caseInsensitiveCompare(trigger) == .orderedSame }
+        snippets.append(Snippet(trigger: trigger, expansion: expansion))
+        snippets.sort { $0.trigger.localizedCaseInsensitiveCompare($1.trigger) == .orderedAscending }
     }
 
-    func removeTextShortcut(_ shortcut: TextShortcut) {
-        textShortcuts.removeAll { $0 == shortcut }
+    func removeSnippet(_ snippet: Snippet) {
+        snippets.removeAll { $0 == snippet }
     }
 }
 

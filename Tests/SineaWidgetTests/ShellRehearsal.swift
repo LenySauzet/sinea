@@ -29,12 +29,12 @@ struct ShellRehearsal {
         fixture.settings.appearance = dark ? .dark : .light
         for collapsed in [false, true] {
             fixture.hub.isSidebarCollapsed = collapsed
-            for section in [HubSection.progress, .gestures] {
+            for section in [HubSection.insights, .gestures] {
                 fixture.hub.section = section
                 await filmHub(fixture, "sidebar-\(section.rawValue)-\(collapsed ? "collapsed" : "expanded")", dark: dark)
             }
         }
-        fixture.hub.section = .progress
+        fixture.hub.section = .insights
         fixture.hubActions.isPaused = { true }
         await filmHub(fixture, "sidebar-paused", dark: dark)
         fixture.hubActions.isPaused = { false }
@@ -114,7 +114,7 @@ struct ShellRehearsal {
                     Text(title).textRole(.caption).foregroundStyle(Palette.Ink.tertiary).padding(.leading, 8)
                     view.padding(.leading, 8)
                     VStack(alignment: .leading, spacing: 2) {
-                        SidebarRow(title: "Progress", symbol: Symbol.progress, isSelected: true) {}
+                        SidebarRow(title: "Insights", symbol: Symbol.insights, isSelected: true) {}
                         SidebarRow(title: "Practice", symbol: Symbol.practice) {}
                     }
                     .sidebarSelectionPill()
@@ -155,18 +155,18 @@ struct ShellRehearsal {
         let scene = HStack(alignment: .top, spacing: 40) {
             VStack(alignment: .leading, spacing: 2) {
                 SidebarRow(
-                    title: "Progress", symbol: Symbol.progress, keys: ["⌘", "1"], isSelected: true, width: Metrics.Hub.sidebarRowWidth
+                    title: "Insights", symbol: Symbol.insights, keys: ["⌘", "1"], isSelected: true, width: Metrics.Hub.sidebarRowWidth
                 ) {}
                 SidebarRow(title: "Practice", symbol: Symbol.practice, keys: ["⌘", "2"], width: Metrics.Hub.sidebarRowWidth) {}
                 SidebarRow(title: "Dictionary", symbol: Symbol.dictionary, keys: ["⌘", "3"], width: Metrics.Hub.sidebarRowWidth) {}
                     .environment(\.pinnedInteraction, .hovered)
-                SidebarRow(title: "Text Shortcuts", symbol: Symbol.shortcuts, keys: ["⌘", "4"], width: Metrics.Hub.sidebarRowWidth) {}
+                SidebarRow(title: "Snippets", symbol: Symbol.snippets, keys: ["⌘", "4"], width: Metrics.Hub.sidebarRowWidth) {}
             }
             .sidebarSelectionPill(width: Metrics.Hub.sidebarRowWidth)
             .sidebarHoverPill()
             VStack(alignment: .leading, spacing: 2) {
                 SidebarRow(
-                    title: "Progress", symbol: Symbol.progress, isSelected: true, isCollapsed: true, width: Metrics.Hub.railRowWidth
+                    title: "Insights", symbol: Symbol.insights, isSelected: true, isCollapsed: true, width: Metrics.Hub.railRowWidth
                 ) {}
                 SidebarRow(title: "Practice", symbol: Symbol.practice, isCollapsed: true, width: Metrics.Hub.railRowWidth) {}
                     .environment(\.pinnedInteraction, .hovered)
@@ -185,7 +185,7 @@ struct ShellRehearsal {
         let fixture = ShellFixture()
         fixture.populateHub()
         fixture.hubActions.status = { AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {}) }
-        fixture.hub.section = .textShortcuts
+        fixture.hub.section = .snippets
         fixture.hub.isSidebarCollapsed = true
         await filmHub(fixture, "sidebar-status-problem-collapsed", dark: true)
     }
@@ -194,7 +194,7 @@ struct ShellRehearsal {
         let fixture = ShellFixture()
         fixture.populateHub()
         fixture.hubActions.status = { AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {}) }
-        fixture.hub.section = .textShortcuts
+        fixture.hub.section = .snippets
         let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
         window.setContentSize(Metrics.Hub.idealSize)
         await ShellStage.film(window, "hub-status-problem", dark: true)
@@ -246,7 +246,7 @@ struct ShellRehearsal {
             fixture.settings.appearance = dark ? .dark : .light
             if tab == .permissions { fixture.settings.language = .english }
             if tab == .privacy { await fixture.fillData() }
-            fixture.hub.section = .progress
+            fixture.hub.section = .insights
             fixture.hub.showSettings(tab)
             await filmHub(fixture, "settings-\(tab.rawValue)", dark: dark)
         }
@@ -277,7 +277,7 @@ struct ShellRehearsal {
                     Text(name).textRole(.overline).foregroundStyle(Palette.Ink.tertiary).padding(.leading, 10)
                     VStack(alignment: .leading, spacing: 2) {
                         SidebarRow(title: "Dictionary", symbol: Symbol.dictionary) {}
-                        SidebarRow(title: "Progress", symbol: Symbol.progress, isSelected: true) {}
+                        SidebarRow(title: "Insights", symbol: Symbol.insights, isSelected: true) {}
                     }
                     .sidebarSelectionPill()
                     .sidebarHoverPill()
@@ -293,7 +293,7 @@ struct ShellRehearsal {
         let rail = HStack(alignment: .top, spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 SidebarRow(
-                    title: "Progress", symbol: Symbol.progress, keys: ["⌘", "1"], isSelected: true, isCollapsed: true,
+                    title: "Insights", symbol: Symbol.insights, keys: ["⌘", "1"], isSelected: true, isCollapsed: true,
                     width: Metrics.Hub.railRowWidth
                 ) {}
                 SidebarRow(

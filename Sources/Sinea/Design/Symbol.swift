@@ -1,8 +1,8 @@
 nonisolated enum Symbol {
-    static let progress = "chart.line.uptrend.xyaxis"
+    static let insights = "chart.line.uptrend.xyaxis"
     static let practice = "scribble.variable"
     static let dictionary = "character.book.closed"
-    static let shortcuts = "text.append"
+    static let snippets = "text.append"
     static let gestures = "hand.draw"
     static let general = "gearshape"
     static let writing = "pencil.line"

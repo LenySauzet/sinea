@@ -1,4 +1,4 @@
-enum ProgressRange: String, CaseIterable, Identifiable {
+enum InsightsRange: String, CaseIterable, Identifiable {
     case week
     case month
     case year

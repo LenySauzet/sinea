@@ -1,16 +1,16 @@
 import SineaCore
 
-struct ProgressSummary {
+struct InsightsSummary {
     static let minimumTracedWords = 50
 
-    let range: ProgressRange
+    let range: InsightsRange
     let totals: ActivityTotals
     let previous: ActivityTotals?
     let dayCount: Int
     let activeDays: Int
     let hasHistory: Bool
 
-    init(log: ActivityLog, range: ProgressRange, today: Day) {
+    init(log: ActivityLog, range: InsightsRange, today: Day) {
         self.range = range
         let first: Day
         if let length = range.length {
@@ -62,17 +62,17 @@ struct ProgressSummary {
         return delta > 0 ? delta : nil
     }
 
-    var figures: [ProgressFigure] {
+    var figures: [InsightsFigure] {
         [
-            ProgressFigure(
+            InsightsFigure(
                 format: .percent, value: firstTryRate, label: "right on the first try",
                 delta: rateDelta.map { "\($0) \($0 == 1 ? "pt" : "pts")" },
                 spokenDelta: rateDelta.map { "Up \($0) \($0 == 1 ? "point" : "points") from \(range.previousSpan)" },
                 basis: firstTryRate == nil ? missingRate : "Based on \(DisplayFormat.words(totals.tracedWords)) traced \(range.span)"),
-            ProgressFigure(
+            InsightsFigure(
                 format: .compact, value: Double(totals.words), label: range.wordsLabel.lowercased(),
                 basis: "Written on \(DisplayFormat.counted(activeDays, "day", "days")) \(range.span)"),
-            ProgressFigure(
+            InsightsFigure(
                 format: .speed, value: totals.wordsPerMinute, label: "average speed",
                 basis: "Words per minute while writing, \(range.span)"),
         ]

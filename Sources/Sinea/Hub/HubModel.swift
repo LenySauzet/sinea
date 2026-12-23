@@ -23,8 +23,8 @@ final class HubModel {
         didSet { defaults.set(isSidebarCollapsed, forKey: Self.sidebarCollapsedKey) }
     }
 
-    var progressRange: ProgressRange {
-        didSet { defaults.set(progressRange.rawValue, forKey: Self.rangeKey) }
+    var insightsRange: InsightsRange {
+        didSet { defaults.set(insightsRange.rawValue, forKey: Self.rangeKey) }
     }
 
     var practice = PracticeSessionTracker()
@@ -33,9 +33,9 @@ final class HubModel {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        section = defaults.string(forKey: Self.sectionKey).flatMap(HubSection.init(rawValue:)) ?? .progress
+        section = defaults.string(forKey: Self.sectionKey).flatMap(HubSection.init(rawValue:)) ?? .insights
         settingsTab = defaults.string(forKey: Self.settingsTabKey).flatMap(SettingsTab.init(rawValue:)) ?? .general
-        progressRange = defaults.string(forKey: Self.rangeKey).flatMap(ProgressRange.init(rawValue:)) ?? .month
+        insightsRange = defaults.string(forKey: Self.rangeKey).flatMap(InsightsRange.init(rawValue:)) ?? .month
         isSidebarCollapsed = defaults.bool(forKey: Self.sidebarCollapsedKey)
     }
 

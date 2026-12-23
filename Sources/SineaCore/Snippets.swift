@@ -1,9 +1,9 @@
-public struct TextShortcuts: Sendable {
+public struct Snippets: Sendable {
     private let expansions: [String: String]
 
-    public init(_ shortcuts: [TextShortcut]) {
+    public init(_ snippets: [Snippet]) {
         expansions = Dictionary(
-            shortcuts.map { ($0.trigger.lowercased(), $0.expansion) },
+            snippets.map { ($0.trigger.lowercased(), $0.expansion) },
             uniquingKeysWith: { first, _ in first }
         )
     }

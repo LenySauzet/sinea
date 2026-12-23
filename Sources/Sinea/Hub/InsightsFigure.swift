@@ -1,6 +1,6 @@
 import Foundation
 
-struct ProgressFigure: Identifiable {
+struct InsightsFigure: Identifiable {
     enum Format {
         case percent
         case compact

@@ -112,16 +112,16 @@ struct HubView: View {
     @ViewBuilder
     private func page(_ section: HubSection) -> some View {
         switch section {
-        case .progress:
-            ProgressSection(
+        case .insights:
+            InsightsSection(
                 model: model, activity: activity, openKeyboard: actions.openKeyboard, seeGestures: { model.section = .gestures },
                 today: today)
         case .practice:
             PracticeSection(model: model, settings: settings, permissions: permissions, actions: actions)
         case .dictionary:
             DictionarySection(model: model, settings: settings, personal: personal)
-        case .textShortcuts:
-            TextShortcutsSection(model: model, settings: settings)
+        case .snippets:
+            SnippetsSection(model: model, settings: settings)
         case .gestures:
             GesturesSection(settings: settings, showWelcome: actions.showWelcome)
         }
