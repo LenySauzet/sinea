@@ -13,6 +13,8 @@ struct HubView: View {
     let data: DataStore
     let license: LicenseCenter
     let gettingStarted: GettingStarted
+    let updates: UpdateCenter
+    let inbox: InboxCenter
     let actions: HubActions
     var today: Day?
     @State private var toasts = ToastHost()
@@ -46,6 +48,9 @@ struct HubView: View {
                 Color.clear.hubShortcut(section.keyEquivalent) { model.show(section) }
             }
         }
+        .sheet(isPresented: $model.showsWhatsNew) {
+            WhatsNewView { model.showsWhatsNew = false }
+        }
         .onAppear { openedSection = model.section }
         .onChange(of: model.section) { hasChangedSection = true }
     }
@@ -55,7 +60,8 @@ struct HubView: View {
             SidebarToggle(isCollapsed: model.isSidebarCollapsed, toggle: model.toggleSidebar)
             Spacer(minLength: 0)
             HubTitlebarActions(
-                settings: settings, isPaused: actions.isPaused(), togglePause: actions.togglePause, openKeyboard: actions.openKeyboard)
+                settings: settings, model: model, updates: updates, inbox: inbox, license: license, activity: activity, data: data,
+                actions: actions, notify: { toasts.show(Toast($0)) })
         }
         .padding(.leading, Metrics.Hub.sidebarToggleLeading)
         .padding(.trailing, Metrics.Hub.panelInset)
@@ -68,7 +74,7 @@ struct HubView: View {
                 SettingsOverlay(presence: settingsPresence, isPresented: model.showsSettings, dismiss: { model.showsSettings = false }) {
                     SettingsView(
                         model: model, settings: settings, history: history, hotKey: hotKey, permissions: permissions, data: data,
-                        license: license, showWelcome: actions.showWelcome, eraseEverything: actions.eraseEverything)
+                        license: license, updates: updates, showWelcome: actions.showWelcome, eraseEverything: actions.eraseEverything)
                 }
             }
         }

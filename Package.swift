@@ -14,12 +14,15 @@ let package = Package(
     name: "Sinea",
     platforms: [.macOS(.v26)],
     products: [.executable(name: "Sinea", targets: ["Sinea"])],
+    dependencies: [.package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.11.1")],
     targets: [
         .target(name: "SineaCore", swiftSettings: strict),
         .target(name: "SineaSimulation", dependencies: ["SineaCore"], swiftSettings: strict),
         .target(name: "SineaFlow", dependencies: ["SineaCore"], swiftSettings: strict),
         .target(name: "SineaAssist", dependencies: ["SineaCore"], swiftSettings: strict),
-        .executableTarget(name: "Sinea", dependencies: ["SineaCore", "SineaFlow", "SineaAssist"], swiftSettings: app),
+        .executableTarget(
+            name: "Sinea", dependencies: ["SineaCore", "SineaFlow", "SineaAssist", .product(name: "Sparkle", package: "Sparkle")],
+            swiftSettings: app),
         .executableTarget(
             name: "SineaBench",
             dependencies: ["SineaCore", "SineaSimulation", "SineaFlow", "SineaAssist"],

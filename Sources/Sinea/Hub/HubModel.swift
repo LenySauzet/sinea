@@ -20,6 +20,7 @@ final class HubModel {
     var showsSettings = false
 
     var gestureDemo = GestureDemo.openAnywhere
+    var showsWhatsNew = false
 
     var isSidebarCollapsed: Bool {
         didSet { defaults.set(isSidebarCollapsed, forKey: Self.sidebarCollapsedKey) }

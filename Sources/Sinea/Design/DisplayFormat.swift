@@ -43,6 +43,14 @@ nonisolated enum DisplayFormat {
         day(Day(date, calendar: calendar), today: Day(today, calendar: calendar))
     }
 
+    static func relative(_ date: Date, now: Date, calendar: Calendar = .current) -> String {
+        let seconds = now.timeIntervalSince(date)
+        if seconds < 60 { return "Just now" }
+        if seconds < 3_600 { return "\(Int(seconds / 60)) min ago" }
+        if calendar.isDate(date, inSameDayAs: now) { return "\(Int(seconds / 3_600)) h ago" }
+        return self.date(date, today: now, calendar: calendar)
+    }
+
     static func longDay(_ day: Day) -> String {
         let (_, month, date) = day.components
         return "\(date) \(fullMonthNames[month - 1])"

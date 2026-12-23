@@ -23,6 +23,8 @@ L'app est signée par défaut avec un certificat local auto-signé (« Sinea Loc
 
 Les licences (Polar.sh) sont inactives tant qu'aucune organisation n'est configurée : sans elles, ni essai ni rappel. Pour les activer, `Scripts/bundle.sh` écrit dans `Info.plist` ces variables d'environnement si elles sont définies : `SINEA_POLAR_ORGANIZATION_ID` (obligatoire), `SINEA_TRIAL_DAYS` (14 par défaut), `SINEA_PURCHASE_URL`, `SINEA_CUSTOMER_PORTAL_URL` et `SINEA_POLAR_SANDBOX=1` (API de test `sandbox-api.polar.sh`).
 
+Les mises à jour (Sparkle 2) sont inactives tant que le flux n'est pas configuré : sans lui, Sinea ne cherche jamais de mise à jour et le menu « Check for Updates… » n'apparaît pas. Pour les activer, définir `SINEA_UPDATE_FEED_URL` (l'appcast, en `https`) et `SINEA_UPDATE_PUBLIC_KEY` (la clé publique EdDSA de `generate_keys`) avant `Scripts/bundle.sh`, qui les écrit dans `Info.plist` (`SUFeedURL`, `SUPublicEDKey`) et embarque `Sparkle.framework`. `SINEA_FEEDBACK_URL` (une adresse `mailto:` ou une page web) ajoute « Send Feedback… » au menu Sinea. Les nouveautés de chaque version sont dans `Resources/WhatsNew.md`.
+
 `Scripts/check.sh` lance toutes les vérifications de la CI (format, absence de commentaires, compilation sans avertissement, tests, ruff).
 
 ### Modèle de langue

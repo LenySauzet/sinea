@@ -8,6 +8,7 @@ struct SettingsView: View {
     let permissions: PermissionCenter
     let data: DataStore
     let license: LicenseCenter
+    let updates: UpdateCenter
     let showWelcome: () -> Void
     let eraseEverything: () -> Void
     @State private var toasts = ToastHost()
@@ -86,9 +87,15 @@ struct SettingsView: View {
         case .writing: WritingSettings(settings: settings, permissions: permissions)
         case .trackpad: TrackpadSettings(settings: settings, permissions: permissions) { model.show(.gestures) }
         case .permissions: PermissionsSettings(settings: settings, permissions: permissions, notify: notify)
-        case .privacy: PrivacySettings(settings: settings, history: history, data: data, notify: notify, eraseEverything: eraseEverything)
+        case .privacy:
+            PrivacySettings(
+                settings: settings, history: history, data: data, checksUpdates: updates.isConfigured, checksLicense: license.isConfigured,
+                notify: notify, eraseEverything: eraseEverything)
         case .license: LicenseSettings(license: license)
-        case .about: AboutSettings { model.show(.gestures) }
+        case .about:
+            AboutSettings(
+                openHelp: { model.show(.gestures) }, showWhatsNew: { model.showsWhatsNew = true },
+                checkForUpdates: updates.isConfigured ? { updates.checkForUpdates() } : nil)
         }
     }
 

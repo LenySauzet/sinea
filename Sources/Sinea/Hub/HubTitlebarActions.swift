@@ -1,45 +1,69 @@
+import SineaCore
 import SwiftUI
 
 struct HubTitlebarActions: View {
     @Bindable var settings: SettingsStore
-    let isPaused: Bool
-    let togglePause: () -> Void
-    let openKeyboard: () -> Void
-    @Environment(\.colorScheme) private var colorScheme
+    let model: HubModel
+    let updates: UpdateCenter
+    let inbox: InboxCenter
+    let license: LicenseCenter
+    let activity: ActivityStore
+    let data: DataStore
+    let actions: HubActions
+    let notify: (String) -> Void
 
     var body: some View {
+        let status = actions.status()
+        let isPaused = actions.isPaused()
+        let notice = TitlebarNotice.current(
+            problem: status?.message, update: updates.available?.version, license: license.reminder, isPaused: isPaused)
         HStack(spacing: Metrics.Hub.titlebarActionGap) {
-            Button(action: togglePause) {
-                Image(systemName: isPaused ? "play.circle" : "pause.circle")
-                    .font(.system(size: Metrics.Hub.titlebarActionGlyph))
-                    .contentTransition(.symbolEffect(.replace))
-            }
-            .buttonStyle(.titlebar)
-            .richTooltip(isPaused ? "Paused · Resume Sinea" : "Pause Sinea", alignment: .bottom)
-            .accessibilityLabel(isPaused ? "Resume Sinea" : "Pause Sinea")
-            Button(action: toggleAppearance) {
-                Image(systemName: isDark ? "moon" : "sun.max")
-                    .font(.system(size: Metrics.Hub.titlebarActionGlyph))
-                    .contentTransition(.symbolEffect(.replace))
-            }
-            .buttonStyle(.titlebar)
-            .richTooltip(isDark ? "Dark Appearance · Switch to Light" : "Light Appearance · Switch to Dark", alignment: .bottom)
-            .accessibilityLabel(isDark ? "Switch to Light Appearance" : "Switch to Dark Appearance")
-            Button(action: openKeyboard) {
-                Image(systemName: "keyboard")
-                    .font(.system(size: Metrics.Hub.titlebarActionGlyph))
-            }
-            .buttonStyle(.titlebar)
-            .richTooltip("Open Keyboard", keys: settings.shortcut?.keys ?? [], alignment: .bottomTrailing)
-            .accessibilityLabel("Open Keyboard")
+            TitlebarPill(notice: notice) { if let notice { resolve(notice, status: status) } }
+                .padding(.trailing, Metrics.Titlebar.pillGap)
+            AppearanceButton(settings: settings)
+            InboxButton(inbox: inbox, perform: open)
+            SineaMenuButton(firstName: firstName) { menu(isPaused: isPaused).items }
         }
     }
 
-    private var isDark: Bool {
-        colorScheme == .dark
+    private var firstName: String? {
+        HomeGreeting.firstName(from: actions.userName())
     }
 
-    private func toggleAppearance() {
-        settings.appearance = isDark ? .light : .dark
+    private func resolve(_ notice: TitlebarNotice, status: AppMenu.Status?) {
+        switch notice {
+        case .problem: status?.fix()
+        case .update: updates.checkForUpdates()
+        case .license: model.showSettings(.license)
+        case .paused: actions.togglePause()
+        }
+    }
+
+    private func open(_ item: InboxItem) {
+        inbox.markRead(item.id)
+        switch item.kind {
+        case .update: updates.checkForUpdates()
+        case .milestone: model.show(.insights)
+        case .learnedWords: model.show(.dictionary)
+        case .permission(let capability): actions.fix(capability)
+        case .trialEnding, .trialEnded, .licenseUnverified: model.showSettings(.license)
+        }
+    }
+
+    private func menu(isPaused: Bool) -> SineaMenu {
+        SineaMenu(
+            state: SineaMenu.State(
+                firstName: firstName, totalWords: activity.log.lifetime.words, isPaused: isPaused, shortcut: settings.shortcut,
+                canCheckForUpdates: updates.canCheck),
+            actions: SineaMenu.Actions(
+                whatsNew: { model.showsWhatsNew = true },
+                sendFeedback: actions.sendFeedback,
+                checkForUpdates: updates.isConfigured ? { updates.checkForUpdates() } : nil,
+                exportData: {
+                    Task { if await !DataExport.run(data) { notify(DataExport.failure) } }
+                },
+                togglePause: actions.togglePause,
+                openKeyboard: actions.openKeyboard,
+                quit: actions.quit))
     }
 }

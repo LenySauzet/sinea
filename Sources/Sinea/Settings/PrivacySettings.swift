@@ -4,6 +4,8 @@ struct PrivacySettings: View {
     @Bindable var settings: SettingsStore
     let history: HistoryStore
     let data: DataStore
+    var checksUpdates = false
+    var checksLicense = false
     let notify: (String) -> Void
     let eraseEverything: () -> Void
     @State private var bytes: [DataCategory: Int] = [:]
@@ -23,9 +25,8 @@ struct PrivacySettings: View {
                             .frame(width: 30, height: 30)
                             .background(Circle().fill(Palette.Signal.accentWash))
                             .accessibilityHidden(true)
-                        SettingsLabel(
-                            title: "Everything stays on this Mac",
-                            detail: "Sinea never connects to the internet. Cleanup runs on Apple Intelligence, on this Mac.")
+                        let note = Self.connectionNote(updates: checksUpdates, license: checksLicense)
+                        SettingsLabel(title: note.title, detail: note.detail)
                     }
                 } trailing: {
                     EmptyView()
@@ -98,7 +99,7 @@ struct PrivacySettings: View {
         }
         .task { await measure() }
         .destructiveConfirmation($confirmation)
-        .alert("Couldn’t export to this folder. Choose another location.", isPresented: $exportFailed) {
+        .alert(DataExport.failure, isPresented: $exportFailed) {
             Button("OK", role: .cancel) {}
         }
     }
@@ -141,20 +142,22 @@ struct PrivacySettings: View {
     }
 
     private func export() {
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = "Sinea Data"
-        panel.canCreateDirectories = true
-        panel.message = "Sinea saves a folder with all its files."
-        panel.prompt = "Export"
-        guard panel.runModal() == .OK, let folder = panel.url else { return }
-        Task {
-            do {
-                try await data.export(to: folder)
-                NSWorkspace.shared.activateFileViewerSelecting([folder])
-            } catch {
-                exportFailed = true
-            }
+        Task { exportFailed = await !DataExport.run(data) }
+    }
+
+    static func connectionNote(updates: Bool, license: Bool) -> (title: String, detail: String) {
+        let onDevice = "Cleanup runs on Apple Intelligence, on this Mac."
+        let purposes = [
+            updates ? "to check the update feed for new versions" : nil,
+            license ? "to activate and verify your license with Polar, sending your key and this Mac’s name" : nil,
+        ].compactMap(\.self)
+        guard !purposes.isEmpty else {
+            return ("Everything stays on this Mac", "Sinea never connects to the internet. \(onDevice)")
         }
+        return (
+            "What you write stays on this Mac",
+            "Sinea connects to the internet only \(purposes.joined(separator: ", and ")). Your text, traces and words never leave this Mac. \(onDevice)"
+        )
     }
 
     static func eraseTracesMessage(traces: Int, sentTexts: Int) -> String {
