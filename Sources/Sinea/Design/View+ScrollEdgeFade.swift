@@ -8,42 +8,42 @@ extension View {
 
 private struct ScrollEdgeFade: ViewModifier {
     let length: CGFloat
-    @State private var hidden = HiddenEdges(top: false, bottom: false)
+    @State private var hidden = HiddenDepth(top: 0, bottom: 0)
 
     func body(content: Content) -> some View {
         content
-            .onScrollGeometryChange(for: HiddenEdges.self, of: HiddenEdges.init) { _, edges in
-                withAnimation(Motion.quick) { hidden = edges }
+            .onScrollGeometryChange(for: HiddenDepth.self, of: HiddenDepth.init) { _, depth in
+                hidden = depth
             }
             .mask {
                 VStack(spacing: 0) {
-                    edge(fadesTo: .top, isFaded: hidden.top)
+                    edge(fadesTo: .top, strength: hidden.top / length)
                     Rectangle()
-                    edge(fadesTo: .bottom, isFaded: hidden.bottom)
+                    edge(fadesTo: .bottom, strength: hidden.bottom / length)
                 }
             }
     }
 
-    private func edge(fadesTo end: UnitPoint, isFaded: Bool) -> some View {
+    private func edge(fadesTo end: UnitPoint, strength: CGFloat) -> some View {
         ZStack {
             LinearGradient(colors: [.black, .clear], startPoint: end == .top ? .bottom : .top, endPoint: end)
-            Rectangle().opacity(isFaded ? 0 : 1)
+            Rectangle().opacity(1 - min(max(strength, 0), 1))
         }
         .frame(height: length)
     }
 }
 
-private nonisolated struct HiddenEdges: Equatable {
-    let top: Bool
-    let bottom: Bool
+private nonisolated struct HiddenDepth: Equatable {
+    let top: CGFloat
+    let bottom: CGFloat
 
-    init(top: Bool, bottom: Bool) {
+    init(top: CGFloat, bottom: CGFloat) {
         self.top = top
         self.bottom = bottom
     }
 
     init(_ geometry: ScrollGeometry) {
-        top = geometry.visibleRect.minY > 0.5
-        bottom = geometry.visibleRect.maxY < geometry.contentSize.height - 0.5
+        top = max(geometry.visibleRect.minY, 0).rounded()
+        bottom = max(geometry.contentSize.height - geometry.visibleRect.maxY, 0).rounded()
     }
 }
