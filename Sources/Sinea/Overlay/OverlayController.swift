@@ -11,6 +11,7 @@ final class OverlayController: NSObject {
     private let personal: PersonalStore
     private let stats: StatsStore
     private let phrases: Journal
+    private let gettingStarted: GettingStarted
     private let overlay = OverlayModel()
     private let typing: TypingState
     private let session: TypingSession
@@ -49,18 +50,19 @@ final class OverlayController: NSObject {
 
     init(
         settings: SettingsStore, permissions: PermissionCenter, decoders: DecoderStore, personal: PersonalStore, history: HistoryStore,
-        stats: StatsStore, traces: Journal, sends: Journal, phrases: Journal, flows: Journal
+        stats: StatsStore, traces: Journal, sends: Journal, phrases: Journal, flows: Journal, gettingStarted: GettingStarted
     ) {
         self.settings = settings
         self.permissions = permissions
         self.personal = personal
         self.stats = stats
         self.phrases = phrases
+        self.gettingStarted = gettingStarted
         typing = TypingState(layout: .make(settings.layout))
         typing.draft = Draft(text: UserDefaults.standard.string(forKey: Self.draftKey) ?? "")
         session = TypingSession(
             state: typing, decoders: decoders, personal: personal, settings: settings, stats: stats, traces: traces, phrases: phrases,
-            flows: flows)
+            flows: flows, gettingStarted: gettingStarted)
         haptics = Haptics { [settings] in settings.playsHaptics }
 
         let hosting = NSHostingView(rootView: AnyView(EmptyView()))
@@ -346,7 +348,12 @@ final class OverlayController: NSObject {
             ignoresTouchesUntilLift = true
             if !gestureBelongsToSystem {
                 haptics.play(.structure)
-                overlay.isOpen ? dismiss() : open(centeringPointer: true)
+                if overlay.isOpen {
+                    dismiss()
+                } else {
+                    open(centeringPointer: true)
+                    gettingStarted.reach(.openWithSwipe)
+                }
             }
         }
         if ignoresTouchesUntilLift {

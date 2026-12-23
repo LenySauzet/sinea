@@ -10,6 +10,7 @@ struct HubView: View {
     let history: HistoryStore
     let hotKey: HotKey
     let data: DataStore
+    let gettingStarted: GettingStarted
     let actions: HubActions
     var today: Day?
     @State private var toasts = ToastHost()
@@ -24,7 +25,7 @@ struct HubView: View {
             HStack(spacing: 0) {
                 HubSidebar(
                     selection: $model.section, isCollapsed: model.isSidebarCollapsed, status: actions.status(),
-                    shortcut: settings.shortcut, openKeyboard: actions.openKeyboard, openSettings: { model.showSettings() }
+                    gettingStarted: gettingStarted, start: start, openSettings: { model.showSettings() }
                 )
                 .zIndex(1)
                 panel
@@ -71,6 +72,16 @@ struct HubView: View {
         }
         .onAppear { if model.showsSettings { present() } }
         .onChange(of: model.showsSettings) { model.showsSettings ? present() : dismissSettings() }
+    }
+
+    private func start(_ goal: GettingStarted.Goal) {
+        switch goal.destination {
+        case .keyboard: actions.openKeyboard()
+        case .section(let section): model.show(section)
+        case .gesture(let demo):
+            model.gestureDemo = demo
+            model.show(.gestures)
+        }
     }
 
     private func present() {
@@ -123,7 +134,7 @@ struct HubView: View {
         case .snippets:
             SnippetsSection(model: model, settings: settings)
         case .gestures:
-            GesturesSection(settings: settings, showWelcome: actions.showWelcome)
+            GesturesSection(settings: settings, selected: $model.gestureDemo, showWelcome: actions.showWelcome)
         }
     }
 }

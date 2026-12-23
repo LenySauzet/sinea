@@ -8,6 +8,7 @@ final class TypingSessionTests {
     let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString, directoryHint: .isDirectory)
     let state: TypingState
     let session: TypingSession
+    let gettingStarted = GettingStarted(defaults: MemoryDefaults())
 
     init() {
         let settings = SettingsStore(defaults: MemoryDefaults())
@@ -22,7 +23,8 @@ final class TypingSessionTests {
             stats: StatsStore(activity: ActivityStore(directory: directory), defaults: MemoryDefaults()),
             traces: Journal(name: "traces", directory: directory),
             phrases: Journal(name: "phrases", directory: directory),
-            flows: Journal(name: "flows", directory: directory)
+            flows: Journal(name: "flows", directory: directory),
+            gettingStarted: gettingStarted
         )
     }
 
@@ -82,6 +84,12 @@ final class TypingSessionTests {
         state.draft = Draft(text: "hello world")
         session.handleTap(fingers: 3)
         #expect(state.draft.text == "hello ")
+        #expect(gettingStarted.reached == [.fixWithGesture])
+    }
+
+    @Test func aGestureWithNothingToFixReachesNoGoal() {
+        session.handleTap(fingers: 3)
+        #expect(gettingStarted.reached.isEmpty)
     }
 
     @Test func cuttingReturnsAndRemovesTheSelection() {
@@ -135,6 +143,7 @@ final class TypingSessionTests {
         await session.landingFlow?.value
         #expect(state.draft.text == "Le chat il dort ")
         #expect(session.landingFlow == nil)
+        #expect(gettingStarted.reached == [.traceSentence])
     }
 
     @Test func aPhraseLandingDuringANewStrokeKeepsItsPreview() async {

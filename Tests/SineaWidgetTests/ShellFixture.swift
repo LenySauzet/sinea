@@ -20,6 +20,7 @@ final class ShellFixture {
     let sends: Journal
     let phrases: Journal
     let hub = HubModel(defaults: MemoryDefaults())
+    let gettingStarted = GettingStarted(defaults: MemoryDefaults())
     let onboarding = OnboardingModel(defaults: MemoryDefaults())
     let trackpad: TrackpadCheck
     let sandbox: TracingSandbox
@@ -79,7 +80,7 @@ final class ShellFixture {
     var hubView: HubView {
         HubView(
             model: hub, settings: settings, activity: activity, personal: personal, permissions: permissions, history: history,
-            hotKey: hotKey, data: data, actions: hubActions)
+            hotKey: hotKey, data: data, gettingStarted: gettingStarted, actions: hubActions)
     }
 
     func populateHub() {

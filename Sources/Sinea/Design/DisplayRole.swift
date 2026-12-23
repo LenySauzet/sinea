@@ -23,4 +23,5 @@ nonisolated struct DisplayRole: Sendable {
     static let card = DisplayRole(size: 26, tracking: -0.3)
     static let wordmark = DisplayRole(size: 24)
     static let quote = DisplayRole(size: 18, italic: true)
+    static let sidebarCard = DisplayRole(size: 19, tracking: -0.2)
 }

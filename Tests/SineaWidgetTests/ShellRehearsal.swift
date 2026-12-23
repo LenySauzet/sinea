@@ -181,18 +181,51 @@ struct ShellRehearsal {
         await ShellStage.snapshot(scene, size: CGSize(width: 480, height: 200), "sidebar-hover", dark: dark)
     }
 
-    @Test func hubSidebarStatusProblem() async {
-        let fixture = ShellFixture()
-        fixture.populateHub()
-        fixture.hubActions.status = { AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {}) }
-        fixture.hub.section = .snippets
-        fixture.hub.isSidebarCollapsed = true
-        await filmHub(fixture, "sidebar-status-problem-collapsed", dark: true)
+    @Test(arguments: [false, true]) func gettingStarted(dark: Bool) async {
+        let some: Set<GettingStarted.Goal> = [.openWithSwipe, .traceWord, .addWord]
+        let scenes: [(name: String, reached: Set<GettingStarted.Goal>, hidden: Bool, collapsed: Bool)] = [
+            ("none", [], false, false),
+            ("some", some, false, false),
+            ("all", Set(GettingStarted.Goal.allCases), false, false),
+            ("hidden", some, true, false),
+            ("some-collapsed", some, false, true),
+            ("all-collapsed", Set(GettingStarted.Goal.allCases), false, true),
+        ]
+        for scene in scenes {
+            let fixture = ShellFixture()
+            fixture.populateHub()
+            fixture.settings.appearance = dark ? .dark : .light
+            fixture.gettingStarted.reach(scene.reached)
+            if scene.hidden { fixture.gettingStarted.dismiss() }
+            fixture.hub.isSidebarCollapsed = scene.collapsed
+            await filmHub(fixture, "sidebar-getting-started-\(scene.name)", dark: dark)
+        }
+        let narrow = ShellFixture()
+        narrow.settings.appearance = dark ? .dark : .light
+        narrow.gettingStarted.reach(some)
+        let window = HubWindow(model: narrow.hub) { narrow.hubView }.makeWindow()
+        window.setFrameAutosaveName("")
+        window.setContentSize(Metrics.Hub.minimumSize)
+        await ShellStage.film(window, "sidebar-getting-started-narrow", dark: dark)
+    }
+
+    @Test(arguments: [false, true]) func hubSidebarStatusProblem(dark: Bool) async {
+        for collapsed in [false, true] {
+            let fixture = ShellFixture()
+            fixture.populateHub()
+            fixture.settings.appearance = dark ? .dark : .light
+            fixture.gettingStarted.dismiss()
+            fixture.hubActions.status = { AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {}) }
+            fixture.hub.section = .snippets
+            fixture.hub.isSidebarCollapsed = collapsed
+            await filmHub(fixture, "sidebar-status-problem-\(collapsed ? "collapsed" : "expanded")", dark: dark)
+        }
     }
 
     @Test func hubStatusProblem() async {
         let fixture = ShellFixture()
         fixture.populateHub()
+        fixture.gettingStarted.reach(.traceWord)
         fixture.hubActions.status = { AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {}) }
         fixture.hub.section = .snippets
         let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
@@ -225,7 +258,8 @@ struct ShellRehearsal {
         await ShellStage.film(window, "hub-gestures-narrow", dark: false)
         let size = NSSize(width: Metrics.Hub.idealSize.width - Metrics.Hub.sidebarWidth, height: 2_300)
         let page = NSHostingView(
-            rootView: GesturesSection(settings: gestures.settings, showWelcome: {}).frame(width: size.width, height: size.height))
+            rootView: GesturesSection(settings: gestures.settings, selected: .constant(.openAnywhere), showWelcome: {}).frame(
+                width: size.width, height: size.height))
         let pageWindow = NSWindow(
             contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered, defer: false)
         pageWindow.contentView = page
@@ -270,6 +304,8 @@ struct ShellRehearsal {
     }
 
     @Test(arguments: [false, true]) func sidebarStates(dark: Bool) async {
+        let railProgress = GettingStarted(defaults: MemoryDefaults())
+        railProgress.reach([.openWithSwipe, .traceWord])
         let states: [(String, Interaction)] = [("Rest", .rest), ("Hover", .hovered), ("Pressed", .pressed)]
         let board = HStack(alignment: .top, spacing: 28) {
             ForEach(states, id: \.0) { name, state in
@@ -307,7 +343,7 @@ struct ShellRehearsal {
             VStack(alignment: .leading, spacing: 50) {
                 SidebarToggle(isCollapsed: true) {}
                     .environment(\.pinnedInteraction, .hovered)
-                SidebarStatusButton(status: nil, shortcut: .optionSpace) {}
+                SidebarRailStatus(status: nil, gettingStarted: railProgress, showsChecklist: true) { _ in }
                     .environment(\.pinnedInteraction, .hovered)
             }
             .padding(.top, 8)

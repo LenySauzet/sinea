@@ -16,13 +16,14 @@ final class AppEnvironment {
     let overlay: OverlayController
     let personal = PersonalStore()
     let hotKey = HotKey()
+    let gettingStarted = GettingStarted()
     private let menuBarIcon = MenuBarIcon()
     private let decoders = DecoderStore()
     private let dock = DockPresence()
     private lazy var hub: HubWindow = HubWindow(model: HubModel()) { [unowned self] in
         HubView(
             model: hub.model, settings: settings, activity: activity, personal: personal, permissions: permissions, history: history,
-            hotKey: hotKey, data: data, actions: hubActions)
+            hotKey: hotKey, data: data, gettingStarted: gettingStarted, actions: hubActions)
     }
     private lazy var onboarding: OnboardingWindow = OnboardingWindow(model: OnboardingModel()) { [unowned self] in
         OnboardingView(
@@ -37,7 +38,7 @@ final class AppEnvironment {
         permissions = PermissionCenter(settings: settings)
         overlay = OverlayController(
             settings: settings, permissions: permissions, decoders: decoders, personal: personal, history: history, stats: stats,
-            traces: traces, sends: sends, phrases: phrases, flows: flows)
+            traces: traces, sends: sends, phrases: phrases, flows: flows, gettingStarted: gettingStarted)
         data = DataStore(
             personal: personal, traces: traces, flows: flows, sends: sends, phrases: phrases, history: history, stats: stats,
             activity: activity)
@@ -74,6 +75,9 @@ final class AppEnvironment {
         }
         observe({ [settings] in settings.opensWithSwipe }) { [overlay] _ in
             overlay.applyTrackpadReading()
+        }
+        observe({ [settings, stats] in GettingStarted.evidence(settings: settings, stats: stats) }) { [gettingStarted] goals in
+            gettingStarted.reach(goals)
         }
     }
 

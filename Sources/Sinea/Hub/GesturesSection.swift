@@ -2,8 +2,8 @@ import SwiftUI
 
 struct GesturesSection: View {
     let settings: SettingsStore
+    @Binding var selected: GestureDemo
     let showWelcome: () -> Void
-    @State private var selected = GestureDemo.openAnywhere
     @State private var replay = 0
     @State private var isFiring = false
     @FocusState private var isListFocused: Bool
