@@ -8,7 +8,7 @@ extension View {
 
 private struct ScrollEdgeFade: ViewModifier {
     let length: CGFloat
-    @State private var hidden = HiddenDepth(top: 0, bottom: 0)
+    @State private var hidden = HiddenDepth()
 
     func body(content: Content) -> some View {
         content
@@ -17,16 +17,24 @@ private struct ScrollEdgeFade: ViewModifier {
             }
             .mask {
                 VStack(spacing: 0) {
-                    edge(fadesTo: .top, height: min(hidden.top, length))
+                    edge(fadesTo: .top, strength: strength(hidden.top))
                     Rectangle()
-                    edge(fadesTo: .bottom, height: min(hidden.bottom, length))
+                    edge(fadesTo: .bottom, strength: strength(hidden.bottom))
                 }
             }
     }
 
-    private func edge(fadesTo end: UnitPoint, height: CGFloat) -> some View {
-        LinearGradient(stops: Self.easedStops, startPoint: end == .top ? .bottom : .top, endPoint: end)
-            .frame(height: height)
+    private func strength(_ depth: CGFloat) -> Double {
+        let t = min(max(depth / length, 0), 1)
+        return t * t * (3 - 2 * t)
+    }
+
+    private func edge(fadesTo end: UnitPoint, strength: Double) -> some View {
+        ZStack {
+            LinearGradient(stops: Self.easedStops, startPoint: end == .top ? .bottom : .top, endPoint: end)
+            Rectangle().opacity(1 - strength)
+        }
+        .frame(height: length)
     }
 
     private static let easedStops: [Gradient.Stop] = (0...8).map { step in
@@ -36,16 +44,14 @@ private struct ScrollEdgeFade: ViewModifier {
 }
 
 private nonisolated struct HiddenDepth: Equatable {
-    let top: CGFloat
-    let bottom: CGFloat
+    var top: CGFloat = 0
+    var bottom: CGFloat = 0
 
-    init(top: CGFloat, bottom: CGFloat) {
-        self.top = top
-        self.bottom = bottom
-    }
+    init() {}
 
     init(_ geometry: ScrollGeometry) {
-        top = max(geometry.visibleRect.minY, 0).rounded()
-        bottom = max(geometry.contentSize.height - geometry.visibleRect.maxY, 0).rounded()
+        let visible = geometry.visibleRect
+        top = max(visible.minY + geometry.contentInsets.top, 0).rounded()
+        bottom = max(geometry.contentSize.height - visible.maxY + geometry.contentInsets.bottom, 0).rounded()
     }
 }

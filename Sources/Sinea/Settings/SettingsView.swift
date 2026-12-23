@@ -65,7 +65,7 @@ struct SettingsView: View {
                     .padding(.bottom, Metrics.SettingsPanel.contentInset)
                     .rigidScrollEdges()
             }
-            .scrollEdgeFade(Metrics.SettingsPanel.contentInset)
+            .scrollEdgeFade()
             .id(model.settingsTab)
             .transition(.opacity)
         }

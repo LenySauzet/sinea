@@ -6,7 +6,7 @@ nonisolated enum Metrics {
     static let keyGap: CGFloat = 5
     static let keyRadius: CGFloat = 9
 
-    static let scrollFade: CGFloat = 32
+    static let scrollFade: CGFloat = 24
 
     static let panelPadding: CGFloat = 10
     static let panelRadius: CGFloat = 24
