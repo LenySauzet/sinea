@@ -87,7 +87,8 @@ struct ShellRehearsal {
                 SettingsOverlay(presence: presence, isPresented: false, dismiss: {}) {
                     SettingsView(
                         model: fixture.hub, settings: fixture.settings, history: fixture.history, hotKey: fixture.hotKey,
-                        permissions: fixture.permissions, data: fixture.data, license: fixture.license, showWelcome: {}, eraseEverything: {}
+                        permissions: fixture.permissions, data: fixture.data, license: fixture.license, updates: fixture.updates,
+                        showWelcome: {}, eraseEverything: {}
                     )
                 }
             }
@@ -96,23 +97,115 @@ struct ShellRehearsal {
     }
 
     @Test(arguments: [false, true]) func titlebar(dark: Bool) async {
-        let states: [(String, Interaction)] = [("Rest", .rest), ("Hover", .hovered), ("Pressed", .pressed)]
-        let settings = SettingsStore(defaults: MemoryDefaults())
-        let board = VStack(alignment: .leading, spacing: 56) {
-            ForEach(states, id: \.0) { name, state in
-                HStack(spacing: 24) {
-                    Text(name).textRole(.overline).foregroundStyle(Palette.Ink.tertiary).frame(width: 70, alignment: .leading)
-                    SidebarToggle(isCollapsed: false) {}
-                    HubTitlebarActions(settings: settings, isPaused: false, togglePause: {}, openKeyboard: {})
-                    HubTitlebarActions(settings: settings, isPaused: true, togglePause: {}, openKeyboard: {})
+        let keychain = Keychain(service: "app.sinea.keyboard.tests.\(UUID().uuidString)")
+        defer { keychain.removeAll() }
+        let states = ["Nothing", "Paused", "Trial", "Update", "Permission"].map { name in
+            let fixture = ShellFixture()
+            fixture.settings.appearance = dark ? .dark : .light
+            fixture.inboxSignals.learnedWords = name == "Nothing" ? 0 : 120
+            switch name {
+            case "Paused": fixture.hubActions.isPaused = { true }
+            case "Trial":
+                fixture.hubActions.isPaused = { true }
+                fixture.license = LicenseCenter(
+                    configuration: LicenseConfiguration(organizationID: "org-1", trialDays: 3), keychain: keychain, machine: "Mac")
+            case "Update":
+                fixture.updates.available = AvailableUpdate(version: "0.2.0", highlights: ["Faster tracing"])
+            case "Permission":
+                fixture.updates.available = AvailableUpdate(version: "0.2.0")
+                fixture.hubActions.status = {
+                    AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {})
                 }
-                .environment(\.pinnedInteraction, state)
+            default: break
             }
+            fixture.inbox.refresh()
+            return (name, fixture)
+        }
+        let board = VStack(alignment: .leading, spacing: 0) {
+            ForEach(states, id: \.0) { name, fixture in
+                HStack(spacing: 24) {
+                    Text(name).textRole(.overline).foregroundStyle(Palette.Ink.tertiary).frame(width: 90, alignment: .leading)
+                    Spacer(minLength: 0)
+                    HubTitlebarActions(
+                        settings: fixture.settings, model: fixture.hub, updates: fixture.updates, inbox: fixture.inbox,
+                        license: fixture.license, activity: fixture.activity, data: fixture.data, actions: fixture.hubActions,
+                        notify: { _ in })
+                }
+                .frame(height: Metrics.Hub.trafficLightsMidY * 2)
+            }
+            HStack(spacing: 24) {
+                Text("Hover").textRole(.overline).foregroundStyle(Palette.Ink.tertiary).frame(width: 90, alignment: .leading)
+                Spacer(minLength: 0)
+                HubTitlebarActions(
+                    settings: states[3].1.settings, model: states[3].1.hub, updates: states[3].1.updates, inbox: states[3].1.inbox,
+                    license: states[3].1.license, activity: states[3].1.activity, data: states[3].1.data, actions: states[3].1.hubActions,
+                    notify: { _ in }
+                )
+                .environment(\.pinnedInteraction, .hovered)
+            }
+            .frame(height: Metrics.Hub.trafficLightsMidY * 2 + 40, alignment: .top)
+            .padding(.top, 10)
+        }
+        .padding(.horizontal, 28)
+        .padding(.vertical, 12)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Palette.Surface.base)
+        await ShellStage.snapshot(board, size: CGSize(width: 640, height: 400), "titlebar-states", dark: dark)
+    }
+
+    @Test(arguments: [false, true]) func titlebarInHub(dark: Bool) async {
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        fixture.settings.appearance = dark ? .dark : .light
+        fixture.updates.available = AvailableUpdate(version: "0.2.0")
+        fixture.inboxSignals.update = fixture.updates.available
+        fixture.inbox.refresh()
+        fixture.hub.section = .home
+        await filmHub(fixture, "hub-titlebar-update", dark: dark)
+    }
+
+    @Test(arguments: [false, true]) func inbox(dark: Bool) async {
+        let day = Day(.now)
+        let fixture = ShellFixture()
+        fixture.inboxSignals = InboxCenter.Signals(
+            update: AvailableUpdate(version: "0.2.0", highlights: ["Whole sentences in English", "A calmer keyboard"]),
+            milestones: [
+                Milestone(day: day, kind: .totalWords(.magazineArticle, total: 5_120)),
+                Milestone(day: day.advanced(by: -3), kind: .daysWritten(30)),
+            ],
+            learnedWords: 260, attention: .pasting)
+        fixture.inbox.refresh()
+        fixture.inbox.markRead(InboxItem.id(of: .learnedWords(250)))
+        let panels = HStack(alignment: .top, spacing: 32) {
+            popover(InboxPanel(items: fixture.inbox.items, markAllRead: {}) { _ in })
+            popover(InboxPanel(items: [], markAllRead: {}) { _ in })
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.Surface.base)
-        await ShellStage.snapshot(board, size: CGSize(width: 560, height: 300), "titlebar-states", dark: dark)
+        await ShellStage.snapshot(panels, size: CGSize(width: 860, height: 640), "inbox", dark: dark, settle: .milliseconds(1_500))
+    }
+
+    @Test(arguments: [false, true]) func whatsNew(dark: Bool) async {
+        let resources = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Resources/WhatsNew.md")
+        let notes = WhatsNew.parse((try? String(contentsOf: resources, encoding: .utf8)) ?? "").first
+        let sheet = WhatsNewView(load: { notes }) {}
+            .clipShape(RoundedRectangle(cornerRadius: Radius.stage, style: .continuous))
+            .elevation(.sheet)
+            .padding(40)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Palette.Surface.scrim)
+            .background(Palette.Surface.base)
+        await ShellStage.snapshot(sheet, size: CGSize(width: 580, height: 720), "whats-new", dark: dark, settle: .milliseconds(1_500))
+    }
+
+    private func popover(_ content: some View) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Radius.stage, style: .continuous)
+        return
+            content
+            .background(shape.fill(Palette.Surface.panel))
+            .overlay(shape.strokeBorder(Palette.Line.separator, lineWidth: 0.5))
+            .elevation(.sheet)
     }
 
     @Test(arguments: [false, true]) func brandOptions(dark: Bool) async {

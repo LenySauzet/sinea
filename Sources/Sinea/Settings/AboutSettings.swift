@@ -2,6 +2,8 @@ import SwiftUI
 
 struct AboutSettings: View {
     let openHelp: () -> Void
+    let showWhatsNew: () -> Void
+    var checkForUpdates: (() -> Void)?
 
     private var version: String {
         "Version \(Bundle.main.shortVersion) (\(Bundle.main.buildNumber))"
@@ -18,9 +20,13 @@ struct AboutSettings: View {
                     Text("Sinea").font(.system(size: 22, weight: .semibold)).foregroundStyle(Palette.Ink.primary)
                     Text(version).textRole(.caption).foregroundStyle(Palette.Ink.secondary).textSelection(.enabled)
                     Text("Write by swiping on your trackpad.").font(.system(size: 13)).foregroundStyle(Palette.Ink.secondary)
-                    Button("Sinea Help", action: openHelp)
-                        .buttonStyle(.pill(.ghost, size: .small))
-                        .padding(.top, Space.s)
+                    HStack(spacing: Space.s) {
+                        Button("What’s New", action: showWhatsNew)
+                        if let checkForUpdates { Button("Check for Updates…", action: checkForUpdates) }
+                        Button("Sinea Help", action: openHelp)
+                    }
+                    .buttonStyle(.pill(.ghost, size: .small))
+                    .padding(.top, Space.s)
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, Space.xl)

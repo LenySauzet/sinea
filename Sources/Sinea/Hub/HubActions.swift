@@ -12,4 +12,7 @@ struct HubActions {
     var loadPractice: () async -> PracticeProgress = { PracticeProgress(total: 0, records: []) }
     var status: () -> AppMenu.Status? = { nil }
     var userName: () -> String = { NSFullUserName() }
+    var fix: (Capability) -> Void = { _ in }
+    var sendFeedback: (() -> Void)?
+    var quit: () -> Void = {}
 }

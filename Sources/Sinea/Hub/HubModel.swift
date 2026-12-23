@@ -19,6 +19,8 @@ final class HubModel {
 
     var showsSettings = false
 
+    var showsWhatsNew = false
+
     var isSidebarCollapsed: Bool {
         didSet { defaults.set(isSidebarCollapsed, forKey: Self.sidebarCollapsedKey) }
     }

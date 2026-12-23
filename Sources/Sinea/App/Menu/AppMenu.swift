@@ -29,6 +29,7 @@ struct AppMenu {
         var practice: (() -> Void)?
         var gestures: (() -> Void)?
         var help: (() -> Void)?
+        var checkForUpdates: (() -> Void)?
     }
 
     struct Status {
@@ -130,6 +131,9 @@ struct AppMenu {
                 kind: .action { actions.openSettings(nil) })
         ]
         if surface == .menuBar, let help = actions.help { items.append(MenuItem(id: "help", title: "Sinea Help", kind: .action(help))) }
+        if surface == .menuBar, let checkForUpdates = actions.checkForUpdates {
+            items.append(MenuItem(id: "updates", title: "Check for Updates…", kind: .action(checkForUpdates)))
+        }
         return items + [
             .divider("quit-divider"),
             MenuItem(id: "quit", title: "Quit Sinea", shortcut: KeyboardShortcut("q", modifiers: .command), kind: .action(actions.quit)),

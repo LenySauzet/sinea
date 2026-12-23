@@ -18,13 +18,19 @@ final class AppEnvironment {
     let personal = PersonalStore()
     let hotKey = HotKey()
     let license = LicenseCenter(configuration: LicenseConfiguration(info: Bundle.main.infoDictionary ?? [:]))
+    let updates = UpdateCenter(configuration: UpdateConfiguration(info: Bundle.main.infoDictionary ?? [:]))
+    private lazy var inbox = InboxCenter(fileURL: data.directory.appending(path: "inbox.json")) { [unowned self] in
+        InboxCenter.Signals(
+            update: updates.available, milestones: activity.log.milestones, learnedWords: personal.familiarWords.count,
+            attention: permissions.attention, license: license.state)
+    }
     private let menuBarIcon = MenuBarIcon()
     private let decoders = DecoderStore()
     private let dock = DockPresence()
     private lazy var hub: HubWindow = HubWindow(model: HubModel()) { [unowned self] in
         HubView(
             model: hub.model, settings: settings, activity: activity, personal: personal, permissions: permissions, history: history,
-            sent: sent, hotKey: hotKey, data: data, license: license, actions: hubActions)
+            sent: sent, hotKey: hotKey, data: data, license: license, updates: updates, inbox: inbox, actions: hubActions)
     }
     private lazy var onboarding: OnboardingWindow = OnboardingWindow(model: OnboardingModel()) { [unowned self] in
         OnboardingView(
@@ -78,6 +84,8 @@ final class AppEnvironment {
             overlay.applyTrackpadReading()
         }
         license.start()
+        updates.start()
+        Task { await inbox.start() }
         observe({ [overlay] in overlay.isOpen }) { [license, overlay] isOpen in
             if !isOpen, let notice = license.dailyNotice() { overlay.post(notice, opening: .settings(.license)) }
         }
@@ -143,7 +151,8 @@ final class AppEnvironment {
             openHub: { [unowned self] in openHub() },
             practice: { [unowned self] in openHub(.practice) },
             gestures: { [unowned self] in openHub(.gestures) },
-            help: { [unowned self] in openHub(.gestures) }
+            help: { [unowned self] in openHub(.gestures) },
+            checkForUpdates: updates.isConfigured ? { [updates] in updates.checkForUpdates() } : nil
         )
         return AppMenu(state: menuState, actions: actions, surface: surface)
     }
@@ -161,7 +170,8 @@ final class AppEnvironment {
     }
 
     private var hubActions: HubActions {
-        HubActions(
+        let feedback = (Bundle.main.infoDictionary?["SineaFeedbackURL"] as? String).flatMap(URL.init(string:))
+        return HubActions(
             openKeyboard: { [overlay] in overlay.open() },
             togglePractice: { [overlay] in overlay.toggleRecordingPhrases() },
             exportRecordings: { [overlay] in overlay.exportRecordings() },
@@ -171,7 +181,10 @@ final class AppEnvironment {
             isPaused: { [overlay] in overlay.isPaused },
             isPracticing: { [overlay] in overlay.isRecordingPhrases },
             loadPractice: { [phrases] in await PracticeProgress.load(from: phrases, prompts: TypingSession.promptsURL(for: .french)) },
-            status: { [unowned self] in menu(surface: .menuBar).status }
+            status: { [unowned self] in menu(surface: .menuBar).status },
+            fix: { [unowned self] capability in menu(surface: .menuBar).actions.fix(capability) },
+            sendFeedback: feedback.map { url in { NSWorkspace.shared.open(url) } },
+            quit: { NSApp.terminate(nil) }
         )
     }
 
