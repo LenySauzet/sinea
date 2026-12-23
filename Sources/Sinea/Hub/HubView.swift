@@ -28,8 +28,8 @@ struct HubView: View {
         ZStack {
             HStack(spacing: 0) {
                 HubSidebar(
-                    selection: $model.section, isCollapsed: model.isSidebarCollapsed, status: actions.status(),
-                    gettingStarted: gettingStarted, start: start, openSettings: { model.showSettings() }
+                    selection: $model.section, isCollapsed: model.isSidebarCollapsed, gettingStarted: gettingStarted,
+                    start: start, openSettings: { model.showSettings() }
                 )
                 .zIndex(1)
                 panel

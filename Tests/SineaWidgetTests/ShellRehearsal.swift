@@ -325,28 +325,17 @@ struct ShellRehearsal {
         await ShellStage.film(window, "sidebar-getting-started-narrow", dark: dark)
     }
 
-    @Test(arguments: [false, true]) func hubSidebarStatusProblem(dark: Bool) async {
+    @Test(arguments: [false, true]) func hubStatusProblem(dark: Bool) async {
         for collapsed in [false, true] {
             let fixture = ShellFixture()
             fixture.populateHub()
             fixture.settings.appearance = dark ? .dark : .light
-            fixture.gettingStarted.dismiss()
+            fixture.gettingStarted.reach(.traceWord)
             fixture.hubActions.status = { AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {}) }
             fixture.hub.section = .snippets
             fixture.hub.isSidebarCollapsed = collapsed
-            await filmHub(fixture, "sidebar-status-problem-\(collapsed ? "collapsed" : "expanded")", dark: dark)
+            await filmHub(fixture, "hub-status-problem-\(collapsed ? "collapsed" : "expanded")", dark: dark)
         }
-    }
-
-    @Test func hubStatusProblem() async {
-        let fixture = ShellFixture()
-        fixture.populateHub()
-        fixture.gettingStarted.reach(.traceWord)
-        fixture.hubActions.status = { AppMenu.Status(message: Capability.pasting.problem, fixTitle: "Fix in Settings…", fix: {}) }
-        fixture.hub.section = .snippets
-        let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
-        window.setContentSize(Metrics.Hub.idealSize)
-        await ShellStage.film(window, "hub-status-problem", dark: true)
     }
 
     @Test func hubPracticeStates() async {
@@ -500,7 +489,7 @@ struct ShellRehearsal {
             VStack(alignment: .leading, spacing: 50) {
                 SidebarToggle(isCollapsed: true) {}
                     .environment(\.pinnedInteraction, .hovered)
-                SidebarRailStatus(status: nil, gettingStarted: railProgress, showsChecklist: true) { _ in }
+                GettingStartedRailButton(gettingStarted: railProgress) { _ in }
                     .environment(\.pinnedInteraction, .hovered)
             }
             .padding(.top, 8)

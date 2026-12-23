@@ -3,7 +3,6 @@ import SwiftUI
 struct HubSidebar: View {
     @Binding var selection: HubSection
     let isCollapsed: Bool
-    let status: AppMenu.Status?
     let gettingStarted: GettingStarted
     let start: (GettingStarted.Goal) -> Void
     let openSettings: () -> Void
@@ -17,7 +16,7 @@ struct HubSidebar: View {
                 .padding(.top, Metrics.Hub.titlebarHeight + 6)
                 .padding(.bottom, 20)
             sections
-            SidebarFooter(status: status, gettingStarted: gettingStarted, isCollapsed: isCollapsed, start: start)
+            SidebarFooter(gettingStarted: gettingStarted, isCollapsed: isCollapsed, start: start)
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .padding(.top, Space.l)
                 .padding(.bottom, 10)

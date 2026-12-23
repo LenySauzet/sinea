@@ -16,7 +16,7 @@ struct HubTitlebarActions: View {
         let status = actions.status()
         let isPaused = actions.isPaused()
         let notice = TitlebarNotice.current(
-            problem: status?.message, update: updates.available?.version, license: license.reminder, isPaused: isPaused)
+            problem: status, update: updates.available?.version, license: license.reminder, isPaused: isPaused)
         HStack(spacing: Metrics.Hub.titlebarActionGap) {
             TitlebarPill(notice: notice) { if let notice { resolve(notice, status: status) } }
                 .padding(.trailing, Metrics.Titlebar.pillGap)

@@ -11,13 +11,14 @@ struct TitlebarPill: View {
                 Button(action: perform) {
                     HStack(spacing: 6) {
                         Image(systemName: notice.symbol)
+                            .foregroundStyle(notice.isProblem ? Palette.Ink.onAccent : Palette.Signal.accentText)
                             .contentTransition(.symbolEffect(.replace))
                         Text(notice.title)
                             .contentTransition(.interpolate)
                     }
                     .font(.system(size: 12.5, weight: .medium))
                 }
-                .buttonStyle(.pill(.primary, size: .small))
+                .buttonStyle(.pill(notice.isProblem ? .primary : .ghost, size: .small))
                 .richTooltip(notice.help, alignment: .bottom)
                 .accessibilityHint(notice.help)
                 .transition(reduceMotion ? .opacity : .materialize(scale: 0.86, blur: 6, anchor: .trailing))
