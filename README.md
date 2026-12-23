@@ -21,6 +21,8 @@ open build/Sinea.app
 
 L'app est signée par défaut avec un certificat local auto-signé (« Sinea Local Signing », créé au premier build dans `~/Library/Keychains/sinea-signing.keychain-db`) : l'empreinte reste stable d'une reconstruction à l'autre et l'autorisation Accessibilité est conservée. `SINEA_SIGNING_IDENTITY="Developer ID Application: …" Scripts/bundle.sh` signe avec une vraie identité.
 
+Les licences (Polar.sh) sont inactives tant qu'aucune organisation n'est configurée : sans elles, ni essai ni rappel. Pour les activer, `Scripts/bundle.sh` écrit dans `Info.plist` ces variables d'environnement si elles sont définies : `SINEA_POLAR_ORGANIZATION_ID` (obligatoire), `SINEA_TRIAL_DAYS` (14 par défaut), `SINEA_PURCHASE_URL`, `SINEA_CUSTOMER_PORTAL_URL` et `SINEA_POLAR_SANDBOX=1` (API de test `sandbox-api.polar.sh`).
+
 `Scripts/check.sh` lance toutes les vérifications de la CI (format, absence de commentaires, compilation sans avertissement, tests, ruff).
 
 ### Modèle de langue

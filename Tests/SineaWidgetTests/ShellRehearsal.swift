@@ -65,7 +65,8 @@ struct ShellRehearsal {
                 SettingsOverlay(presence: presence, isPresented: false, dismiss: {}) {
                     SettingsView(
                         model: fixture.hub, settings: fixture.settings, history: fixture.history, hotKey: fixture.hotKey,
-                        permissions: fixture.permissions, data: fixture.data, showWelcome: {}, eraseEverything: {})
+                        permissions: fixture.permissions, data: fixture.data, license: fixture.license, showWelcome: {}, eraseEverything: {}
+                    )
                 }
             }
             await ShellStage.snapshot(scene, size: Metrics.Hub.idealSize, "settings-dismiss-\(Int(presence * 100))", dark: dark)
@@ -240,7 +241,7 @@ struct ShellRehearsal {
     }
 
     @Test(arguments: [false, true]) func settings(dark: Bool) async {
-        for tab in SettingsTab.allCases {
+        for tab in SettingsTab.shown(license: false) {
             let fixture = tab == .permissions ? ShellFixture(canPostEvents: true, assistant: .turnedOff) : ShellFixture()
             fixture.populateHub()
             fixture.settings.appearance = dark ? .dark : .light
@@ -250,6 +251,47 @@ struct ShellRehearsal {
             fixture.hub.showSettings(tab)
             await filmHub(fixture, "settings-\(tab.rawValue)", dark: dark)
         }
+    }
+
+    @Test(arguments: [false, true]) func license(dark: Bool) async {
+        let keychain = Keychain(service: "app.sinea.keyboard.tests.\(UUID().uuidString)")
+        let replies = Replies()
+        let (api, session) = PolarStub.serve { sent in replies.reply(to: sent) }
+        defer {
+            keychain.removeAll()
+            PolarStub.remove(api)
+        }
+        var now = Date(timeIntervalSince1970: 1_798_761_600)
+        let configuration = LicenseConfiguration(
+            organizationID: "org-1", purchaseURL: URL(string: "https://sinea.app/buy"),
+            portalURL: URL(string: "https://polar.sh/sinea/portal"), api: api)
+        let center = { (trialDays: Int) in
+            LicenseCenter(
+                configuration: LicenseConfiguration(
+                    organizationID: configuration.organizationID, trialDays: trialDays, purchaseURL: configuration.purchaseURL,
+                    portalURL: configuration.portalURL, api: api),
+                keychain: keychain, session: session, machine: "Léa’s MacBook Pro"
+            ) { now }
+        }
+        let fixture = ShellFixture()
+        fixture.settings.appearance = dark ? .dark : .light
+        fixture.hub.showSettings(.license)
+        fixture.license = center(14)
+        now = now.addingTimeInterval(5 * LicenseCenter.day)
+        await fixture.license.refresh()
+        await filmHub(fixture, "settings-license-trial", dark: dark)
+        replies.set(PolarStub.Reply(status: 403, body: PolarFixture.refused), for: "activate")
+        await fixture.license.activate("SINEA-0000-0000-0000-00000")
+        await filmHub(fixture, "settings-license-error", dark: dark)
+        keychain.removeAll()
+        fixture.license = center(0)
+        await filmHub(fixture, "settings-license-expired", dark: dark)
+        replies.set(PolarStub.Reply(status: 200, body: PolarFixture.activated), for: "activate")
+        await fixture.license.activate("SINEA-1A2B3C4D-5E6F-7A8B-9C0D-ABCDE")
+        await filmHub(fixture, "settings-license-licensed", dark: dark)
+        now = now.addingTimeInterval(15 * LicenseCenter.day)
+        await fixture.license.refresh()
+        await filmHub(fixture, "settings-license-unverified", dark: dark)
     }
 
     @Test func settingsProblems() async {

@@ -53,9 +53,11 @@ struct HubModelTests {
     }
 
     @Test func settingsPanesStepInSidebarOrder() {
-        #expect(SettingsTab.general.previous == nil)
-        #expect(SettingsTab.trackpad.next == .permissions)
-        #expect(SettingsTab.about.next == nil)
-        #expect(SettingsTab.groups.flatMap(\.tabs) + [.about] == SettingsTab.allCases)
+        #expect(SettingsTab.general.previous(showingLicense: true) == nil)
+        #expect(SettingsTab.trackpad.next(showingLicense: false) == .permissions)
+        #expect(SettingsTab.about.next(showingLicense: true) == nil)
+        #expect(SettingsTab.about.previous(showingLicense: false) == .privacy)
+        #expect(SettingsTab.about.previous(showingLicense: true) == .license)
+        #expect(SettingsTab.groups.flatMap(\.tabs) + [.license, .about] == SettingsTab.allCases)
     }
 }
