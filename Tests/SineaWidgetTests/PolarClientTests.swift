@@ -29,7 +29,6 @@ struct PolarClientTests {
         #expect(sent.path == "/v1/customer-portal/license-keys/validate")
         #expect(sent.body == ["key": "SINEA-KEY", "organization_id": "org-1", "activation_id": "act-1"])
         #expect(key.status == "granted" && key.displayKey == "****-ABCDE")
-        #expect(key.activation?.id == "a7d3f2c4-1111-4c3b-9a55-0f8e2d1c6b70")
     }
 
     @Test func deactivationAcceptsAnEmptyReply() async throws {

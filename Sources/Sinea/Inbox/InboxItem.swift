@@ -32,13 +32,6 @@ struct InboxItem: Identifiable, Equatable {
         }
     }
 
-    var isTransient: Bool {
-        switch kind {
-        case .permission, .trialEnding, .trialEnded, .licenseUnverified: true
-        case .update, .milestone, .learnedWords: false
-        }
-    }
-
     var title: String {
         switch kind {
         case .update(let update): "Sinea \(update.version) is *ready*"
