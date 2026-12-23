@@ -17,19 +17,21 @@ private struct ScrollEdgeFade: ViewModifier {
             }
             .mask {
                 VStack(spacing: 0) {
-                    edge(fadesTo: .top, strength: hidden.top / length)
+                    edge(fadesTo: .top, height: min(hidden.top, length))
                     Rectangle()
-                    edge(fadesTo: .bottom, strength: hidden.bottom / length)
+                    edge(fadesTo: .bottom, height: min(hidden.bottom, length))
                 }
             }
     }
 
-    private func edge(fadesTo end: UnitPoint, strength: CGFloat) -> some View {
-        ZStack {
-            LinearGradient(colors: [.black, .clear], startPoint: end == .top ? .bottom : .top, endPoint: end)
-            Rectangle().opacity(1 - min(max(strength, 0), 1))
-        }
-        .frame(height: length)
+    private func edge(fadesTo end: UnitPoint, height: CGFloat) -> some View {
+        LinearGradient(stops: Self.easedStops, startPoint: end == .top ? .bottom : .top, endPoint: end)
+            .frame(height: height)
+    }
+
+    private static let easedStops: [Gradient.Stop] = (0...8).map { step in
+        let t = Double(step) / 8
+        return Gradient.Stop(color: .black.opacity(1 - t * t * (3 - 2 * t)), location: t)
     }
 }
 
