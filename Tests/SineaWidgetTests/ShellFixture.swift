@@ -77,11 +77,12 @@ final class ShellFixture {
     }
 
     var hubActions = HubActions(userName: { "Léa Martin" })
+    var license = LicenseCenter(configuration: nil)
 
     var hubView: HubView {
         HubView(
             model: hub, settings: settings, activity: activity, personal: personal, permissions: permissions, history: history,
-            sent: sent, hotKey: hotKey, data: data, actions: hubActions)
+            sent: sent, hotKey: hotKey, data: data, license: license, actions: hubActions)
     }
 
     func populateHub() {

@@ -11,6 +11,7 @@ nonisolated enum Symbol {
     static let permissions = "lock.shield"
     static let privacy = "hand.raised"
     static let about = "info.circle"
+    static let license = "key"
     static let granted = "checkmark.circle.fill"
     static let missing = "exclamationmark.circle.fill"
     static let notApplicable = "minus.circle"

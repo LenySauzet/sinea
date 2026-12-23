@@ -7,6 +7,7 @@ struct SettingsView: View {
     let hotKey: HotKey
     let permissions: PermissionCenter
     let data: DataStore
+    let license: LicenseCenter
     let showWelcome: () -> Void
     let eraseEverything: () -> Void
     @State private var toasts = ToastHost()
@@ -14,7 +15,7 @@ struct SettingsView: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Metrics.SettingsPanel.radius, style: .continuous)
         HStack(spacing: 0) {
-            SettingsSidebar(selection: $model.settingsTab)
+            SettingsSidebar(selection: $model.settingsTab, showsLicense: license.isConfigured)
                 .frame(width: Metrics.SettingsPanel.sidebarWidth)
                 .frame(maxHeight: .infinity)
                 .background(Palette.Surface.base)
@@ -30,8 +31,12 @@ struct SettingsView: View {
         .background {
             Color.clear
                 .hubShortcut(.escape, modifiers: []) { model.showsSettings = false }
-                .hubShortcut("[") { if let previous = model.settingsTab.previous { model.settingsTab = previous } }
-                .hubShortcut("]") { if let next = model.settingsTab.next { model.settingsTab = next } }
+                .hubShortcut("[") {
+                    if let previous = model.settingsTab.previous(showingLicense: license.isConfigured) { model.settingsTab = previous }
+                }
+                .hubShortcut("]") {
+                    if let next = model.settingsTab.next(showingLicense: license.isConfigured) { model.settingsTab = next }
+                }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Settings")
@@ -82,6 +87,7 @@ struct SettingsView: View {
         case .trackpad: TrackpadSettings(settings: settings, permissions: permissions) { model.show(.gestures) }
         case .permissions: PermissionsSettings(settings: settings, permissions: permissions, notify: notify)
         case .privacy: PrivacySettings(settings: settings, history: history, data: data, notify: notify, eraseEverything: eraseEverything)
+        case .license: LicenseSettings(license: license)
         case .about: AboutSettings { model.show(.gestures) }
         }
     }

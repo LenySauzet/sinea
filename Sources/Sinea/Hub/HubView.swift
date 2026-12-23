@@ -11,6 +11,7 @@ struct HubView: View {
     let sent: SentHistory
     let hotKey: HotKey
     let data: DataStore
+    let license: LicenseCenter
     let actions: HubActions
     var today: Day?
     @State private var toasts = ToastHost()
@@ -66,7 +67,7 @@ struct HubView: View {
                 SettingsOverlay(presence: settingsPresence, isPresented: model.showsSettings, dismiss: { model.showsSettings = false }) {
                     SettingsView(
                         model: model, settings: settings, history: history, hotKey: hotKey, permissions: permissions, data: data,
-                        showWelcome: actions.showWelcome, eraseEverything: actions.eraseEverything)
+                        license: license, showWelcome: actions.showWelcome, eraseEverything: actions.eraseEverything)
                 }
             }
         }

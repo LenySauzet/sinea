@@ -20,6 +20,11 @@ rm -rf "$app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp "$root/.build/release/Sinea" "$app/Contents/MacOS/Sinea"
 cp "$root/Support/Info.plist" "$app/Contents/Info.plist"
+for key variable in SineaPolarOrganizationID SINEA_POLAR_ORGANIZATION_ID SineaTrialDays SINEA_TRIAL_DAYS SineaPurchaseURL SINEA_PURCHASE_URL SineaCustomerPortalURL SINEA_CUSTOMER_PORTAL_URL SineaPolarSandbox SINEA_POLAR_SANDBOX; do
+    if [[ -n "${(P)variable:-}" ]]; then
+        /usr/libexec/PlistBuddy -c "Add :$key string ${(P)variable}" "$app/Contents/Info.plist"
+    fi
+done
 xcrun actool "$root/Support/AppIcon.icon" "$root/Support/Assets.xcassets" --compile "$app/Contents/Resources" --platform macosx --minimum-deployment-target 26.0 --app-icon AppIcon --accent-color AccentColor --output-partial-info-plist "$root/.build/AppIcon.plist" >/dev/null
 cp -R "$root/Resources/Lexicons" "$app/Contents/Resources/Lexicons"
 cp -R "$root/Resources/Phrases" "$app/Contents/Resources/Phrases"

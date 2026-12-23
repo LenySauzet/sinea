@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsSidebar: View {
     @Binding var selection: SettingsTab
+    let showsLicense: Bool
     @FocusState private var isFocused: Bool
 
     var body: some View {
@@ -22,6 +23,7 @@ struct SettingsSidebar: View {
                 .padding(.bottom, 20)
             }
             Spacer(minLength: 0)
+            if showsLicense { row(.license) }
             row(.about)
             Text("Sinea \(Bundle.main.shortVersion)")
                 .textRole(.caption)
@@ -40,8 +42,8 @@ struct SettingsSidebar: View {
         .focusEffectDisabled()
         .onMoveCommand { direction in
             switch direction {
-            case .up: if let previous = selection.previous { selection = previous }
-            case .down: if let next = selection.next { selection = next }
+            case .up: if let previous = selection.previous(showingLicense: showsLicense) { selection = previous }
+            case .down: if let next = selection.next(showingLicense: showsLicense) { selection = next }
             default: break
             }
         }

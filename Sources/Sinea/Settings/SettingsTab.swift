@@ -4,6 +4,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
     case trackpad
     case permissions
     case privacy
+    case license
     case about
 
     static let groups: [(title: String, tabs: [SettingsTab])] = [
@@ -20,6 +21,7 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .trackpad: "Trackpad"
         case .permissions: "Permissions"
         case .privacy: "Privacy & Data"
+        case .license: "License"
         case .about: "About"
         }
     }
@@ -31,15 +33,22 @@ enum SettingsTab: String, CaseIterable, Identifiable {
         case .trackpad: Symbol.trackpad
         case .permissions: Symbol.permissions
         case .privacy: Symbol.privacy
+        case .license: Symbol.license
         case .about: Symbol.about
         }
     }
 
-    var previous: SettingsTab? {
-        Self.allCases.firstIndex(of: self).flatMap { $0 > 0 ? Self.allCases[$0 - 1] : nil }
+    static func shown(license: Bool) -> [SettingsTab] {
+        allCases.filter { license || $0 != .license }
     }
 
-    var next: SettingsTab? {
-        Self.allCases.firstIndex(of: self).flatMap { $0 + 1 < Self.allCases.count ? Self.allCases[$0 + 1] : nil }
+    func previous(showingLicense: Bool) -> SettingsTab? {
+        let tabs = Self.shown(license: showingLicense)
+        return tabs.firstIndex(of: self).flatMap { $0 > 0 ? tabs[$0 - 1] : nil }
+    }
+
+    func next(showingLicense: Bool) -> SettingsTab? {
+        let tabs = Self.shown(license: showingLicense)
+        return tabs.firstIndex(of: self).flatMap { $0 + 1 < tabs.count ? tabs[$0 + 1] : nil }
     }
 }
