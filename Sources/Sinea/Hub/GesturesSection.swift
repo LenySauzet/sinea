@@ -33,6 +33,7 @@ struct GesturesSection: View {
                         .rigidScrollEdges()
                 }
                 .scrollIndicators(.never)
+                .scrollEdgeFade()
                 .frame(width: Metrics.Hub.gestureListWidth + Metrics.Hub.pagePadding.leading)
                 .pageEntrance(1)
                 ScrollView {
@@ -45,6 +46,7 @@ struct GesturesSection: View {
                     .rigidScrollEdges()
                 }
                 .scrollIndicators(.automatic)
+                .scrollEdgeFade()
                 .frame(maxWidth: .infinity)
                 .pageEntrance(2)
             }

@@ -65,13 +65,7 @@ struct SettingsView: View {
                     .padding(.bottom, Metrics.SettingsPanel.contentInset)
                     .rigidScrollEdges()
             }
-            .mask {
-                VStack(spacing: 0) {
-                    Rectangle()
-                    LinearGradient(colors: [.black, .clear], startPoint: .top, endPoint: .bottom)
-                        .frame(height: Metrics.SettingsPanel.contentInset)
-                }
-            }
+            .scrollEdgeFade(Metrics.SettingsPanel.contentInset)
             .id(model.settingsTab)
             .transition(.opacity)
         }

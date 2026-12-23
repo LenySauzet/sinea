@@ -14,5 +14,6 @@ struct HubPage<Content: View>: View {
             .rigidScrollEdges()
         }
         .scrollIndicators(.automatic)
+        .scrollEdgeFade()
     }
 }
