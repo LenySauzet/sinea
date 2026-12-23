@@ -3,15 +3,12 @@ import Observation
 
 @Observable
 final class HubModel {
-    private static let sectionKey = "hubSection"
     private static let rangeKey = "progressRange"
     private static let figuresKey = "hubSeenFigures"
     private static let settingsTabKey = "settingsTab"
     private static let sidebarCollapsedKey = "hubSidebarCollapsed"
 
-    var section: HubSection {
-        didSet { defaults.set(section.rawValue, forKey: Self.sectionKey) }
-    }
+    var section = HubSection.home
 
     var settingsTab: SettingsTab {
         didSet { defaults.set(settingsTab.rawValue, forKey: Self.settingsTabKey) }
@@ -36,7 +33,6 @@ final class HubModel {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        section = defaults.string(forKey: Self.sectionKey).flatMap(HubSection.init(rawValue:)) ?? .home
         settingsTab = defaults.string(forKey: Self.settingsTabKey).flatMap(SettingsTab.init(rawValue:)) ?? .general
         insightsRange = defaults.string(forKey: Self.rangeKey).flatMap(InsightsRange.init(rawValue:)) ?? .month
         isSidebarCollapsed = defaults.bool(forKey: Self.sidebarCollapsedKey)

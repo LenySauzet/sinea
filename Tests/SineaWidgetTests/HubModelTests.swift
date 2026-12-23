@@ -4,11 +4,13 @@ import Testing
 @testable import Sinea
 
 struct HubModelTests {
-    @Test func remembersTheLastSection() {
+    @Test func everyLaunchLandsOnHomeWhileTheSessionKeepsItsSection() {
         let defaults = MemoryDefaults()
+        let model = HubModel(defaults: defaults)
+        #expect(model.section == .home)
+        model.show(.gestures)
+        #expect(model.section == .gestures)
         #expect(HubModel(defaults: defaults).section == .home)
-        HubModel(defaults: defaults).section = .gestures
-        #expect(HubModel(defaults: defaults).section == .gestures)
     }
 
     @Test func remembersTheInsightsRangeAndDefaultsToThirtyDays() {
