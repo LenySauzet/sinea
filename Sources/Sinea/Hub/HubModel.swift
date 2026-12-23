@@ -33,7 +33,7 @@ final class HubModel {
 
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        section = defaults.string(forKey: Self.sectionKey).flatMap(HubSection.init(rawValue:)) ?? .insights
+        section = defaults.string(forKey: Self.sectionKey).flatMap(HubSection.init(rawValue:)) ?? .home
         settingsTab = defaults.string(forKey: Self.settingsTabKey).flatMap(SettingsTab.init(rawValue:)) ?? .general
         insightsRange = defaults.string(forKey: Self.rangeKey).flatMap(InsightsRange.init(rawValue:)) ?? .month
         isSidebarCollapsed = defaults.bool(forKey: Self.sidebarCollapsedKey)

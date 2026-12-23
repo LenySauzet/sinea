@@ -16,6 +16,17 @@ struct ActivityLogTests {
         #expect(log[today].firstTryWords == 3)
     }
 
+    @Test func streakCountsDaysInARowAndSurvivesUntilTodayIsWritten() {
+        var log = ActivityLog()
+        #expect(log.streak(endingOn: today) == 0)
+        for offset in [1, 2, 3, 5] { log.add(ActivityTotals(words: 12), on: today.advanced(by: -offset)) }
+        log.add(ActivityTotals(tracedWords: 3), on: today.advanced(by: -4))
+        #expect(log.streak(endingOn: today) == 3)
+        log.add(ActivityTotals(words: 1), on: today)
+        #expect(log.streak(endingOn: today) == 4)
+        #expect(log.streak(endingOn: today.advanced(by: 2)) == 0)
+    }
+
     @Test func derivedRatesNeedEnoughData() {
         #expect(ActivityTotals(words: 10, activeSeconds: 29).wordsPerMinute == nil)
         #expect(ActivityTotals(words: 30, activeSeconds: 60).wordsPerMinute == 30)

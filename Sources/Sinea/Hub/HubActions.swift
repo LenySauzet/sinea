@@ -1,3 +1,5 @@
+import Foundation
+
 struct HubActions {
     var openKeyboard: () -> Void = {}
     var togglePractice: () -> Void = {}
@@ -9,4 +11,5 @@ struct HubActions {
     var isPracticing: () -> Bool = { false }
     var loadPractice: () async -> PracticeProgress = { PracticeProgress(total: 0, records: []) }
     var status: () -> AppMenu.Status? = { nil }
+    var userName: () -> String = { NSFullUserName() }
 }

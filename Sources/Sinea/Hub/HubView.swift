@@ -8,6 +8,7 @@ struct HubView: View {
     let personal: PersonalStore
     let permissions: PermissionCenter
     let history: HistoryStore
+    let sent: SentHistory
     let hotKey: HotKey
     let data: DataStore
     let actions: HubActions
@@ -112,6 +113,10 @@ struct HubView: View {
     @ViewBuilder
     private func page(_ section: HubSection) -> some View {
         switch section {
+        case .home:
+            HomeSection(
+                model: model, settings: settings, activity: activity, history: sent, fullName: actions.userName(),
+                openKeyboard: actions.openKeyboard, today: today)
         case .insights:
             InsightsSection(
                 model: model, activity: activity, openKeyboard: actions.openKeyboard, seeGestures: { model.section = .gestures },

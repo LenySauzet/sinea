@@ -6,7 +6,7 @@ import Testing
 struct HubModelTests {
     @Test func remembersTheLastSection() {
         let defaults = MemoryDefaults()
-        #expect(HubModel(defaults: defaults).section == .insights)
+        #expect(HubModel(defaults: defaults).section == .home)
         HubModel(defaults: defaults).section = .gestures
         #expect(HubModel(defaults: defaults).section == .gestures)
     }
@@ -28,8 +28,9 @@ struct HubModelTests {
     }
 
     @Test func sectionsAreNumberedForCommandShortcuts() {
-        #expect(HubSection.allCases.map(\.number) == [1, 2, 3, 4, 5])
-        #expect(HubSection.gestures.keyEquivalent == "5")
+        #expect(HubSection.allCases.map(\.number) == [1, 2, 3, 4, 5, 6])
+        #expect(HubSection.home.keyEquivalent == "1")
+        #expect(HubSection.gestures.keyEquivalent == "6")
     }
 
     @Test func settingsOpenAtTheRequestedPaneAndRememberIt() {

@@ -1,0 +1,68 @@
+import SineaCore
+import SwiftUI
+
+struct HomeSection: View {
+    @Bindable var model: HubModel
+    let settings: SettingsStore
+    let activity: ActivityStore
+    let history: SentHistory
+    let fullName: String
+    let openKeyboard: () -> Void
+    var today: Day?
+    @State private var width: CGFloat = 0
+
+    private var currentDay: Day {
+        today ?? activity.day(of: .now)
+    }
+
+    private var isWide: Bool {
+        min(width - Metrics.Hub.pagePadding.leading - Metrics.Hub.pagePadding.trailing, Metrics.Hub.pageMaxWidth)
+            >= Metrics.Home.twoColumnWidth
+    }
+
+    var body: some View {
+        HubPage {
+            PageHeader(HomeGreeting.title(fullName: fullName), subtitle: HomeGreeting.date(.now))
+                .pageEntrance(0)
+            if isWide {
+                HStack(alignment: .top, spacing: Metrics.Hub.blockGap) {
+                    VStack(alignment: .leading, spacing: Metrics.Hub.blockGap) {
+                        banner.pageEntrance(1)
+                        historyCard.pageEntrance(3)
+                    }
+                    insights(isStacked: true)
+                        .frame(width: Metrics.Home.asideWidth)
+                        .pageEntrance(2)
+                }
+            } else {
+                banner.pageEntrance(1)
+                insights(isStacked: false).pageEntrance(2)
+                historyCard.pageEntrance(3)
+            }
+        }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width
+        } action: {
+            width = $0
+        }
+        .task { await history.load() }
+    }
+
+    private var banner: some View {
+        let discovery = Discovery.of(currentDay)
+        return Banner(
+            mood: discovery.destination.mood, headline: discovery.headline, message: discovery.message,
+            action: Banner.Action(title: discovery.actionTitle) { model.show(discovery.destination) })
+    }
+
+    private func insights(isStacked: Bool) -> some View {
+        QuickInsights(log: activity.log, today: currentDay, isStacked: isStacked) { model.show(.insights) }
+            .zIndex(1)
+    }
+
+    private var historyCard: some View {
+        SentHistoryCard(
+            history: history, isEnabled: settings.learnsFromWriting, today: currentDay,
+            openPrivacy: { model.showSettings(.privacy) }, openKeyboard: openKeyboard)
+    }
+}

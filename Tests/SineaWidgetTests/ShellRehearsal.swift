@@ -9,6 +9,7 @@ import Testing
 @Suite(.enabled(if: WidgetStage.output != nil), .serialized)
 struct ShellRehearsal {
     @Test(arguments: [false, true]) func hub(dark: Bool) async {
+        ShellStage.registerFonts()
         let fresh = ShellFixture()
         let used = ShellFixture()
         used.populateHub()
@@ -20,6 +21,27 @@ struct ShellRehearsal {
                 window.setContentSize(Metrics.Hub.idealSize)
                 await ShellStage.film(window, "hub-\(section.rawValue)-\(state)", dark: dark)
             }
+        }
+    }
+
+    @Test(arguments: [false, true]) func home(dark: Bool) async {
+        let off = ShellFixture()
+        off.populateHub()
+        off.settings.learnsFromWriting = false
+        let nameless = ShellFixture()
+        nameless.hubActions.userName = { "" }
+        let wide = ShellFixture()
+        wide.populateHub()
+        for (state, fixture, size) in [
+            ("history-off", off, Metrics.Hub.idealSize), ("nameless", nameless, Metrics.Hub.idealSize),
+            ("narrow", wide, Metrics.Hub.minimumSize), ("wide", wide, NSSize(width: 1_280, height: 820)),
+        ] {
+            fixture.settings.appearance = dark ? .dark : .light
+            fixture.hub.section = .home
+            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            window.setFrameAutosaveName("")
+            window.setContentSize(size)
+            await ShellStage.film(window, "home-\(state)", dark: dark)
         }
     }
 

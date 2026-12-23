@@ -4,7 +4,7 @@ import Testing
 @testable import Sinea
 
 final class JournalTests {
-    private struct Entry: Codable, Equatable {
+    private nonisolated struct Entry: Codable, Equatable, Sendable {
         let index: Int
     }
 
@@ -56,5 +56,34 @@ final class JournalTests {
         try Data("old".utf8).write(to: destination)
         await journal.copy(to: destination)
         #expect(try String(contentsOf: destination, encoding: .utf8) == "old")
+    }
+
+    @Test func readsRecordsAndSkipsLinesOfAnotherShape() async {
+        let journal = Journal(name: "test", directory: directory)
+        journal.write(Entry(index: 0))
+        journal.write(["other": "shape"])
+        journal.write(Entry(index: 1))
+        #expect(await journal.records(of: Entry.self) == [Entry(index: 0), Entry(index: 1)])
+    }
+
+    @Test func removesOnlyMatchingRecordsFromDisk() async throws {
+        let journal = Journal(name: "test", directory: directory)
+        for index in 0..<4 { journal.write(Entry(index: index)) }
+        journal.write(["other": "shape"])
+        journal.remove(Entry.self) { $0.index.isMultiple(of: 2) }
+        journal.flush()
+        let lines = try String(contentsOf: journal.fileURL, encoding: .utf8).split(separator: "\n")
+        #expect(lines == ["{\"index\":1}", "{\"index\":3}", "{\"other\":\"shape\"}"])
+    }
+
+    @Test func removingNothingLeavesTheFileUntouched() async throws {
+        let journal = Journal(name: "test", directory: directory)
+        journal.write(Entry(index: 0))
+        journal.flush()
+        let before = try FileManager.default.attributesOfItem(atPath: journal.fileURL.path)[.modificationDate] as? Date
+        journal.remove(Entry.self) { _ in false }
+        journal.flush()
+        let after = try FileManager.default.attributesOfItem(atPath: journal.fileURL.path)[.modificationDate] as? Date
+        #expect(before == after)
     }
 }

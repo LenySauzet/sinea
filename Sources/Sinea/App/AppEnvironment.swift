@@ -11,6 +11,7 @@ final class AppEnvironment {
     let data: DataStore
     let traces = Journal(name: "traces", capacity: 200_000_000)
     let sends = Journal(name: "sends")
+    private lazy var sent = SentHistory(journal: sends)
     let phrases = Journal(name: "phrases", capacity: nil)
     let flows = Journal(name: "flows", capacity: 200_000_000)
     let overlay: OverlayController
@@ -22,7 +23,7 @@ final class AppEnvironment {
     private lazy var hub: HubWindow = HubWindow(model: HubModel()) { [unowned self] in
         HubView(
             model: hub.model, settings: settings, activity: activity, personal: personal, permissions: permissions, history: history,
-            hotKey: hotKey, data: data, actions: hubActions)
+            sent: sent, hotKey: hotKey, data: data, actions: hubActions)
     }
     private lazy var onboarding: OnboardingWindow = OnboardingWindow(model: OnboardingModel()) { [unowned self] in
         OnboardingView(

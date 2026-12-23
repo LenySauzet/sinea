@@ -18,6 +18,7 @@ final class ShellFixture {
     let data: DataStore
     let traces: Journal
     let sends: Journal
+    let sent: SentHistory
     let phrases: Journal
     let hub = HubModel(defaults: MemoryDefaults())
     let onboarding = OnboardingModel(defaults: MemoryDefaults())
@@ -51,6 +52,7 @@ final class ShellFixture {
         trackpad = TrackpadCheck { conflict }
         traces = Journal(name: "traces", directory: directory)
         sends = Journal(name: "sends", directory: directory)
+        sent = SentHistory(journal: sends)
         phrases = Journal(name: "phrases", directory: directory)
         let flows = Journal(name: "flows", directory: directory)
         sandbox = TracingSandbox(
@@ -74,12 +76,12 @@ final class ShellFixture {
         data.flush()
     }
 
-    var hubActions = HubActions()
+    var hubActions = HubActions(userName: { "Léa Martin" })
 
     var hubView: HubView {
         HubView(
             model: hub, settings: settings, activity: activity, personal: personal, permissions: permissions, history: history,
-            hotKey: hotKey, data: data, actions: hubActions)
+            sent: sent, hotKey: hotKey, data: data, actions: hubActions)
     }
 
     func populateHub() {
@@ -123,6 +125,34 @@ final class ShellFixture {
                 strokes: [TimedStroke(points: [Point(0, 0), Point(1, 0)], times: [0, 14])])
         }
         hubActions.loadPractice = { PracticeProgress(total: 600, records: records) }
+        fillSends(today: today)
+    }
+
+    private func fillSends(today: Date) {
+        let sent = [
+            (0, 17, 42, "On se retrouve devant le cinéma à huit heures, je prends les places."),
+            (0, 15, 8, "Merci pour le retour, je corrige la maquette et je te renvoie le lien ce soir."),
+            (0, 11, 31, "Bonne idée, on garde la version courte pour la page d’accueil."),
+            (0, 9, 5, "Bonjour à tous, la réunion de demain est décalée à 10 h."),
+            (1, 22, 14, "Je t’appelle demain matin, bonne nuit !"),
+            (
+                1, 18, 47,
+                "Le ticket est prêt pour la revue. J’ai ajouté les captures avant et après, et une note sur le cas du clavier QWERTY."
+            ),
+            (1, 10, 2, "Parfait, à tout à l’heure."),
+            (4, 16, 20, "Voici l’adresse : 12 rue des Lilas, 75011 Paris."),
+            (4, 14, 55, "Est-ce que quelqu’un a les chiffres de novembre ?"),
+        ]
+        for (daysAgo, hour, minute, text) in sent {
+            guard
+                let day = Calendar.current.date(byAdding: .day, value: -daysAgo, to: today),
+                let date = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: day)
+            else { continue }
+            sends.write(
+                SentText(
+                    startedAt: date.addingTimeInterval(-20), confirmedAt: date, insertedAt: date, original: text, inserted: text,
+                    tracedWords: text.split(separator: " ").count, corrections: 0))
+        }
     }
 
     var onboardingView: OnboardingView {

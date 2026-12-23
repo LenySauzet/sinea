@@ -34,6 +34,20 @@ nonisolated final class Journal: Sendable {
         await onQueue { [fileURL] in (try? String(contentsOf: fileURL, encoding: .utf8)) ?? "" }
     }
 
+    func records<Record: Decodable & Sendable>(of type: Record.Type) async -> [Record] {
+        await onQueue { [fileURL] in
+            guard let contents = try? Data(contentsOf: fileURL) else { return [] }
+            let decoder = Self.decoder
+            return contents.split(separator: Self.newline).compactMap { try? decoder.decode(Record.self, from: $0) }
+        }
+    }
+
+    func remove<Record: Decodable & Sendable>(_ type: Record.Type, where matches: @escaping @Sendable (Record) -> Bool) {
+        queue.async { [fileURL] in
+            Self.remove(Record.self, from: fileURL, where: matches)
+        }
+    }
+
     func copy(to destination: URL) async {
         await onQueue { [fileURL] in Self.copy(fileURL, to: destination) }
     }
@@ -46,6 +60,26 @@ nonisolated final class Journal: Sendable {
         await withCheckedContinuation { continuation in
             queue.async { continuation.resume(returning: work()) }
         }
+    }
+
+    private static var decoder: JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .millisecondsSince1970
+        return decoder
+    }
+
+    private static func remove<Record: Decodable>(_ type: Record.Type, from fileURL: URL, where matches: (Record) -> Bool) {
+        guard let contents = try? Data(contentsOf: fileURL) else { return }
+        let decoder = decoder
+        let lines = contents.split(separator: newline)
+        let kept = lines.filter { line in (try? decoder.decode(Record.self, from: line)).map { !matches($0) } ?? true }
+        guard kept.count < lines.count else { return }
+        var rewritten = Data()
+        for line in kept {
+            rewritten.append(line)
+            rewritten.append(newline)
+        }
+        try? rewritten.write(to: fileURL, options: .atomic)
     }
 
     private static func copy(_ source: URL, to destination: URL) {

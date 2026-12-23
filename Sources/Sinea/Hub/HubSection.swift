@@ -1,6 +1,7 @@
 import SwiftUI
 
 enum HubSection: String, CaseIterable, Identifiable {
+    case home
     case insights
     case practice
     case dictionary
@@ -8,7 +9,7 @@ enum HubSection: String, CaseIterable, Identifiable {
     case gestures
 
     static let groups: [(title: String, sections: [HubSection])] = [
-        ("Writing", [.insights, .practice]),
+        ("Writing", [.home, .insights, .practice]),
         ("Words", [.dictionary, .snippets]),
         ("Learn", [.gestures]),
     ]
@@ -17,6 +18,7 @@ enum HubSection: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
+        case .home: "Home"
         case .insights: "Insights"
         case .practice: "Practice"
         case .dictionary: "Dictionary"
@@ -27,6 +29,7 @@ enum HubSection: String, CaseIterable, Identifiable {
 
     var symbol: String {
         switch self {
+        case .home: Symbol.home
         case .insights: Symbol.insights
         case .practice: Symbol.practice
         case .dictionary: Symbol.dictionary
@@ -37,6 +40,7 @@ enum HubSection: String, CaseIterable, Identifiable {
 
     var mood: Mood {
         switch self {
+        case .home: .ink
         case .insights: .dawn
         case .practice: .ember
         case .dictionary, .snippets: .tide

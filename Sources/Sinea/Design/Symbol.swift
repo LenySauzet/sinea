@@ -1,4 +1,5 @@
 nonisolated enum Symbol {
+    static let home = "house"
     static let insights = "chart.line.uptrend.xyaxis"
     static let practice = "scribble.variable"
     static let dictionary = "character.book.closed"
