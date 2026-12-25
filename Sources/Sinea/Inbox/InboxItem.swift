@@ -1,5 +1,5 @@
-import Foundation
 import SineaCore
+import SwiftUI
 
 struct InboxItem: Identifiable, Equatable {
     enum Kind: Equatable {
@@ -34,13 +34,13 @@ struct InboxItem: Identifiable, Equatable {
 
     var title: String {
         switch kind {
-        case .update(let update): "Sinea \(update.version) is *ready*"
-        case .milestone(let milestone): milestone.headline
-        case .learnedWords(let words): "\(DisplayFormat.count(words)) words, *learned*"
+        case .update(let update): "Sinea \(update.version) is ready"
+        case .milestone(let milestone): AccentedText.plain(milestone.headline)
+        case .learnedWords(let words): "\(DisplayFormat.count(words)) words learned"
         case .permission(let capability): capability.problem
-        case .trialEnding(let days): days <= 1 ? "Your trial ends *tomorrow*" : "Your trial ends in *\(days) days*"
-        case .trialEnded: "Your trial has *ended*"
-        case .licenseUnverified: "License *not verified*"
+        case .trialEnding(let days): days <= 1 ? "Your trial ends tomorrow" : "Your trial ends in \(days) days"
+        case .trialEnded: "Your trial has ended"
+        case .licenseUnverified: "License not verified"
         }
     }
 
@@ -83,7 +83,7 @@ struct InboxItem: Identifiable, Equatable {
 
     var symbol: String {
         switch kind {
-        case .update: "arrow.down.circle"
+        case .update: "arrow.down"
         case .milestone: "sparkles"
         case .learnedWords: Symbol.dictionary
         case .permission: "exclamationmark.triangle"
@@ -91,7 +91,12 @@ struct InboxItem: Identifiable, Equatable {
         }
     }
 
-    var needsAttention: Bool {
-        if case .permission = kind { true } else { false }
+    var tint: Color {
+        switch kind {
+        case .update, .milestone: Palette.Signal.accentText
+        case .learnedWords: Palette.Signal.success
+        case .permission, .licenseUnverified: Palette.Signal.warning
+        case .trialEnding, .trialEnded: Palette.Ink.secondary
+        }
     }
 }

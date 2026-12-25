@@ -6,7 +6,7 @@ struct Monogram: View {
 
     var body: some View {
         Text(name.first.map { String($0).uppercased() } ?? "")
-            .font(.display(size * 0.68))
+            .font(.system(size: size * 0.44, weight: .semibold))
             .foregroundStyle(Palette.Signal.accentText)
             .frame(width: size, height: size)
             .background(Circle().fill(Palette.Signal.accentWash))

@@ -37,9 +37,12 @@ struct HubView: View {
             .overlay(alignment: .top) { titlebar }
             .hubPopoverHost()
             .animation(reduceMotion ? nil : Motion.sidebar, value: model.isSidebarCollapsed)
-            .accessibilityHidden(model.showsSettings)
-            .pointingHandSuppressed(model.showsSettings)
+            .accessibilityHidden(model.showsSettings || model.showsWhatsNew)
+            .pointingHandSuppressed(model.showsSettings || model.showsWhatsNew)
             settingsOverlay
+                .disabled(model.showsWhatsNew)
+                .accessibilityHidden(model.showsWhatsNew)
+            WhatsNewOverlay(isPresented: model.showsWhatsNew) { model.showsWhatsNew = false }
         }
         .ignoresSafeArea()
         .background(Palette.Surface.base.ignoresSafeArea())
@@ -48,9 +51,6 @@ struct HubView: View {
             ForEach(HubSection.allCases) { section in
                 Color.clear.hubShortcut(section.keyEquivalent) { model.show(section) }
             }
-        }
-        .sheet(isPresented: $model.showsWhatsNew) {
-            WhatsNewView { model.showsWhatsNew = false }
         }
         .onAppear { openedSection = model.section }
         .onChange(of: model.section) { hasChangedSection = true }
