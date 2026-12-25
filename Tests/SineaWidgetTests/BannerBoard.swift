@@ -9,7 +9,7 @@ struct BannerBoard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            AccentedText("Page *banners.*", role: .page)
+            Text("Page banners").textRole(.page)
             Grid(horizontalSpacing: 20, verticalSpacing: 18) {
                 GridRow {
                     labeled("Home · loops") {

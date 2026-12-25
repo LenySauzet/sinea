@@ -47,7 +47,9 @@ struct GettingStartedCard: View {
         HStack(alignment: .firstTextBaseline, spacing: 4) {
             ZStack(alignment: .leading) {
                 if gettingStarted.isComplete {
-                    AccentedText("You’re *all set*", role: .sidebarCard)
+                    Text("You’re all set")
+                        .font(.system(size: 13, weight: .semibold))
+                        .foregroundStyle(Palette.Ink.primary)
                         .transition(reduceMotion ? .opacity : .materialize(scale: 0.9, blur: 4, anchor: .leading))
                 } else {
                     Text("Get started")

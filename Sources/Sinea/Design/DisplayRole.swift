@@ -15,8 +15,6 @@ nonisolated struct DisplayRole: Sendable {
 
     static let hero = DisplayRole(size: 58, tracking: -0.6)
     static let step = DisplayRole(size: 40, tracking: -0.4)
-    static let page = DisplayRole(size: 34, tracking: -0.4)
-    static let panel = DisplayRole(size: 30, tracking: -0.3)
     static let banner = DisplayRole(size: 32, tracking: -0.4)
     static let figure = DisplayRole(size: 50)
     static let unit = DisplayRole(size: 24, italic: true)
@@ -26,5 +24,4 @@ nonisolated struct DisplayRole: Sendable {
     static let popover = DisplayRole(size: 22, tracking: -0.2)
     static let notice = DisplayRole(size: 17, tracking: -0.1)
     static let quote = DisplayRole(size: 18, italic: true)
-    static let sidebarCard = DisplayRole(size: 19, tracking: -0.2)
 }

@@ -14,7 +14,9 @@ struct PageHeader<Actions: View>: View {
     var body: some View {
         HStack(alignment: .top, spacing: Space.l) {
             VStack(alignment: .leading, spacing: Space.xs) {
-                AccentedText(title, role: .page)
+                Text(title)
+                    .textRole(.page)
+                    .foregroundStyle(Palette.Ink.primary)
                     .accessibilityAddTraits(.isHeader)
                 if let subtitle {
                     Text(subtitle)
@@ -26,7 +28,7 @@ struct PageHeader<Actions: View>: View {
             }
             Spacer(minLength: Space.l)
             HStack(spacing: Space.s) { actions }
-                .padding(.top, 6)
+                .padding(.top, 1)
         }
     }
 }

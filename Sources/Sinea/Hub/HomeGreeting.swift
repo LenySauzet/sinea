@@ -8,10 +8,10 @@ nonisolated enum HomeGreeting {
 
     static func title(fullName: String, isReturning: Bool) -> String {
         switch (firstName(from: fullName), isReturning) {
-        case (let name?, true): "Welcome back, *\(name)*"
-        case (let name?, false): "Welcome, *\(name)*"
-        case (nil, true): "Welcome *back*"
-        case (nil, false): "Welcome to *Sinea*"
+        case (let name?, true): "Welcome back, \(name)"
+        case (let name?, false): "Welcome, \(name)"
+        case (nil, true): "Welcome back"
+        case (nil, false): "Welcome to Sinea"
         }
     }
 }

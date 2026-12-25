@@ -49,7 +49,7 @@ struct SettingsView: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: Space.l) {
                 Text(model.settingsTab.title)
-                    .displayRole(.panel)
+                    .textRole(.page)
                     .foregroundStyle(Palette.Ink.primary)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)

@@ -13,6 +13,7 @@ nonisolated struct TextRole: Sendable {
         return numeric ? base.monospacedDigit() : base
     }
 
+    static let page = TextRole(size: 26, weight: .semibold, tracking: -0.6)
     static let title = TextRole(size: 20, weight: .semibold, tracking: -0.3)
     static let figure = TextRole(size: 20, weight: .medium, tracking: -0.3, numeric: true)
     static let bodyLarge = TextRole(size: 15, weight: .regular, tracking: -0.1, lineSpacing: 4)

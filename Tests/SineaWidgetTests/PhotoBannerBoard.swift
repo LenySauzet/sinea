@@ -9,7 +9,7 @@ struct PhotoBannerBoard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
-            AccentedText("Page banners, *photographed.*", role: .page)
+            Text("Page banners, photographed").textRole(.page)
             ForEach(Plate.allCases, id: \.self) { plate in
                 VStack(alignment: .leading, spacing: 8) {
                     Text(plate.rawValue.capitalized).textRole(.label).foregroundStyle(Palette.Ink.tertiary)

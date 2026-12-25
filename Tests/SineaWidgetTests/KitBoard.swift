@@ -15,7 +15,7 @@ struct KitBoard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             HStack(alignment: .firstTextBaseline) {
-                AccentedText("Component *kit.*", role: .page)
+                Text("Component kit").textRole(.page)
                 Spacer()
                 Text("Rest · Hover · Pressed · Focused · Disabled").textRole(.callout).foregroundStyle(Palette.Ink.tertiary)
             }

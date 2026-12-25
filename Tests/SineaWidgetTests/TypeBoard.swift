@@ -9,7 +9,7 @@ struct TypeBoard: View {
         VStack(alignment: .leading, spacing: 14) {
             AccentedText("Write by *swiping.*", role: .hero)
             AccentedText("Trace your *first sentence.*", role: .step)
-            AccentedText("Insights", role: .page)
+            Text("Welcome back, Léa").textRole(.page)
             AccentedText("Every word you *add* is yours.", role: .card)
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text("14.5").displayRole(.figure).monospacedDigit()
