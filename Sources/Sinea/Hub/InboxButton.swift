@@ -2,8 +2,8 @@ import SwiftUI
 
 struct InboxButton: View {
     let inbox: InboxCenter
+    @Binding var isPresented: Bool
     let perform: (InboxItem) -> Void
-    @State private var isPresented = false
     @State private var rings = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -31,7 +31,7 @@ struct InboxButton: View {
         .richTooltip(unread > 0 ? "Notifications · \(unread) unread" : "Notifications", alignment: .bottom, isEnabled: !isPresented)
         .accessibilityLabel("Notifications")
         .accessibilityValue(unread > 0 ? "\(unread) unread" : "")
-        .popover(isPresented: $isPresented, arrowEdge: .bottom) {
+        .hubPopover(isPresented: $isPresented, label: "Notifications") {
             InboxPanel(items: inbox.items, markAllRead: inbox.markAllRead) { item in
                 isPresented = false
                 perform(item)

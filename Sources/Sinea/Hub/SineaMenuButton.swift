@@ -2,24 +2,25 @@ import SwiftUI
 
 struct SineaMenuButton: View {
     let firstName: String?
+    @Binding var isPresented: Bool
     let items: () -> [MenuItem]
 
     var body: some View {
-        MenuButton(alignsTrailing: true, items: items) {
-            if let initial = firstName?.first {
-                Text(String(initial).uppercased())
-                    .font(.display(15))
-                    .foregroundStyle(Palette.Signal.accentText)
-                    .frame(width: Metrics.Titlebar.avatar, height: Metrics.Titlebar.avatar)
-                    .background(Circle().fill(Palette.Signal.accentWash))
-                    .overlay(Circle().strokeBorder(Palette.Signal.accent.opacity(0.25), lineWidth: 0.5))
+        Button {
+            isPresented.toggle()
+        } label: {
+            if let firstName, !firstName.isEmpty {
+                Monogram(name: firstName, size: Metrics.Titlebar.avatar)
             } else {
                 Image(systemName: "person.crop.circle")
                     .font(.system(size: Metrics.Hub.titlebarActionGlyph))
             }
         }
         .buttonStyle(.titlebar)
-        .richTooltip("Sinea", alignment: .bottomTrailing)
+        .richTooltip("Sinea", alignment: .bottomTrailing, isEnabled: !isPresented)
         .accessibilityLabel("Sinea Menu")
+        .hubPopover(isPresented: $isPresented, label: "Sinea Menu") {
+            HubMenu(items: items()) { isPresented = false }
+        }
     }
 }

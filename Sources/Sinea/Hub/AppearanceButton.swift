@@ -2,6 +2,7 @@ import SwiftUI
 
 struct AppearanceButton: View {
     @Bindable var settings: SettingsStore
+    @Binding var isPresented: Bool
     @Environment(\.colorScheme) private var colorScheme
 
     private static let choices: [(appearance: Appearance, title: String, symbol: String)] = [
@@ -9,18 +10,23 @@ struct AppearanceButton: View {
     ]
 
     var body: some View {
-        MenuButton(items: items) {
+        Button {
+            isPresented.toggle()
+        } label: {
             Image(systemName: colorScheme == .dark ? "moon" : "sun.max")
                 .font(.system(size: Metrics.Hub.titlebarActionGlyph))
                 .contentTransition(.symbolEffect(.replace))
         }
         .buttonStyle(.titlebar)
-        .richTooltip("Appearance", alignment: .bottom)
+        .richTooltip("Appearance", alignment: .bottom, isEnabled: !isPresented)
         .accessibilityLabel("Appearance")
         .accessibilityValue(settings.appearance.title)
+        .hubPopover(isPresented: $isPresented, label: "Appearance") {
+            HubMenu(items: items) { isPresented = false }
+        }
     }
 
-    private func items() -> [MenuItem] {
+    var items: [MenuItem] {
         Self.choices.map { choice in
             MenuItem(
                 id: choice.appearance.rawValue, title: choice.title, systemImage: choice.symbol,

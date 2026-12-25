@@ -51,7 +51,6 @@ struct SineaMenu {
     private var header: MenuItem {
         MenuItem(
             id: "header", title: state.firstName ?? "Sinea",
-            subtitle: state.totalWords > 0 ? "\(DisplayFormat.words(state.totalWords)) written" : "No words written yet",
-            systemImage: "person.crop.circle", kind: .note)
+            subtitle: state.totalWords > 0 ? "\(DisplayFormat.words(state.totalWords)) written" : "No words written yet", kind: .note)
     }
 }

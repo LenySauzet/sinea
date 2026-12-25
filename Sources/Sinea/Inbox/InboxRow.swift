@@ -19,7 +19,7 @@ struct InboxRow: View {
                         Circle()
                             .fill(Palette.Signal.accent)
                             .frame(width: Metrics.Inbox.unreadDot, height: Metrics.Inbox.unreadDot)
-                            .overlay(Circle().strokeBorder(Palette.Surface.panel, lineWidth: 1.5).padding(-1.5))
+                            .overlay(Circle().strokeBorder(Palette.Surface.card, lineWidth: 1.5).padding(-1.5))
                             .transition(.scale.combined(with: .opacity))
                             .accessibilityLabel("Unread")
                     }

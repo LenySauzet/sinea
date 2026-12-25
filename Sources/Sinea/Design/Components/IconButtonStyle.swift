@@ -3,6 +3,7 @@ import SwiftUI
 struct IconButtonStyle: ButtonStyle {
     enum Kind {
         case inline
+        case compact
         case onArt
     }
 
@@ -54,6 +55,15 @@ private struct IconButton<Label: View>: View {
                 .foregroundStyle(isEnabled ? tint ?? Palette.Ink.secondary : Palette.Ink.disabled)
                 .frame(width: 26, height: 24)
                 .background(shape.fill(wash ?? (state.isHovered || state.isPressed ? Palette.Surface.pressed : Palette.Surface.raised)))
+                .focusRing(state.isFocused, in: shape)
+        case .compact:
+            let shape = RoundedRectangle(cornerRadius: Radius.keyChip, style: .continuous)
+            let isActive = state.isHovered || state.isPressed
+            label
+                .font(.system(size: 9, weight: .bold))
+                .foregroundStyle(isEnabled ? tint ?? (isActive ? Palette.Ink.primary : Palette.Ink.tertiary) : Palette.Ink.disabled)
+                .frame(width: 20, height: 20)
+                .background(shape.fill(wash ?? (isActive ? Palette.Navigation.panelHover : .clear)))
                 .focusRing(state.isFocused, in: shape)
         case .onArt:
             label

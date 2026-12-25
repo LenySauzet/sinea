@@ -23,6 +23,9 @@ nonisolated extension Motion {
     static let resort = Animation.spring(duration: 0.4, bounce: 0.1)
     static let toastIn = Animation.spring(duration: 0.42, bounce: 0.2)
     static let toastOut = Animation.easeIn(duration: 0.18)
+    static let popoverIn = Animation.spring(duration: 0.3, bounce: 0.2)
+    static let popoverOut = Animation.easeOut(duration: 0.12)
+    static let popoverRestingScale: CGFloat = 0.9
     static let tooltipIn = Animation.easeOut(duration: 0.15)
     static let sheetIn = Animation.spring(duration: 0.36, bounce: 0.12)
     static let sheetOut = Animation.smooth(duration: 0.22)

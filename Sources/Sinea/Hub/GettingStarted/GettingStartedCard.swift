@@ -63,27 +63,20 @@ struct GettingStartedCard: View {
                 .foregroundStyle(Palette.Ink.tertiary)
                 .contentTransition(.numericText(value: gettingStarted.fraction))
                 .fixedSize()
-            if !gettingStarted.isComplete { menu }
+            if !gettingStarted.isComplete { hideButton }
         }
         .frame(height: 18)
         .animation(Motion.adaptive(Motion.settle, reduceMotion: reduceMotion), value: gettingStarted.reached)
     }
 
-    private var menu: some View {
-        Menu {
-            Button("Hide Get Started", action: gettingStarted.dismiss)
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 11, weight: .semibold))
-                .frame(width: 18, height: 14)
-                .contentShape(Rectangle())
+    private var hideButton: some View {
+        Button(action: gettingStarted.dismiss) {
+            Image(systemName: "xmark")
         }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .foregroundStyle(Palette.Ink.tertiary)
-        .fixedSize()
-        .interactivePointer()
-        .accessibilityLabel("Get Started Options")
+        .buttonStyle(.icon(.compact))
+        .richTooltip("Hide Get Started")
+        .accessibilityLabel("Hide Get Started")
+        .padding(.vertical, -1)
+        .padding(.trailing, -4)
     }
 }

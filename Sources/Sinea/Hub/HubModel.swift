@@ -14,7 +14,11 @@ final class HubModel {
         didSet { defaults.set(settingsTab.rawValue, forKey: Self.settingsTabKey) }
     }
 
-    var showsSettings = false
+    var showsSettings = false {
+        didSet { if showsSettings { titlebarPopover = nil } }
+    }
+
+    var titlebarPopover: TitlebarPopover?
 
     var gestureDemo = GestureDemo.openAnywhere
     var showsWhatsNew = false
@@ -50,6 +54,7 @@ final class HubModel {
     func show(_ destination: HubSection) {
         section = destination
         showsSettings = false
+        titlebarPopover = nil
     }
 
     func seenFigure(_ name: String) -> Double? {

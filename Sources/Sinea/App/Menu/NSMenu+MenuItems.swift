@@ -23,8 +23,6 @@ extension NSMenu {
             menuItem.isEnabled = false
         }
         if !item.isEnabled { menuItem.isEnabled = false }
-        if item.isChecked { menuItem.state = .on }
-        menuItem.subtitle = item.subtitle
         menuItem.image = item.image
         if let shortcut = item.shortcut {
             menuItem.keyEquivalent = shortcut.key == .space ? " " : String(shortcut.key.character)
