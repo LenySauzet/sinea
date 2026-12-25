@@ -135,29 +135,33 @@ final class ShellFixture {
     }
 
     private func fillSends(today: Date) {
-        let sent = [
-            (0, 17, 42, "On se retrouve devant le cinéma à huit heures, je prends les places."),
-            (0, 15, 8, "Merci pour le retour, je corrige la maquette et je te renvoie le lien ce soir."),
-            (0, 11, 31, "Bonne idée, on garde la version courte pour la page d’accueil."),
-            (0, 9, 5, "Bonjour à tous, la réunion de demain est décalée à 10 h."),
-            (1, 22, 14, "Je t’appelle demain matin, bonne nuit !"),
+        let sent: [(Int, Int, Int, String, String?)] = [
+            (0, 17, 42, "On se retrouve devant le cinéma à huit heures, je prends les places.", nil),
+            (
+                0, 15, 8, "Merci pour le retour, je corrige la maquette et je te renvoie le lien ce soir.",
+                "merci pour le retour je corrige la maquette et je te renvoie le lien ce soir"
+            ),
+            (0, 11, 31, "Bonne idée, on garde la version courte pour la page d’accueil.", nil),
+            (0, 9, 5, "Bonjour à tous, la réunion de demain est décalée à 10 h.", "bonjour a tous la reunion de demain est decalee a 10 h"),
+            (1, 22, 14, "Je t’appelle demain matin, bonne nuit !", nil),
             (
                 1, 18, 47,
-                "Le ticket est prêt pour la revue. J’ai ajouté les captures avant et après, et une note sur le cas du clavier QWERTY."
+                "Le ticket est prêt pour la revue. J’ai ajouté les captures avant et après, et une note sur le cas du clavier QWERTY.",
+                "le ticket est pret pour la revue j ai ajoute les captures avant et apres et une note sur le cas du clavier qwerty"
             ),
-            (1, 10, 2, "Parfait, à tout à l’heure."),
-            (4, 16, 20, "Voici l’adresse : 12 rue des Lilas, 75011 Paris."),
-            (4, 14, 55, "Est-ce que quelqu’un a les chiffres de novembre ?"),
+            (1, 10, 2, "Parfait, à tout à l’heure.", nil),
+            (4, 16, 20, "Voici l’adresse : 12 rue des Lilas, 75011 Paris.", nil),
+            (4, 14, 55, "Est-ce que quelqu’un a les chiffres de novembre ?", "est ce que quelqu un a les chiffres de novembre"),
         ]
-        for (daysAgo, hour, minute, text) in sent {
+        for (daysAgo, hour, minute, text, original) in sent {
             guard
                 let day = Calendar.current.date(byAdding: .day, value: -daysAgo, to: today),
                 let date = Calendar.current.date(bySettingHour: hour, minute: minute, second: 0, of: day)
             else { continue }
             sends.write(
                 SentText(
-                    startedAt: date.addingTimeInterval(-20), confirmedAt: date, insertedAt: date, original: text, inserted: text,
-                    tracedWords: text.split(separator: " ").count, corrections: 0))
+                    startedAt: date.addingTimeInterval(-20), confirmedAt: date, insertedAt: date, original: original ?? text,
+                    inserted: text, tracedWords: text.split(separator: " ").count, corrections: 0))
         }
     }
 

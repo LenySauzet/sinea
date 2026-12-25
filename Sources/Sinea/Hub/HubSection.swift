@@ -38,16 +38,6 @@ enum HubSection: String, CaseIterable, Identifiable {
         }
     }
 
-    var mood: Mood {
-        switch self {
-        case .home: .ink
-        case .insights: .dawn
-        case .practice: .ember
-        case .dictionary, .snippets: .tide
-        case .gestures: .dusk
-        }
-    }
-
     var number: Int {
         (Self.allCases.firstIndex(of: self) ?? 0) + 1
     }

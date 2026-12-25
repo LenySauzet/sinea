@@ -44,7 +44,7 @@ struct DictionarySection: View {
             }
             .pageEntrance(0)
             Banner(
-                mood: HubSection.dictionary.mood, headline: "Teach Sinea *your words.*",
+                plate: .dictionary, headline: "Teach Sinea *your words.*",
                 message: "Add a word once, then trace it like any other. Sinea also learns the words you write often.",
                 chips: ["Figma", "Kubernetes", "Montréal", "SwiftUI"]
             )

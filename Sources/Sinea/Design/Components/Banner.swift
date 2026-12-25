@@ -8,11 +8,14 @@ struct Banner: View {
 
     static let height: CGFloat = 176
 
-    let mood: Mood
+    let plate: Plate
     let headline: String
     let message: String
     var chips: [String] = []
     var action: Action?
+    var bundle = Bundle.main
+    @State private var photo: CGImage?
+    @State private var isPhotoUnreadable = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
@@ -20,7 +23,7 @@ struct Banner: View {
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
         ZStack(alignment: .bottomLeading) {
-            ExposurePlate(mood: mood)
+            backdrop
             LinearGradient(colors: [.black.opacity(scrimOpacity), .black.opacity(scrimFloor)], startPoint: .leading, endPoint: .trailing)
             VStack(alignment: .leading, spacing: Space.s) {
                 AccentedText(headline, role: .banner, color: .white)
@@ -58,6 +61,32 @@ struct Banner: View {
         .environment(\.colorScheme, .dark)
         .accessibilityElement(children: .contain)
         .transition(reduceMotion ? .opacity : .scale(scale: 0.98, anchor: .top).combined(with: .opacity))
+    }
+
+    @ViewBuilder
+    private var backdrop: some View {
+        if let url = plate.photoURL(in: bundle), !isPhotoUnreadable, !ExposureCache.shared.isUnreadable(url) {
+            ZStack {
+                plate.mood.ground
+                if let photo = ExposureCache.shared.cachedPhoto(url) ?? photo {
+                    Color.clear
+                        .overlay {
+                            Image(decorative: photo, scale: 1)
+                                .resizable()
+                                .scaledToFill()
+                        }
+                        .clipped()
+                        .transition(.opacity.animation(reduceMotion ? nil : Motion.plateFade))
+                }
+            }
+            .task(id: url) {
+                guard ExposureCache.shared.cachedPhoto(url) == nil else { return }
+                let loaded = await ExposureCache.shared.photo(at: url)
+                if loaded == nil { isPhotoUnreadable = true } else { photo = loaded }
+            }
+        } else {
+            ExposurePlate(mood: plate.mood, motif: plate.motif)
+        }
     }
 
     private var scrimOpacity: Double {

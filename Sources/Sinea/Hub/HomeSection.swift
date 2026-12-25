@@ -10,6 +10,7 @@ struct HomeSection: View {
     let openKeyboard: () -> Void
     var today: Day?
     @State private var width: CGFloat = 0
+    @FocusState private var isSearchFocused: Bool
 
     private var currentDay: Day {
         today ?? activity.day(of: .now)
@@ -30,7 +31,7 @@ struct HomeSection: View {
                 HStack(alignment: .top, spacing: Metrics.Hub.blockGap) {
                     VStack(alignment: .leading, spacing: Metrics.Hub.blockGap) {
                         banner.pageEntrance(1)
-                        historyCard.pageEntrance(3)
+                        history.pageEntrance(3)
                     }
                     insights(isStacked: true)
                         .frame(width: Metrics.Home.asideWidth)
@@ -39,7 +40,7 @@ struct HomeSection: View {
             } else {
                 banner.pageEntrance(1)
                 insights(isStacked: false).pageEntrance(2)
-                historyCard.pageEntrance(3)
+                history.pageEntrance(3)
             }
         }
         .onGeometryChange(for: CGFloat.self) {
@@ -47,13 +48,14 @@ struct HomeSection: View {
         } action: {
             width = $0
         }
+        .hubShortcut("f") { isSearchFocused = true }
         .task { await sent.load() }
     }
 
     private var banner: some View {
         let discovery = Discovery.of(currentDay)
         return Banner(
-            mood: discovery.destination.mood, headline: discovery.headline, message: discovery.message,
+            plate: .home, headline: discovery.headline, message: discovery.message,
             action: Banner.Action(title: discovery.actionTitle) { model.show(discovery.destination) })
     }
 
@@ -62,9 +64,9 @@ struct HomeSection: View {
             .zIndex(1)
     }
 
-    private var historyCard: some View {
-        SentHistoryCard(
-            history: sent, isEnabled: settings.learnsFromWriting, today: currentDay,
-            openPrivacy: { model.showSettings(.privacy) }, openKeyboard: openKeyboard)
+    private var history: some View {
+        SentHistoryList(
+            history: sent, isEnabled: settings.learnsFromWriting, today: currentDay, query: $model.historyQuery,
+            isSearchFocused: $isSearchFocused, openPrivacy: { model.showSettings(.privacy) }, openKeyboard: openKeyboard)
     }
 }

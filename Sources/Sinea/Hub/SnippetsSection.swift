@@ -35,7 +35,7 @@ struct SnippetsSection: View {
             }
             .pageEntrance(0)
             Banner(
-                mood: HubSection.snippets.mood, headline: "Short words, *long texts.*",
+                plate: .snippets, headline: "Short words, *long texts.*",
                 message: "An address, a signature, a link you paste all day: give it a short word and trace that instead.",
                 chips: ["addr → 12 rue des Lilas", "sig → your signature"]
             )

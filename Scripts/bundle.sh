@@ -36,6 +36,7 @@ cp -R "$root/Resources/MenuBar" "$app/Contents/Resources/MenuBar"
 cp -R "$root/Resources/Brand" "$app/Contents/Resources/Brand"
 cp -R "$root/Resources/Fonts" "$app/Contents/Resources/Fonts"
 cp "$root/Resources/WhatsNew.md" "$app/Contents/Resources/WhatsNew.md"
+if [ -d "$root/Resources/Plates" ]; then cp -R "$root/Resources/Plates" "$app/Contents/Resources/Plates"; fi
 mkdir -p "$app/Contents/Resources/Flow"
 xcrun coremlcompiler compile "$root/Resources/Flow/FlowDecoder.mlpackage" "$app/Contents/Resources/Flow" >/dev/null
 cp "$model" "$root/Resources/Flow/weights.json" "$app/Contents/Resources/Flow/"

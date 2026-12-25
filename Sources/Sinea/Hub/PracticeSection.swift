@@ -23,7 +23,7 @@ struct PracticeSection: View {
             }
             .pageEntrance(0)
             Banner(
-                mood: HubSection.practice.mood, headline: "Trace whole *sentences.*",
+                plate: .practice, headline: "Trace whole *sentences.*",
                 message:
                     "French sentences, one at a time, each in a single stroke. It builds speed, and each one you trace can help train Sinea.",
                 chips: ["One stroke per sentence", "Pick up where you left off"]

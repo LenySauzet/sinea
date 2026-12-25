@@ -8,4 +8,12 @@ nonisolated struct SentText: Codable, Hashable, Sendable {
     let inserted: String
     let tracedWords: Int
     let corrections: Int
+
+    var isEdited: Bool {
+        original.trimmingCharacters(in: .whitespacesAndNewlines) != inserted.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    func matches(_ query: String) -> Bool {
+        inserted.localizedStandardContains(query) || (isEdited && original.localizedStandardContains(query))
+    }
 }

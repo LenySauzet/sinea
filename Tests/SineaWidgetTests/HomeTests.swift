@@ -16,10 +16,12 @@ final class HomeTests {
         try? FileManager.default.removeItem(at: directory)
     }
 
-    private func sent(_ text: String, year: Int = 2026, month: Int = 12, day: Int, hour: Int, minute: Int = 0) -> SentText {
+    private func sent(
+        _ text: String, traced: String? = nil, year: Int = 2026, month: Int = 12, day: Int, hour: Int, minute: Int = 0
+    ) -> SentText {
         let date = calendar.date(from: DateComponents(year: year, month: month, day: day, hour: hour, minute: minute)) ?? .now
         return SentText(
-            startedAt: nil, confirmedAt: date, insertedAt: date, original: text, inserted: text, tracedWords: 1, corrections: 0)
+            startedAt: nil, confirmedAt: date, insertedAt: date, original: traced ?? text, inserted: text, tracedWords: 1, corrections: 0)
     }
 
     @Test func groupsTextsByDayNewestFirst() {
@@ -33,6 +35,29 @@ final class HomeTests {
                 Day(year: 2026, month: 12, day: 23), Day(year: 2026, month: 12, day: 22), Day(year: 2026, month: 12, day: 21),
             ])
         #expect(days.map { $0.texts.map(\.inserted) } == [["d", "b"], ["c", "e"], ["a"]])
+    }
+
+    @Test func editedMeansTheCleanUpChangedTheText() {
+        #expect(!sent("Bonjour", day: 23, hour: 9).isEdited)
+        #expect(!sent("Bonjour", traced: " Bonjour ", day: 23, hour: 9).isEdited)
+        #expect(sent("Bonjour, à demain.", traced: "bonjour a demain", day: 23, hour: 9).isEdited)
+    }
+
+    @Test func searchIgnoresCaseAndAccentsAndLooksInWhatWasTraced() async {
+        let journal = Journal(name: "sends", directory: directory)
+        let cinema = sent("On se retrouve devant le Cinéma.", day: 23, hour: 9)
+        let edited = sent("Le ticket est prêt.", traced: "le ticket est pret pour lundi", day: 22, hour: 9)
+        let other = sent("Merci !", day: 21, hour: 9)
+        for text in [cinema, edited, other] { journal.write(text) }
+        let history = SentHistory(journal: journal)
+        await history.load()
+        #expect(history.texts(matching: "") == [cinema, edited, other])
+        #expect(history.texts(matching: "   ") == [cinema, edited, other])
+        #expect(history.texts(matching: "cinema") == [cinema])
+        #expect(history.texts(matching: "PRET") == [edited])
+        #expect(history.texts(matching: " lundi ") == [edited])
+        #expect(history.texts(matching: "retrouve devant") == [cinema])
+        #expect(history.texts(matching: "absent").isEmpty)
     }
 
     @Test func dayTitlesSayTodayAndYesterdayThenTheDate() {

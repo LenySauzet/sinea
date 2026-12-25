@@ -7,16 +7,21 @@ struct StatCard: View {
     let label: String
     var delta: String?
     var basis: String?
+    var fill = HoverFill<RoundedRectangle>.Kind.card
     @State private var showsDelta = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(_ figure: String, value: Double, unit: String? = nil, label: String, delta: String? = nil, basis: String? = nil) {
+    init(
+        _ figure: String, value: Double, unit: String? = nil, label: String, delta: String? = nil, basis: String? = nil,
+        fill: HoverFill<RoundedRectangle>.Kind = .card
+    ) {
         self.figure = figure
         self.value = value
         self.unit = unit
         self.label = label
         self.delta = delta
         self.basis = basis
+        self.fill = fill
     }
 
     var body: some View {
@@ -56,7 +61,7 @@ struct StatCard: View {
         .padding(.horizontal, 18)
         .padding(.vertical, 14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .hoverFill(.card)
+        .hoverFill(fill)
     }
 }
 

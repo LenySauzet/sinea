@@ -17,6 +17,7 @@ final class HubModel {
     var showsSettings = false
 
     var gestureDemo = GestureDemo.openAnywhere
+    var historyQuery = ""
     var showsWhatsNew = false
 
     var isSidebarCollapsed: Bool {

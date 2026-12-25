@@ -32,9 +32,17 @@ struct ShellRehearsal {
         nameless.hubActions.userName = { "" }
         let wide = ShellFixture()
         wide.populateHub()
+        let search = ShellFixture()
+        search.populateHub()
+        search.hub.historyQuery = "Demain"
+        let missing = ShellFixture()
+        missing.populateHub()
+        missing.hub.historyQuery = "facture"
         for (state, fixture, size) in [
             ("history-off", off, Metrics.Hub.idealSize), ("nameless", nameless, Metrics.Hub.idealSize),
             ("narrow", wide, Metrics.Hub.minimumSize), ("wide", wide, NSSize(width: 1_280, height: 820)),
+            ("populated", wide, NSSize(width: 1_180, height: 1_560)), ("search", search, NSSize(width: 1_180, height: 1_100)),
+            ("no-results", missing, NSSize(width: 1_180, height: 1_000)),
         ] {
             fixture.settings.appearance = dark ? .dark : .light
             fixture.hub.section = .home
@@ -635,6 +643,34 @@ struct ShellRehearsal {
         await ShellStage.snapshot(TypeBoard(), size: TypeBoard.size, "kit-type", dark: dark)
     }
 
+    @Test(arguments: [false, true]) func sentRows(dark: Bool) async {
+        let date = Date(timeIntervalSince1970: 1_766_500_000)
+        let plain = SentText(
+            startedAt: nil, confirmedAt: date, insertedAt: date, original: "Parfait, à tout à l’heure.",
+            inserted: "Parfait, à tout à l’heure.", tracedWords: 4, corrections: 0)
+        let edited = SentText(
+            startedAt: nil, confirmedAt: date, insertedAt: date,
+            original: "merci pour le retour je corrige la maquette et je te renvoie le lien ce soir",
+            inserted: "Merci pour le retour, je corrige la maquette et je te renvoie le lien ce soir.", tracedWords: 15, corrections: 1)
+        let board = VStack(spacing: 0) {
+            SentRow(text: plain) {}
+            SentRow(text: edited) {}.environment(\.pinnedInteraction, .hovered)
+            SentRow(text: edited, remove: {}, showsOriginal: true).environment(\.pinnedInteraction, .hovered)
+        }
+        .padding(4)
+        .cardSurface()
+        .padding(24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Palette.Surface.panel)
+        await ShellStage.snapshot(board, size: CGSize(width: 760, height: 330), "home-rows", dark: dark)
+    }
+
+    @Test(arguments: [false, true]) func banners(dark: Bool) async throws {
+        let photo = try PlateBundle.make(.home)
+        let board = BannerBoard(photo: photo ?? .main)
+        await ShellStage.snapshot(board, size: BannerBoard.size, "kit-banners", dark: dark, settle: .milliseconds(2_500))
+    }
+
     @Test func plates() async {
         ShellStage.registerFonts()
         for mood in Mood.allCases {
@@ -642,6 +678,13 @@ struct ShellRehearsal {
                 let key = ExposureCache.Key(mood: mood, width: Int(size.width), height: Int(size.height), scale: 2, ribbons: 46)
                 guard let image = await ExposureCache.shared.image(for: key) else { continue }
                 ShellStage.write(NSBitmapImageRep(cgImage: image), "kit-plate-\(name)-\(mood.rawValue)")
+            }
+        }
+        for plate in Plate.allCases {
+            for (name, width) in [("wide", 880), ("narrow", 540)] {
+                let key = ExposureCache.Key(mood: plate.mood, motif: plate.motif, width: width, height: 176, scale: 2, ribbons: 46)
+                guard let image = await ExposureCache.shared.image(for: key) else { continue }
+                ShellStage.write(NSBitmapImageRep(cgImage: image), "kit-plate-page-\(plate.rawValue)-\(name)")
             }
         }
     }

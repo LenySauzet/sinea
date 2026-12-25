@@ -23,7 +23,7 @@ struct InsightsSection: View {
             .pageEntrance(0)
             if summary.hasHistory {
                 if let milestone = activity.log.milestones.first {
-                    Banner(mood: HubSection.insights.mood, headline: milestone.headline, message: milestone.message)
+                    Banner(plate: .insights, headline: milestone.headline, message: milestone.message)
                         .pageEntrance(1)
                 }
                 figures(summary)
@@ -31,7 +31,7 @@ struct InsightsSection: View {
                     .pageEntrance(2)
             } else {
                 Banner(
-                    mood: HubSection.insights.mood, headline: "Your progress *starts here.*",
+                    plate: .insights, headline: "Your progress *starts here.*",
                     message:
                         "Write a few sentences. After about \(InsightsSummary.minimumTracedWords) traced words you’ll see how often Sinea gets them right on the first try.",
                     action: Banner.Action(title: "Open Keyboard", perform: openKeyboard)

@@ -18,6 +18,12 @@ final class SentHistory {
         isLoaded = true
     }
 
+    func texts(matching query: String) -> [SentText] {
+        let query = query.trimmingCharacters(in: .whitespaces)
+        guard !query.isEmpty else { return texts }
+        return texts.filter { $0.matches(query) }
+    }
+
     func remove(_ text: SentText) {
         texts.removeAll { $0 == text }
         journal.remove(SentText.self) { $0 == text }

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ExposurePlate: View {
     let mood: Mood
+    var motif = Motif.silk
     var ribbons = 46
     @State private var image: CGImage?
     @Environment(\.displayScale) private var displayScale
@@ -28,7 +29,8 @@ struct ExposurePlate: View {
 
     private func key(for size: CGSize) -> ExposureCache.Key {
         ExposureCache.Key(
-            mood: mood, width: Int(size.width.rounded()), height: Int(size.height.rounded()), scale: Int(displayScale.rounded(.up)),
+            mood: mood, motif: motif, width: Int(size.width.rounded()), height: Int(size.height.rounded()),
+            scale: Int(displayScale.rounded(.up)),
             ribbons: ribbons)
     }
 }
