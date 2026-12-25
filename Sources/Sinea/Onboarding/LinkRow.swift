@@ -31,8 +31,7 @@ struct LinkRow: View {
             .background(isHovered ? Color.white.opacity(0.04) : .clear)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .interactivePointer()
+        .buttonStyle(.pressableRow)
         .onHover { hovering in
             withAnimation(Motion.adaptive(hovering ? Motion.hoverIn : Motion.hoverOut, reduceMotion: reduceMotion)) { isHovered = hovering }
         }

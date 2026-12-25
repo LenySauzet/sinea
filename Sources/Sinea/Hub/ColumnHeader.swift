@@ -17,8 +17,7 @@ struct ColumnHeader: View {
             .foregroundStyle(isActive ? Palette.Ink.secondary : Palette.Ink.tertiary)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .interactivePointer()
+        .buttonStyle(.pressable)
         .accessibilityAddTraits(isActive ? .isSelected : [])
         .accessibilityHint("Sorts the list")
     }

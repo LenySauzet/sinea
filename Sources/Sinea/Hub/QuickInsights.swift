@@ -66,8 +66,7 @@ struct QuickInsights: View {
             .frame(height: 40)
             .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .interactivePointer()
+        .buttonStyle(.pressable)
         .hoverState($isLinkHovered)
         .animation(Motion.adaptive(Motion.hoverTravel, reduceMotion: reduceMotion), value: isLinkHovered)
         .frame(maxWidth: .infinity, alignment: .leading)

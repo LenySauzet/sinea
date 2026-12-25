@@ -17,7 +17,6 @@ private struct SidebarRowBody<Label: View>: View {
     let width: CGFloat?
     @State private var isHovered = false
     @Environment(\.pinnedInteraction) private var pinned
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let state = pinned ?? Interaction(isHovered: isHovered, isPressed: isPressed)
@@ -31,8 +30,7 @@ private struct SidebarRowBody<Label: View>: View {
             .background(shape.fill(fill(state)))
             .contentShape(shape)
             .sidebarHoverSource(state.isHovered)
-            .scaleEffect(state.isPressed && !reduceMotion ? 0.985 : 1)
-            .animation(state.isPressed ? Motion.pressDown : Motion.pressUp, value: state.isPressed)
+            .pressFeedback(state.isPressed, scale: Motion.rowPressScale)
             .hoverState($isHovered)
     }
 

@@ -34,8 +34,7 @@ struct GoalRow: View {
             .background(shape.fill(hovered ? Palette.Navigation.panelHover : .clear))
             .contentShape(shape)
         }
-        .buttonStyle(.plain)
-        .interactivePointer()
+        .buttonStyle(.pressableRow)
         .hoverState($isHovered)
         .allowsHitTesting(!isDone)
         .richTooltip(goal.hint, alignment: .trailing, isEnabled: !isDone)

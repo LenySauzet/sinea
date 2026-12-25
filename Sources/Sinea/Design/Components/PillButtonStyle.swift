@@ -46,7 +46,6 @@ private struct PillButton<Label: View>: View {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.isFocused) private var isFocused
     @Environment(\.pinnedInteraction) private var pinned
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let state = pinned ?? Interaction(isHovered: isHovered, isPressed: isPressed, isFocused: isFocused)
@@ -68,8 +67,7 @@ private struct PillButton<Label: View>: View {
             }
             .contentShape(shape)
             .focusRing(state.isFocused && isEnabled, in: shape)
-            .scaleEffect(state.isPressed && !reduceMotion && isEnabled ? 0.97 : 1)
-            .animation(state.isPressed ? Motion.pressDown : Motion.pressUp, value: state.isPressed)
+            .pressFeedback(state.isPressed)
             .hoverState($isHovered)
             .focusEffectDisabled()
     }

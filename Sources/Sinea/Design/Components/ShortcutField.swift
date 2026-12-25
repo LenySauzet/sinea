@@ -24,8 +24,7 @@ struct ShortcutField: View {
                         .font(.system(size: 12))
                         .foregroundStyle(Palette.Ink.tertiary)
                 }
-                .buttonStyle(.plain)
-                .interactivePointer()
+                .buttonStyle(.pressable)
                 .accessibilityLabel("Remove Shortcut")
             }
         }

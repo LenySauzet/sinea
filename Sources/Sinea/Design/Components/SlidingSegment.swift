@@ -51,8 +51,7 @@ struct SlidingSegment<Value: Hashable>: View {
             }
             .contentShape(Capsule(style: .continuous))
         }
-        .buttonStyle(.plain)
-        .interactivePointer()
+        .buttonStyle(.pressable)
         .accessibilityAddTraits(isSelected ? [.isSelected] : [])
     }
 }
