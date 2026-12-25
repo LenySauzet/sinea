@@ -8,6 +8,7 @@ struct InsightsSection: View {
     let seeGestures: () -> Void
     var today: Day?
     @State private var hasSettled = false
+    @State private var showsRanges = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private var currentDay: Day {
@@ -96,24 +97,29 @@ struct InsightsSection: View {
     }
 
     private var rangeMenu: some View {
-        Menu {
-            Picker("Range", selection: $model.insightsRange) {
-                ForEach(InsightsRange.allCases) { Text($0.title).tag($0) }
-            }
-            .pickerStyle(.inline)
-            .labelsHidden()
+        Button {
+            showsRanges.toggle()
         } label: {
             HStack(spacing: 6) {
                 Text(model.insightsRange.title)
                 Image(systemName: "chevron.up.chevron.down").font(.system(size: 9, weight: .semibold))
             }
         }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
         .buttonStyle(.pill(.ghost, size: .small))
         .fixedSize()
         .accessibilityLabel("Range")
         .accessibilityValue(model.insightsRange.title)
+        .hubPopover(isPresented: $showsRanges, label: "Range") {
+            HubMenu(items: rangeItems, highlighted: model.insightsRange.rawValue) { showsRanges = false }
+        }
+    }
+
+    private var rangeItems: [MenuItem] {
+        InsightsRange.allCases.map { range in
+            MenuItem(
+                id: range.rawValue, title: range.title, isChecked: range == model.insightsRange,
+                kind: .action { model.insightsRange = range })
+        }
     }
 
     private func settle(_ figures: [InsightsFigure]) async {

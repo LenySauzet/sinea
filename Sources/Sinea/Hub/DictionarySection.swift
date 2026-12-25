@@ -11,6 +11,7 @@ struct DictionarySection: View {
     @State private var selection = Set<String>()
     @State private var newWord: String?
     @State private var confirmation: DestructiveConfirmation?
+    @State private var showsMore = false
     @FocusState private var isAddingFocused: Bool
     @FocusState private var isSearchFocused: Bool
     @FocusState private var isListFocused: Bool
@@ -69,18 +70,25 @@ struct DictionarySection: View {
     }
 
     private var moreMenu: some View {
-        Menu {
-            Button("Import Words…", action: importWords)
-            Button("Export Words…", action: exportWords).disabled(settings.customWords.isEmpty)
+        Button {
+            showsMore.toggle()
         } label: {
             Image(systemName: "ellipsis")
         }
-        .menuStyle(.button)
-        .menuIndicator(.hidden)
         .buttonStyle(.pill(.ghost))
         .fixedSize()
-        .richTooltip("Import and export")
+        .richTooltip("Import and export", isEnabled: !showsMore)
         .accessibilityLabel("More")
+        .hubPopover(isPresented: $showsMore, label: "More") {
+            HubMenu(items: moreItems) { showsMore = false }
+        }
+    }
+
+    private var moreItems: [MenuItem] {
+        [
+            MenuItem(id: "import", title: "Import Words…", kind: .action(importWords)),
+            MenuItem(id: "export", title: "Export Words…", isEnabled: !settings.customWords.isEmpty, kind: .action(exportWords)),
+        ]
     }
 
     private func listCard(_ entries: [DictionaryEntry], hasWords: Bool) -> some View {
