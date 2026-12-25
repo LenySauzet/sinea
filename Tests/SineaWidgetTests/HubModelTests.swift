@@ -55,6 +55,21 @@ struct HubModelTests {
         #expect(model.section == .gestures && !model.showsSettings)
     }
 
+    @Test func oneTitlebarPopoverAtATimeClosedBySettingsAndNavigation() {
+        let model = HubModel(defaults: MemoryDefaults())
+        #expect(model.titlebarPopover == nil)
+        model.titlebarPopover = .appearance
+        model.titlebarPopover = .inbox
+        #expect(model.titlebarPopover == .inbox)
+        model.showSettings(.general)
+        #expect(model.titlebarPopover == nil)
+        model.showsSettings = false
+        model.titlebarPopover = .menu
+        model.show(.dictionary)
+        #expect(model.titlebarPopover == nil)
+        #expect(!HubModel(defaults: MemoryDefaults()).showsSettings)
+    }
+
     @Test func settingsPanesStepInSidebarOrder() {
         #expect(SettingsTab.general.previous(showingLicense: true) == nil)
         #expect(SettingsTab.trackpad.next(showingLicense: false) == .permissions)

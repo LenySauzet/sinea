@@ -35,6 +35,7 @@ struct HubView: View {
                 panel
             }
             .overlay(alignment: .top) { titlebar }
+            .hubPopoverHost()
             .animation(reduceMotion ? nil : Motion.sidebar, value: model.isSidebarCollapsed)
             .accessibilityHidden(model.showsSettings)
             .pointingHandSuppressed(model.showsSettings)

@@ -20,9 +20,21 @@ struct HubTitlebarActions: View {
         HStack(spacing: Metrics.Hub.titlebarActionGap) {
             TitlebarPill(notice: notice) { if let notice { resolve(notice, status: status) } }
                 .padding(.trailing, Metrics.Titlebar.pillGap)
-            AppearanceButton(settings: settings)
-            InboxButton(inbox: inbox, perform: open)
-            SineaMenuButton(firstName: firstName) { menu(isPaused: isPaused).items }
+            AppearanceButton(settings: settings, isPresented: presents(.appearance))
+            InboxButton(inbox: inbox, isPresented: presents(.inbox), perform: open)
+            SineaMenuButton(firstName: firstName, isPresented: presents(.menu)) { menu(isPaused: isPaused).items }
+        }
+    }
+
+    private func presents(_ popover: TitlebarPopover) -> Binding<Bool> {
+        Binding {
+            model.titlebarPopover == popover
+        } set: { isPresented in
+            if isPresented {
+                model.titlebarPopover = popover
+            } else if model.titlebarPopover == popover {
+                model.titlebarPopover = nil
+            }
         }
     }
 

@@ -5,6 +5,8 @@ struct InboxPanel: View {
     var now = Date.now
     let markAllRead: () -> Void
     let perform: (InboxItem) -> Void
+    @FocusState private var isFocused: Bool
+    @AccessibilityFocusState private var isTitleFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -12,6 +14,10 @@ struct InboxPanel: View {
             HStack(alignment: .firstTextBaseline) {
                 AccentedText("*Notifications*", role: .popover, accent: Palette.Ink.primary)
                     .accessibilityAddTraits(.isHeader)
+                    .accessibilityFocused($isTitleFocused)
+                    .focusable()
+                    .focused($isFocused)
+                    .focusEffectDisabled()
                 Spacer(minLength: Space.s)
                 if items.contains(where: { !$0.isRead }) {
                     Button("Mark All as Read", action: markAllRead)
@@ -30,6 +36,10 @@ struct InboxPanel: View {
         }
         .frame(width: Metrics.Inbox.width)
         .animation(Motion.adaptive(Motion.state, reduceMotion: reduceMotion), value: items)
+        .onAppear {
+            isFocused = true
+            isTitleFocused = true
+        }
     }
 
     private var list: some View {

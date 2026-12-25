@@ -46,6 +46,19 @@ struct PointerWindowTests {
         #expect(content.allSatisfy { !dashboard.contains($0.debugDescription) || $0.minY > open.frame.height - 60 })
     }
 
+    @Test func anOpenPopoverKeepsTheHandOnlyOnItsOwnRows() async throws {
+        let fixture = ShellFixture()
+        _ = NSApplication.shared
+        let closed = try await shown(HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow())
+        let dashboard = Set(closed.pointingHandFrames.map(\.debugDescription))
+        closed.orderOut(nil)
+        fixture.hub.titlebarPopover = .menu
+        let open = try await shown(HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow())
+        defer { open.orderOut(nil) }
+        #expect(!open.pointingHandFrames.isEmpty)
+        #expect(open.pointingHandFrames.allSatisfy { !dashboard.contains($0.debugDescription) })
+    }
+
     @Test func theWelcomeTourShowsTheHandOnItsButtons() async throws {
         let fixture = ShellFixture()
         _ = NSApplication.shared

@@ -185,8 +185,8 @@ struct ShellRehearsal {
         fixture.inbox.refresh()
         fixture.inbox.markRead(InboxItem.id(of: .learnedWords(250)))
         let panels = HStack(alignment: .top, spacing: 32) {
-            popover(InboxPanel(items: fixture.inbox.items, markAllRead: {}) { _ in })
-            popover(InboxPanel(items: [], markAllRead: {}) { _ in })
+            popover("Notifications", InboxPanel(items: fixture.inbox.items, markAllRead: {}) { _ in })
+            popover("Notifications", InboxPanel(items: [], markAllRead: {}) { _ in })
         }
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -207,13 +207,51 @@ struct ShellRehearsal {
         await ShellStage.snapshot(sheet, size: CGSize(width: 580, height: 720), "whats-new", dark: dark, settle: .milliseconds(1_500))
     }
 
-    private func popover(_ content: some View) -> some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.stage, style: .continuous)
-        return
-            content
-            .background(shape.fill(Palette.Surface.panel))
-            .overlay(shape.strokeBorder(Palette.Line.separator, lineWidth: 0.5))
-            .elevation(.sheet)
+    private func popover(_ label: String, _ content: some View) -> some View {
+        HubPopover(label: label, dismiss: {}) { content }
+    }
+
+    @Test(arguments: [false, true]) func titlebarPopovers(dark: Bool) async {
+        let day = Day(.now)
+        for (name, popover, hasItems) in [
+            ("appearance", TitlebarPopover.appearance, false), ("inbox", .inbox, true), ("inbox-empty", .inbox, false),
+            ("menu", .menu, true),
+        ] {
+            let fixture = ShellFixture()
+            fixture.populateHub()
+            fixture.settings.appearance = dark ? .dark : .light
+            if hasItems {
+                fixture.inboxSignals = InboxCenter.Signals(
+                    update: AvailableUpdate(version: "0.2.0", highlights: ["Whole sentences in English"]),
+                    milestones: [Milestone(day: day, kind: .totalWords(.magazineArticle, total: 5_120))], learnedWords: 260)
+                fixture.inbox.refresh()
+            }
+            fixture.hub.section = .home
+            fixture.hub.titlebarPopover = popover
+            await filmHub(fixture, "popover-\(name)", dark: dark)
+        }
+    }
+
+    @Test(arguments: [false, true]) func popoverMenus(dark: Bool) async {
+        let fixture = ShellFixture()
+        fixture.settings.appearance = .system
+        var actions = SineaMenu.Actions()
+        actions.sendFeedback = {}
+        actions.checkForUpdates = {}
+        let sinea = SineaMenu(
+            state: SineaMenu.State(firstName: "Léa", totalWords: 12_400, shortcut: .optionSpace, canCheckForUpdates: false),
+            actions: actions)
+        let nameless = SineaMenu(state: SineaMenu.State(isPaused: true), actions: SineaMenu.Actions())
+        let appearance = AppearanceButton(settings: fixture.settings, isPresented: .constant(true))
+        let board = HStack(alignment: .top, spacing: 28) {
+            popover("Appearance", HubMenu(items: appearance.items, highlighted: "dark") {})
+            popover("Sinea Menu", HubMenu(items: sinea.items, highlighted: "keyboard") {})
+            popover("Sinea Menu", HubMenu(items: nameless.items) {})
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Palette.Surface.panel)
+        await ShellStage.snapshot(board, size: CGSize(width: 860, height: 420), "popover-menus", dark: dark, settle: .milliseconds(1_000))
     }
 
     @Test(arguments: [false, true]) func brandOptions(dark: Bool) async {
@@ -324,6 +362,18 @@ struct ShellRehearsal {
             fixture.hub.isSidebarCollapsed = scene.collapsed
             await filmHub(fixture, "sidebar-getting-started-\(scene.name)", dark: dark)
         }
+        let card = ShellFixture()
+        card.gettingStarted.reach(some)
+        let closeup = HStack(alignment: .top, spacing: 28) {
+            GettingStartedCard(gettingStarted: card.gettingStarted) { _ in }
+            GettingStartedCard(gettingStarted: card.gettingStarted) { _ in }
+                .environment(\.pinnedInteraction, .hovered)
+        }
+        .frame(width: Metrics.Hub.sidebarRowWidth * 2 + 28)
+        .padding(28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .background(Palette.Surface.base)
+        await ShellStage.snapshot(closeup, size: CGSize(width: 500, height: 360), "getting-started-card", dark: dark)
         let narrow = ShellFixture()
         narrow.settings.appearance = dark ? .dark : .light
         narrow.gettingStarted.reach(some)
