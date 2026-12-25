@@ -9,14 +9,17 @@ struct SentRow: View {
 
     var body: some View {
         RevealRow(alignment: .top) {
-            HStack(alignment: .firstTextBaseline, spacing: Space.m) {
-                HStack(spacing: 5) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                HStack(spacing: 0) {
                     Text(time)
                         .textRole(.caption)
                         .foregroundStyle(Palette.Ink.tertiary)
-                    if text.isEdited { editedMark }
+                        .frame(width: Metrics.Home.timeWidth, alignment: .leading)
+                    ZStack {
+                        if text.isEdited { editedMark }
+                    }
+                    .frame(width: Metrics.Home.editedMarkWidth)
                 }
-                .frame(width: Metrics.Home.timeWidth, alignment: .leading)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(text.inserted)
                         .textRole(.body)
@@ -76,8 +79,7 @@ struct SentRow: View {
                 .frame(width: 14, height: 14)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .interactivePointer()
+        .buttonStyle(.pressable)
         .richTooltip("Cleaned up before sending", alignment: .bottomLeading)
     }
 
@@ -89,10 +91,9 @@ struct SentRow: View {
                     .textCase(.uppercase)
                     .foregroundStyle(Palette.Ink.tertiary)
                 Button("Copy Original", action: copyOriginal)
-                    .buttonStyle(.plain)
+                    .buttonStyle(.pressable)
                     .textRole(.captionStrong)
                     .foregroundStyle(Palette.Signal.accentText)
-                    .interactivePointer()
             }
             Text(text.original)
                 .textRole(.callout)
