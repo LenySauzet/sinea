@@ -16,7 +16,7 @@ struct InsightsSection: View {
 
     var body: some View {
         let summary = InsightsSummary(log: activity.log, range: model.insightsRange, today: currentDay)
-        HubPage {
+        HubPage(width: .fill) {
             PageHeader("Insights") {
                 if summary.hasHistory { rangeMenu }
             }

@@ -15,7 +15,7 @@ struct PracticeSection: View {
 
     var body: some View {
         let isPracticing = isPracticing
-        HubPage {
+        HubPage(width: .centered) {
             PageHeader("Practice", subtitle: "Real sentences to trace, one stroke each.") {
                 Button("Export Recordings…", action: actions.exportRecordings)
                     .buttonStyle(.pill(.ghost, size: .small))

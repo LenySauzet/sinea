@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct HubPage<Content: View>: View {
-    var maxWidth = Metrics.Hub.pageMaxWidth
+    let width: HubPageWidth
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -9,9 +9,9 @@ struct HubPage<Content: View>: View {
             VStack(alignment: .leading, spacing: Metrics.Hub.blockGap) {
                 content
             }
-            .frame(maxWidth: maxWidth, alignment: .leading)
-            .padding(Metrics.Hub.pagePadding)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .hubPageWidth(width)
+            .padding(.top, Metrics.Hub.pagePadding.top)
+            .padding(.bottom, Metrics.Hub.pagePadding.bottom)
             .rigidScrollEdges()
         }
         .scrollIndicators(.automatic)

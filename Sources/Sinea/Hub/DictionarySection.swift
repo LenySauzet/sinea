@@ -34,7 +34,7 @@ struct DictionarySection: View {
         let learned = learnedWords
         let all = tab == .yours ? yours : learned
         let shown = DictionaryList.arranged(all, matching: query, by: effectiveOrder)
-        HubPage {
+        HubPage(width: .centered) {
             PageHeader("Dictionary", subtitle: "Names, brands and jargon Sinea should recognise when you trace them.") {
                 moreMenu
                 Button(action: startAdding) {

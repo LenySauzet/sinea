@@ -22,7 +22,7 @@ nonisolated extension Metrics {
         static let brandMark: CGFloat = 22
         static let panelInset: CGFloat = 8
         static let pagePadding = EdgeInsets(top: 30, leading: 32, bottom: 32, trailing: 32)
-        static let pageMaxWidth: CGFloat = 900
+        static let pageMaxWidth: CGFloat = 920
         static let blockGap: CGFloat = 20
         static let sidebarRowHeight: CGFloat = 34
         static let titlebarHeight: CGFloat = 46
@@ -31,6 +31,6 @@ nonisolated extension Metrics {
         static let activityCell: CGFloat = 13
         static let activityColumnGap: CGFloat = 4
         static let activityRowGap: CGFloat = 3
-        static let activityWeeks = [34, 30, 26, 22]
+        static let activityWeeks = [52, 43, 34, 30, 26, 22]
     }
 }

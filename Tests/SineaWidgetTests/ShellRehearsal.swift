@@ -24,6 +24,19 @@ struct ShellRehearsal {
         }
     }
 
+    @Test(arguments: [false, true]) func hubWide(dark: Bool) async {
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        fixture.settings.appearance = dark ? .dark : .light
+        for section in HubSection.allCases {
+            fixture.hub.section = section
+            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            window.setFrameAutosaveName("")
+            window.setContentSize(NSSize(width: 1_660, height: 1_000))
+            await ShellStage.film(window, "hub-\(section.rawValue)-wide", dark: dark)
+        }
+    }
+
     @Test(arguments: [false, true]) func home(dark: Bool) async {
         let off = ShellFixture()
         off.populateHub()

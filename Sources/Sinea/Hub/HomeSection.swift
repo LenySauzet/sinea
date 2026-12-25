@@ -21,7 +21,7 @@ struct HomeSection: View {
     }
 
     var body: some View {
-        HubPage(maxWidth: .infinity) {
+        HubPage(width: .fill) {
             PageHeader(HomeGreeting.title(fullName: fullName, isReturning: activity.log.lifetime.words > 0))
                 .pageEntrance(0)
             if isWide {

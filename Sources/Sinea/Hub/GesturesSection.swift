@@ -22,26 +22,23 @@ struct GesturesSection: View {
             PageHeader("Gestures", subtitle: "Every swipe, tap and key. Pick one to see it.") {
                 Button("Show Welcome Again", action: showWelcome).buttonStyle(.pill(.ghost))
             }
-            .padding(.horizontal, Metrics.Hub.pagePadding.leading)
             .padding(.top, Metrics.Hub.pagePadding.top)
             .pageEntrance(0)
             HStack(alignment: .top, spacing: Space.l) {
                 ScrollView {
                     list(groups, gestures: gestures)
-                        .padding(.leading, Metrics.Hub.pagePadding.leading)
                         .padding(.bottom, Metrics.Hub.pagePadding.bottom)
                         .rigidScrollEdges()
                 }
                 .scrollIndicators(.never)
                 .scrollEdgeFade()
-                .frame(width: Metrics.Hub.gestureListWidth + Metrics.Hub.pagePadding.leading)
+                .frame(width: Metrics.Hub.gestureListWidth)
                 .pageEntrance(1)
                 ScrollView {
                     VStack(spacing: Space.m) {
                         stageCard(shown)
                         keysCard
                     }
-                    .padding(.trailing, Metrics.Hub.pagePadding.trailing)
                     .padding(.bottom, Metrics.Hub.pagePadding.bottom)
                     .rigidScrollEdges()
                 }
@@ -51,8 +48,8 @@ struct GesturesSection: View {
                 .pageEntrance(2)
             }
         }
-        .frame(maxWidth: Metrics.Hub.pageMaxWidth + Metrics.Hub.pagePadding.leading + Metrics.Hub.pagePadding.trailing, alignment: .leading)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .hubPageWidth(.centered)
+        .frame(maxHeight: .infinity, alignment: .top)
     }
 
     private func list(_ groups: [GestureGroup], gestures: [HubGesture]) -> some View {

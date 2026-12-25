@@ -24,7 +24,7 @@ struct SnippetsSection: View {
 
     var body: some View {
         let shown = shown
-        HubPage {
+        HubPage(width: .centered) {
             PageHeader("Snippets", subtitle: "Trace or type a short word, and Sinea replaces it when you send.") {
                 Button {
                     draft = SnippetDraft()
