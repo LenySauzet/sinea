@@ -3,6 +3,7 @@ import SwiftUI
 struct RevealRow<Leading: View, Actions: View, Values: View>: View {
     var isSelected = false
     var isFocused = false
+    var alignment = VerticalAlignment.center
     @ViewBuilder let leading: Leading
     @ViewBuilder let actions: Actions
     @ViewBuilder let values: Values
@@ -12,7 +13,7 @@ struct RevealRow<Leading: View, Actions: View, Values: View>: View {
 
     var body: some View {
         let revealed = pinned?.isHovered ?? (isHovered || isFocused)
-        HStack(spacing: 0) {
+        HStack(alignment: alignment, spacing: 0) {
             leading.frame(maxWidth: .infinity, alignment: .leading)
             HStack(spacing: 6) { actions }
                 .padding(.trailing, 14)

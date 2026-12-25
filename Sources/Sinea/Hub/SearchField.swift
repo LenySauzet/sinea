@@ -4,6 +4,7 @@ struct SearchField: View {
     let prompt: String
     @Binding var text: String
     var isFocused: FocusState<Bool>.Binding
+    var width: CGFloat = 230
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
@@ -33,7 +34,7 @@ struct SearchField: View {
         }
         .padding(.leading, 10)
         .padding(.trailing, 4)
-        .frame(width: 230, height: 30)
+        .frame(width: width, height: 30)
         .background(shape.fill(Palette.Surface.card))
         .overlay(shape.strokeBorder(Palette.Line.separator, lineWidth: 0.5))
         .focusRing(isFocused.wrappedValue, in: shape)

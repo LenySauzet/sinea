@@ -2,79 +2,89 @@ import SineaCore
 import SwiftUI
 
 struct QuickInsights: View {
+    private struct Tally: Identifiable {
+        let figure: String
+        let value: Double
+        let label: String
+
+        var id: String { label }
+    }
+
     let log: ActivityLog
     let today: Day
     let isStacked: Bool
     let seeAll: () -> Void
+    @State private var isLinkHovered = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        let cards = cards
-        VStack(spacing: 0) {
+        VStack(alignment: .leading, spacing: 0) {
             if isStacked {
-                VStack(spacing: 0) {
-                    ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
-                        if index > 0 { rule.frame(height: 0.5) }
-                        card
-                    }
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(tallies) { row($0) }
                 }
+                .padding(.vertical, Space.s)
             } else {
-                HStack(spacing: 0) {
-                    ForEach(Array(cards.enumerated()), id: \.offset) { index, card in
-                        if index > 0 { rule.frame(width: 0.5).padding(.vertical, Space.m) }
-                        card
-                    }
+                HStack(spacing: Space.l) {
+                    ForEach(tallies) { row($0).frame(maxWidth: .infinity, alignment: .leading) }
                 }
+                .padding(.vertical, Space.s)
             }
-            rule.frame(height: 0.5)
-            seeAllRow
+            Rectangle().fill(Palette.Line.hairline).frame(height: 0.5)
+            link
         }
-        .padding(4)
+        .padding(.horizontal, Space.l)
         .cardSurface()
     }
 
-    private var rule: some View {
-        Rectangle().fill(Palette.Line.hairline).padding(.horizontal, isStacked ? 14 : 0)
+    private func row(_ tally: Tally) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 7) {
+            Text(tally.figure)
+                .displayRole(.tally)
+                .foregroundStyle(Palette.Ink.primary)
+                .slidingNumber(tally.value)
+            Text(tally.label)
+                .textRole(.body)
+                .foregroundStyle(Palette.Ink.secondary)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
+        .frame(height: Metrics.Home.insightRowHeight, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 
-    private var seeAllRow: some View {
+    private var link: some View {
         Button(action: seeAll) {
             HStack(spacing: 6) {
                 Text("See All Insights")
-                if isStacked { Spacer(minLength: 0) }
-                Image(systemName: "arrow.right").font(.system(size: 10, weight: .semibold))
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 10, weight: .semibold))
+                    .offset(x: isLinkHovered && !reduceMotion ? 3 : 0)
             }
             .textRole(.control)
             .foregroundStyle(Palette.Signal.accentText)
-            .padding(.horizontal, 14)
-            .frame(maxWidth: .infinity, alignment: isStacked ? .leading : .trailing)
-            .frame(height: 38)
-            .hoverFill(.row)
+            .frame(height: 40)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .interactivePointer()
-        .padding(.top, 4)
+        .hoverState($isLinkHovered)
+        .animation(Motion.adaptive(Motion.hoverTravel, reduceMotion: reduceMotion), value: isLinkHovered)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var cards: [StatCard] {
+    private var tallies: [Tally] {
         let summary = InsightsSummary(log: log, range: .allTime, today: today)
         let streak = log.streak(endingOn: today)
-        var cards: [StatCard] = []
+        var tallies: [Tally] = []
         if let words = summary.figures.first(where: { $0.format == .compact }) {
-            cards.append(card(words))
+            tallies.append(
+                Tally(figure: words.figure(words.value) + (words.unit(words.value) ?? ""), value: words.value ?? 0, label: "words in all"))
         }
-        cards.append(
-            StatCard(
-                DisplayFormat.count(streak), value: Double(streak), unit: streak == 1 ? "day" : "days", label: "current streak",
-                basis: streak > 0 ? "Days in a row you wrote with Sinea" : "Write today to start a streak", fill: .row))
+        tallies.append(Tally(figure: DisplayFormat.count(streak), value: Double(streak), label: streak == 1 ? "day streak" : "days streak"))
         if let speed = summary.figures.first(where: { $0.format == .speed }) {
-            cards.append(card(speed))
+            tallies.append(Tally(figure: speed.figure(speed.value), value: speed.value ?? 0, label: "wpm average"))
         }
-        return cards
-    }
-
-    private func card(_ figure: InsightsFigure) -> StatCard {
-        StatCard(
-            figure.figure(figure.value), value: figure.value ?? 0, unit: figure.unit(figure.value), label: figure.label,
-            basis: figure.basis, fill: .row)
+        return tallies
     }
 }

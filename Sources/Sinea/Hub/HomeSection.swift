@@ -17,22 +17,20 @@ struct HomeSection: View {
     }
 
     private var isWide: Bool {
-        min(width - Metrics.Hub.pagePadding.leading - Metrics.Hub.pagePadding.trailing, Metrics.Hub.pageMaxWidth)
-            >= Metrics.Home.twoColumnWidth
+        width - Metrics.Hub.pagePadding.leading - Metrics.Hub.pagePadding.trailing >= Metrics.Home.twoColumnWidth
     }
 
     var body: some View {
-        HubPage {
-            PageHeader(
-                HomeGreeting.title(fullName: fullName, isReturning: activity.log.lifetime.words > 0), subtitle: HomeGreeting.date(.now)
-            )
-            .pageEntrance(0)
+        HubPage(maxWidth: .infinity) {
+            PageHeader(HomeGreeting.title(fullName: fullName, isReturning: activity.log.lifetime.words > 0))
+                .pageEntrance(0)
             if isWide {
                 HStack(alignment: .top, spacing: Metrics.Hub.blockGap) {
                     VStack(alignment: .leading, spacing: Metrics.Hub.blockGap) {
                         banner.pageEntrance(1)
                         history.pageEntrance(3)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     insights(isStacked: true)
                         .frame(width: Metrics.Home.asideWidth)
                         .pageEntrance(2)
@@ -61,7 +59,6 @@ struct HomeSection: View {
 
     private func insights(isStacked: Bool) -> some View {
         QuickInsights(log: activity.log, today: currentDay, isStacked: isStacked) { model.show(.insights) }
-            .zIndex(1)
     }
 
     private var history: some View {

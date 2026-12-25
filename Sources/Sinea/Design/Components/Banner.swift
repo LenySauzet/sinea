@@ -7,6 +7,7 @@ struct Banner: View {
     }
 
     static let height: CGFloat = 176
+    static let textWidth: CGFloat = 480
 
     let plate: Plate
     let headline: String
@@ -24,14 +25,17 @@ struct Banner: View {
         let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
         ZStack(alignment: .bottomLeading) {
             backdrop
-            LinearGradient(colors: [.black.opacity(scrimOpacity), .black.opacity(scrimFloor)], startPoint: .leading, endPoint: .trailing)
+            scrim
             VStack(alignment: .leading, spacing: Space.s) {
                 AccentedText(headline, role: .banner, color: .white)
+                    .shadow(color: textShadow, radius: 10)
                     .accessibilityAddTraits(.isHeader)
                 Text(message)
                     .textRole(.body)
-                    .foregroundStyle(.white.opacity(0.78))
+                    .foregroundStyle(.white.opacity(0.8))
+                    .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
+                    .shadow(color: textShadow, radius: 8)
                 if !chips.isEmpty {
                     HStack(spacing: 6) {
                         ForEach(chips, id: \.self) { chip in
@@ -53,6 +57,7 @@ struct Banner: View {
                         .padding(.top, 6)
                 }
             }
+            .frame(maxWidth: Self.textWidth, alignment: .leading)
             .padding(Space.xl)
         }
         .frame(height: Self.height)
@@ -63,14 +68,19 @@ struct Banner: View {
         .transition(reduceMotion ? .opacity : .scale(scale: 0.98, anchor: .top).combined(with: .opacity))
     }
 
+    private var photoURL: URL? {
+        guard let url = plate.photoURL(in: bundle), !isPhotoUnreadable, !ExposureCache.shared.isUnreadable(url) else { return nil }
+        return url
+    }
+
     @ViewBuilder
     private var backdrop: some View {
-        if let url = plate.photoURL(in: bundle), !isPhotoUnreadable, !ExposureCache.shared.isUnreadable(url) {
+        if let url = photoURL {
             ZStack {
                 plate.mood.ground
                 if let photo = ExposureCache.shared.cachedPhoto(url) ?? photo {
                     Color.clear
-                        .overlay {
+                        .overlay(alignment: .trailing) {
                             Image(decorative: photo, scale: 1)
                                 .resizable()
                                 .scaledToFill()
@@ -87,6 +97,29 @@ struct Banner: View {
         } else {
             ExposurePlate(mood: plate.mood, motif: plate.motif)
         }
+    }
+
+    @ViewBuilder
+    private var scrim: some View {
+        if photoURL != nil {
+            ZStack(alignment: .leading) {
+                Color.black.opacity(scrimFloor + 0.12)
+                LinearGradient(
+                    stops: [
+                        .init(color: .black.opacity(scrimOpacity + 0.17), location: 0),
+                        .init(color: .black.opacity(scrimOpacity + 0.05), location: 0.5),
+                        .init(color: .clear, location: 1),
+                    ], startPoint: .leading, endPoint: .trailing
+                )
+                .frame(maxWidth: Self.textWidth + Space.xl * 3)
+            }
+        } else {
+            LinearGradient(colors: [.black.opacity(scrimOpacity), .black.opacity(scrimFloor)], startPoint: .leading, endPoint: .trailing)
+        }
+    }
+
+    private var textShadow: Color {
+        .black.opacity(photoURL == nil ? 0 : 0.4)
     }
 
     private var scrimOpacity: Double {

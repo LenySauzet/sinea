@@ -20,6 +20,15 @@ enum PlateBundle {
         return Bundle(url: root)
     }
 
+    static func local() throws -> Bundle? {
+        let plates = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Resources/Plates").standardized
+        guard FileManager.default.fileExists(atPath: plates.path) else { return nil }
+        let root = FileManager.default.temporaryDirectory.appending(path: "sinea-plates-\(UUID().uuidString)", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        try FileManager.default.copyItem(at: plates, to: root.appending(path: "Plates", directoryHint: .isDirectory))
+        return Bundle(url: root)
+    }
+
     static func photo(width: Int = 1_200, height: Int = 240) -> Data {
         let data = NSMutableData()
         guard

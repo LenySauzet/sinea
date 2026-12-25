@@ -113,10 +113,8 @@ struct KitBoard: View {
                     ToastCapsule(toast: Toast("Added “Tahoe”", action: Toast.Action(title: "Undo") {}))
                     ToastCapsule(toast: Toast("Copied “Anthropic”"))
                     HStack(spacing: 10) {
-                        Text("Card").textRole(.headline).foregroundStyle(Palette.Ink.primary).padding(14).hoverFill(.card)
-                        Text("Card hover").textRole(.headline).foregroundStyle(Palette.Ink.primary).padding(14).hoverFill(.card)
-                            .environment(\.pinnedInteraction, .hovered)
-                        Text("Row hover").textRole(.body).foregroundStyle(Palette.Ink.primary).padding(10).hoverFill(.row)
+                        Text("Card").textRole(.headline).foregroundStyle(Palette.Ink.primary).padding(14).hoverFill()
+                        Text("Card hover").textRole(.headline).foregroundStyle(Palette.Ink.primary).padding(14).hoverFill()
                             .environment(\.pinnedInteraction, .hovered)
                     }
                 }

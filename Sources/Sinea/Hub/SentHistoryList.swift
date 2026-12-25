@@ -27,21 +27,18 @@ struct SentHistoryList: View {
 
     private var header: some View {
         HStack(alignment: .center, spacing: Space.m) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text("History")
-                    .displayRole(.card)
-                    .foregroundStyle(Palette.Ink.primary)
-                    .accessibilityAddTraits(.isHeader)
-                Text("Kept on this Mac, newest first")
-                    .textRole(.caption)
-                    .foregroundStyle(Palette.Ink.tertiary)
-            }
+            Text("History")
+                .textRole(.overline)
+                .textCase(.uppercase)
+                .foregroundStyle(Palette.Ink.secondary)
+                .accessibilityAddTraits(.isHeader)
             Spacer(minLength: Space.m)
             if hasTexts {
-                SearchField(prompt: "Search history", text: $query, isFocused: isSearchFocused)
+                SearchField(prompt: "Search history", text: $query, isFocused: isSearchFocused, width: Metrics.Home.searchWidth)
             }
         }
-        .padding(.bottom, Space.xs)
+        .frame(minHeight: 30)
+        .padding(.horizontal, Space.xs)
     }
 
     @ViewBuilder
@@ -65,7 +62,7 @@ struct SentHistoryList: View {
     private var disabled: some View {
         VStack(alignment: .leading, spacing: Space.s) {
             Text("History is off")
-                .displayRole(.card)
+                .textRole(.headline)
                 .foregroundStyle(Palette.Ink.primary)
             Text("Turn on “Keep traces and sent texts” in Privacy to find what you send here. It never leaves this Mac.")
                 .textRole(.callout)
@@ -88,8 +85,9 @@ struct SentHistoryList: View {
             noResults
         } else {
             LazyVStack(alignment: .leading, spacing: 0) {
-                ForEach(SentDay.group(Array(matches.prefix(shown)))) { day in
-                    dayHeader(day)
+                let days = SentDay.group(Array(matches.prefix(shown)))
+                ForEach(days) { day in
+                    dayHeader(day, isFirst: day.id == days.first?.id)
                     dayCard(day)
                 }
                 if matches.count > shown {
@@ -103,12 +101,11 @@ struct SentHistoryList: View {
         }
     }
 
-    private func dayHeader(_ day: SentDay) -> some View {
+    private func dayHeader(_ day: SentDay, isFirst: Bool) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(DisplayFormat.day(day.day, today: today))
-                .textRole(.overline)
-                .textCase(.uppercase)
-                .foregroundStyle(Palette.Ink.secondary)
+                .textRole(.sectionTitle)
+                .foregroundStyle(Palette.Ink.primary)
                 .accessibilityAddTraits(.isHeader)
             Spacer()
             Text(DisplayFormat.counted(day.texts.count, "text", "texts"))
@@ -116,7 +113,7 @@ struct SentHistoryList: View {
                 .foregroundStyle(Palette.Ink.tertiary)
         }
         .padding(.horizontal, Space.xs)
-        .padding(.top, Metrics.Home.dayGap)
+        .padding(.top, isFirst ? Space.m : Metrics.Home.dayGap)
         .padding(.bottom, Space.s)
     }
 

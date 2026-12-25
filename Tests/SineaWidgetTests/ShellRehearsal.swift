@@ -41,6 +41,7 @@ struct ShellRehearsal {
         for (state, fixture, size) in [
             ("history-off", off, Metrics.Hub.idealSize), ("nameless", nameless, Metrics.Hub.idealSize),
             ("narrow", wide, Metrics.Hub.minimumSize), ("wide", wide, NSSize(width: 1_280, height: 820)),
+            ("full", wide, NSSize(width: 1_660, height: 1_000)),
             ("populated", wide, NSSize(width: 1_180, height: 1_560)), ("search", search, NSSize(width: 1_180, height: 1_100)),
             ("no-results", missing, NSSize(width: 1_180, height: 1_000)),
         ] {
@@ -702,23 +703,33 @@ struct ShellRehearsal {
             startedAt: nil, confirmedAt: date, insertedAt: date,
             original: "merci pour le retour je corrige la maquette et je te renvoie le lien ce soir",
             inserted: "Merci pour le retour, je corrige la maquette et je te renvoie le lien ce soir.", tracedWords: 15, corrections: 1)
-        let board = VStack(spacing: 0) {
-            SentRow(text: plain) {}
-            SentRow(text: edited) {}.environment(\.pinnedInteraction, .hovered)
-            SentRow(text: edited, remove: {}, showsOriginal: true).environment(\.pinnedInteraction, .hovered)
+        let board = VStack(spacing: 56) {
+            VStack(spacing: 0) {
+                SentRow(text: plain) {}
+                SentRow(text: edited) {}
+            }
+            .padding(4)
+            .cardSurface()
+            SentRow(text: edited) {}.environment(\.pinnedInteraction, .hovered).padding(4).cardSurface()
+            SentRow(text: edited, remove: {}, showsOriginal: true).environment(\.pinnedInteraction, .hovered).padding(4).cardSurface()
         }
-        .padding(4)
-        .cardSurface()
-        .padding(24)
+        .padding(.horizontal, 24)
+        .padding(.top, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Palette.Surface.panel)
-        await ShellStage.snapshot(board, size: CGSize(width: 760, height: 330), "home-rows", dark: dark)
+        await ShellStage.snapshot(board, size: CGSize(width: 760, height: 420), "home-rows", dark: dark)
     }
 
     @Test(arguments: [false, true]) func banners(dark: Bool) async throws {
         let photo = try PlateBundle.make(.home)
         let board = BannerBoard(photo: photo ?? .main)
         await ShellStage.snapshot(board, size: BannerBoard.size, "kit-banners", dark: dark, settle: .milliseconds(2_500))
+    }
+
+    @Test(arguments: [false, true]) func photoBanners(dark: Bool) async throws {
+        guard let photos = try PlateBundle.local() else { return }
+        await ShellStage.snapshot(
+            PhotoBannerBoard(photos: photos), size: PhotoBannerBoard.size, "kit-banners-photo", dark: dark, settle: .milliseconds(2_500))
     }
 
     @Test func plates() async {

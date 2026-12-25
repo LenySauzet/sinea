@@ -113,7 +113,7 @@ struct GesturesSection: View {
             VStack(alignment: .leading, spacing: Space.s) {
                 HStack(alignment: .firstTextBaseline) {
                     Text(gesture.title)
-                        .displayRole(.card)
+                        .textRole(.title)
                         .foregroundStyle(Palette.Ink.primary)
                     Spacer(minLength: Space.s)
                     trailing(gesture)

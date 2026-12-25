@@ -8,44 +8,51 @@ struct SentRow: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        RevealRow {
+        RevealRow(alignment: .top) {
             HStack(alignment: .firstTextBaseline, spacing: Space.m) {
-                VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 5) {
                     Text(time)
                         .textRole(.caption)
                         .foregroundStyle(Palette.Ink.tertiary)
-                    if text.isEdited { editedMarker }
+                    if text.isEdited { editedMark }
                 }
                 .frame(width: Metrics.Home.timeWidth, alignment: .leading)
-                VStack(alignment: .leading, spacing: Space.s) {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(text.inserted)
                         .textRole(.body)
                         .foregroundStyle(Palette.Ink.primary)
                         .lineLimit(showsOriginal ? nil : 4)
                         .truncationMode(.tail)
                         .fixedSize(horizontal: false, vertical: true)
-                    if showsOriginal { original }
+                    if showsOriginal {
+                        original
+                            .padding(.top, Space.s)
+                            .transition(.disclose(reduceMotion: reduceMotion))
+                    }
                 }
                 .frame(maxWidth: Metrics.Home.readableWidth, alignment: .leading)
             }
             .padding(.vertical, 13)
         } actions: {
-            CopyButton(text.inserted, name: preview(text.inserted))
-            if text.isEdited {
-                Button(action: toggleOriginal) {
-                    Image(systemName: showsOriginal ? "eye.slash" : "eye")
-                        .contentTransition(.symbolEffect(.replace))
+            HStack(spacing: 6) {
+                CopyButton(text.inserted, name: preview(text.inserted))
+                if text.isEdited {
+                    Button(action: toggleOriginal) {
+                        Image(systemName: showsOriginal ? "eye.slash" : "eye")
+                            .contentTransition(.symbolEffect(.replace))
+                    }
+                    .buttonStyle(.icon())
+                    .richTooltip(showsOriginal ? "Hide Original" : "Show Original")
+                    .accessibilityLabel(showsOriginal ? "Hide Original" : "Show Original")
+                }
+                Button(action: remove) {
+                    Image(systemName: "trash")
                 }
                 .buttonStyle(.icon())
-                .richTooltip(showsOriginal ? "Hide Original" : "Show Original")
-                .accessibilityLabel(showsOriginal ? "Hide Original" : "Show Original")
+                .richTooltip("Delete")
+                .accessibilityLabel("Delete")
             }
-            Button(action: remove) {
-                Image(systemName: "trash")
-            }
-            .buttonStyle(.icon())
-            .richTooltip("Delete")
-            .accessibilityLabel("Delete")
+            .padding(.top, Metrics.Home.actionsInset)
         } values: {
             EmptyView()
         }
@@ -61,13 +68,13 @@ struct SentRow: View {
         text.insertedAt.formatted(date: .omitted, time: .shortened)
     }
 
-    private var editedMarker: some View {
+    private var editedMark: some View {
         Button(action: toggleOriginal) {
-            HStack(spacing: 3) {
-                Image(systemName: "sparkles").font(.system(size: 9, weight: .medium))
-                Text("Edited").font(.system(size: 10.5, weight: .medium))
-            }
-            .foregroundStyle(showsOriginal ? Palette.Signal.accentText : Palette.Ink.tertiary)
+            Image(systemName: "sparkle")
+                .font(.system(size: 9, weight: .semibold))
+                .foregroundStyle(Palette.Signal.accentText)
+                .frame(width: 14, height: 14)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .interactivePointer()
@@ -98,7 +105,6 @@ struct SentRow: View {
         .overlay(alignment: .leading) {
             Capsule().fill(Palette.Signal.accent.opacity(0.45)).frame(width: 2)
         }
-        .transition(reduceMotion ? .opacity : .opacity.combined(with: .move(edge: .top)))
     }
 
     private func copyOriginal() {
@@ -107,7 +113,7 @@ struct SentRow: View {
     }
 
     private func toggleOriginal() {
-        withAnimation(Motion.adaptive(Motion.reveal, reduceMotion: reduceMotion)) { showsOriginal.toggle() }
+        withAnimation(Motion.adaptive(Motion.disclose, reduceMotion: reduceMotion)) { showsOriginal.toggle() }
     }
 
     private func preview(_ text: String) -> String {

@@ -20,6 +20,7 @@ nonisolated struct DisplayRole: Sendable {
     static let banner = DisplayRole(size: 32, tracking: -0.4)
     static let figure = DisplayRole(size: 50)
     static let unit = DisplayRole(size: 24, italic: true)
+    static let tally = DisplayRole(size: 30, tracking: -0.3)
     static let card = DisplayRole(size: 26, tracking: -0.3)
     static let wordmark = DisplayRole(size: 24)
     static let popover = DisplayRole(size: 22, tracking: -0.2)

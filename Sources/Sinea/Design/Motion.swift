@@ -4,6 +4,9 @@ nonisolated enum Motion {
     static let morph = Animation.spring(duration: 0.3, bounce: 0.12)
     static let collapse = Animation.spring(duration: 0.26, bounce: 0)
     static let reveal = Animation.spring(duration: 0.3, bounce: 0)
+    static let disclose = Animation.spring(duration: 0.42, bounce: 0)
+    static let discloseIn = Animation.easeOut(duration: 0.3).delay(0.06)
+    static let discloseOut = Animation.easeIn(duration: 0.16)
     static let settle = Animation.spring(duration: 0.32, bounce: 0.1)
     static let quick = Animation.snappy(duration: 0.16)
     static let exit = Animation.easeOut(duration: 0.14)
@@ -16,6 +19,12 @@ extension AnyTransition {
             active: Materialize(progress: 0, scale: scale, blur: blur, anchor: anchor),
             identity: Materialize(progress: 1, scale: scale, blur: blur, anchor: anchor)
         )
+    }
+
+    static func disclose(reduceMotion: Bool) -> AnyTransition {
+        guard !reduceMotion else { return .opacity }
+        let modifier = AnyTransition.modifier(active: Disclosure(progress: 0), identity: Disclosure(progress: 1))
+        return .asymmetric(insertion: modifier.animation(Motion.discloseIn), removal: modifier.animation(Motion.discloseOut))
     }
 
     static var lift: AnyTransition {
