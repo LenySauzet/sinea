@@ -16,7 +16,7 @@ struct WhatsNewTests {
             A new bell
             for notifications.
 
-            ### Pill
+            ### Pill {capsule}
 
             Says what matters.
 
@@ -30,7 +30,8 @@ struct WhatsNewTests {
         #expect(releases.map(\.version) == ["0.2.0", "0.1.0"])
         #expect(
             releases[0].features == [
-                .init(title: "Bell", detail: "A new bell for notifications."), .init(title: "Pill", detail: "Says what matters."),
+                .init(title: "Bell", detail: "A new bell for notifications."),
+                .init(title: "Pill", detail: "Says what matters.", symbol: "capsule"),
             ])
         #expect(WhatsNew.current(version: "0.1.0", in: releases)?.features.map(\.title) == ["Home"])
         #expect(WhatsNew.current(version: "9.9.9", in: releases)?.version == "0.2.0")
@@ -45,6 +46,6 @@ struct WhatsNewTests {
         let current = try #require(WhatsNew.parse(text).first)
         #expect(current.version == version)
         #expect(current.features.count >= 3)
-        #expect(current.features.allSatisfy { !$0.detail.isEmpty })
+        #expect(current.features.allSatisfy { !$0.detail.isEmpty && !$0.title.contains("{") })
     }
 }

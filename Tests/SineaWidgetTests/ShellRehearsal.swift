@@ -192,7 +192,7 @@ struct ShellRehearsal {
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.Surface.base)
-        await ShellStage.snapshot(panels, size: CGSize(width: 860, height: 640), "inbox", dark: dark, settle: .milliseconds(1_500))
+        await ShellStage.snapshot(panels, size: CGSize(width: 940, height: 640), "inbox", dark: dark, settle: .milliseconds(1_500))
     }
 
     @Test(arguments: [false, true]) func whatsNew(dark: Bool) async {
@@ -200,12 +200,19 @@ struct ShellRehearsal {
         let notes = WhatsNew.parse((try? String(contentsOf: resources, encoding: .utf8)) ?? "").first
         let sheet = WhatsNewView(load: { notes }) {}
             .clipShape(RoundedRectangle(cornerRadius: Radius.stage, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: Radius.stage, style: .continuous).strokeBorder(Palette.Line.separator, lineWidth: 0.5))
             .elevation(.sheet)
             .padding(40)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(Palette.Surface.scrim)
             .background(Palette.Surface.base)
-        await ShellStage.snapshot(sheet, size: CGSize(width: 580, height: 720), "whats-new", dark: dark, settle: .milliseconds(1_500))
+        await ShellStage.snapshot(sheet, size: CGSize(width: 600, height: 760), "whats-new", dark: dark, settle: .milliseconds(1_500))
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        fixture.settings.appearance = dark ? .dark : .light
+        fixture.hub.section = .home
+        fixture.hub.showsWhatsNew = true
+        await filmHub(fixture, "hub-whats-new", dark: dark)
     }
 
     private func popover(_ label: String, _ content: some View) -> some View {
@@ -240,13 +247,13 @@ struct ShellRehearsal {
         actions.sendFeedback = {}
         actions.checkForUpdates = {}
         let sinea = SineaMenu(
-            state: SineaMenu.State(firstName: "Léa", totalWords: 12_400, shortcut: .optionSpace, canCheckForUpdates: false),
+            state: SineaMenu.State(firstName: "Léa", totalWords: 12_400, canCheckForUpdates: false),
             actions: actions)
-        let nameless = SineaMenu(state: SineaMenu.State(isPaused: true), actions: SineaMenu.Actions())
+        let nameless = SineaMenu(state: SineaMenu.State(), actions: SineaMenu.Actions())
         let appearance = AppearanceButton(settings: fixture.settings, isPresented: .constant(true))
         let board = HStack(alignment: .top, spacing: 28) {
             popover("Appearance", HubMenu(items: appearance.items, highlighted: "dark") {})
-            popover("Sinea Menu", HubMenu(items: sinea.items, highlighted: "keyboard") {})
+            popover("Sinea Menu", HubMenu(items: sinea.items, highlighted: "whats-new") {})
             popover("Sinea Menu", HubMenu(items: nameless.items) {})
         }
         .padding(28)

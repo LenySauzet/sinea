@@ -8,9 +8,9 @@ struct SineaMenuTests {
         let menu = SineaMenu(state: SineaMenu.State(firstName: "Léa", totalWords: 12_400), actions: SineaMenu.Actions())
         #expect(
             menu.items.map(\.id) == [
-                "header", "header-divider", "whats-new", "about-divider", "export", "data-divider", "pause", "keyboard", "quit-divider",
-                "quit",
+                "header", "header-divider", "whats-new", "about-divider", "export", "quit-divider", "quit",
             ])
+        #expect(!menu.items.contains { ["pause", "keyboard"].contains($0.id) })
         #expect(menu.items[0].title == "Léa")
         #expect(menu.items[0].subtitle == "12,400 words written")
     }
@@ -19,10 +19,9 @@ struct SineaMenuTests {
         var actions = SineaMenu.Actions()
         actions.sendFeedback = {}
         actions.checkForUpdates = {}
-        let menu = SineaMenu(state: SineaMenu.State(isPaused: true, canCheckForUpdates: false), actions: actions)
+        let menu = SineaMenu(state: SineaMenu.State(canCheckForUpdates: false), actions: actions)
         #expect(menu.items.map(\.id).prefix(5) == ["header", "header-divider", "whats-new", "feedback", "updates"])
         #expect(menu.items.first { $0.id == "updates" }?.isEnabled == false)
-        #expect(menu.items.first { $0.id == "pause" }?.title == "Resume Sinea")
         #expect(menu.items[0].title == "Sinea")
         #expect(menu.items[0].subtitle == "No words written yet")
     }

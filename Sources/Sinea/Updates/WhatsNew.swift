@@ -4,6 +4,7 @@ nonisolated struct WhatsNew: Equatable, Sendable {
     struct Feature: Equatable, Identifiable, Sendable {
         let title: String
         let detail: String
+        var symbol = "sparkles"
 
         var id: String { title }
     }
@@ -18,7 +19,13 @@ nonisolated struct WhatsNew: Equatable, Sendable {
         var title: String?
         var paragraphs: [String] = []
         func closeFeature() {
-            if let title { features.append(Feature(title: title, detail: paragraphs.joined(separator: " "))) }
+            if let title {
+                let symbol = symbol(in: title)
+                features.append(
+                    Feature(
+                        title: symbol.map { String(title.dropLast($0.count + 3)) } ?? title, detail: paragraphs.joined(separator: " "),
+                        symbol: symbol ?? "sparkles"))
+            }
             title = nil
             paragraphs = []
         }
@@ -41,6 +48,12 @@ nonisolated struct WhatsNew: Equatable, Sendable {
         }
         closeRelease()
         return releases
+    }
+
+    private static func symbol(in title: String) -> String? {
+        guard title.hasSuffix("}"), let open = title.range(of: " {", options: .backwards) else { return nil }
+        let symbol = title[open.upperBound..<title.index(before: title.endIndex)]
+        return symbol.isEmpty ? nil : String(symbol)
     }
 
     static func current(version: String, in releases: [WhatsNew]) -> WhatsNew? {

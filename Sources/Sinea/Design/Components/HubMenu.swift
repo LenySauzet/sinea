@@ -79,7 +79,7 @@ struct HubMenu: View {
             Monogram(name: title, size: Metrics.Popover.monogram)
             VStack(alignment: .leading, spacing: 1) {
                 Text(title)
-                    .displayRole(.notice)
+                    .textRole(.headline)
                     .foregroundStyle(Palette.Ink.primary)
                     .lineLimit(1)
                 if let subtitle {

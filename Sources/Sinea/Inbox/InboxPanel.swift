@@ -5,31 +5,18 @@ struct InboxPanel: View {
     var now = Date.now
     let markAllRead: () -> Void
     let perform: (InboxItem) -> Void
+    @State private var isMarkHovered = false
     @FocusState private var isFocused: Bool
     @AccessibilityFocusState private var isTitleFocused: Bool
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline) {
-                AccentedText("*Notifications*", role: .popover, accent: Palette.Ink.primary)
-                    .accessibilityAddTraits(.isHeader)
-                    .accessibilityFocused($isTitleFocused)
-                    .focusable()
-                    .focused($isFocused)
-                    .focusEffectDisabled()
-                Spacer(minLength: Space.s)
-                if items.contains(where: { !$0.isRead }) {
-                    Button("Mark All as Read", action: markAllRead)
-                        .buttonStyle(.pill(.quiet, size: .small))
-                        .transition(.opacity)
-                }
-            }
-            .padding(.horizontal, Space.l)
-            .padding(.top, Space.l)
-            .padding(.bottom, Space.s)
+            header
             if items.isEmpty {
-                empty
+                InboxCaughtUp()
+                    .frame(maxWidth: .infinity)
+                    .frame(height: Metrics.Inbox.emptyHeight)
             } else {
                 list
             }
@@ -42,44 +29,53 @@ struct InboxPanel: View {
         }
     }
 
+    private var header: some View {
+        HStack(alignment: .firstTextBaseline) {
+            Text("Notifications")
+                .font(.system(size: 17, weight: .semibold))
+                .tracking(-0.2)
+                .foregroundStyle(Palette.Ink.primary)
+                .accessibilityAddTraits(.isHeader)
+                .accessibilityFocused($isTitleFocused)
+                .focusable()
+                .focused($isFocused)
+                .focusEffectDisabled()
+            Spacer(minLength: Space.s)
+            if items.contains(where: { !$0.isRead }) {
+                Button("Mark All as Read", action: markAllRead)
+                    .buttonStyle(.plain)
+                    .font(.system(size: 12, weight: .medium))
+                    .foregroundStyle(isMarkHovered ? Palette.Ink.primary : Palette.Ink.secondary)
+                    .interactivePointer()
+                    .hoverState($isMarkHovered)
+                    .animation(isMarkHovered ? Motion.hoverIn : Motion.hoverOut, value: isMarkHovered)
+                    .transition(.opacity)
+            }
+        }
+        .padding(.horizontal, Space.l + Space.xs)
+        .padding(.top, Space.l + Space.xs)
+        .padding(.bottom, Space.m)
+    }
+
     private var list: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
                     if index > 0 {
-                        Rectangle().fill(Palette.Line.hairline).frame(height: 0.5).padding(.leading, Metrics.Inbox.icon + Space.m)
+                        Rectangle()
+                            .fill(Palette.Line.hairline)
+                            .frame(height: 0.5)
+                            .padding(.horizontal, Metrics.Inbox.rowInset)
                     }
                     InboxRow(item: item, now: now) { perform(item) }
                 }
             }
-            .padding(.horizontal, Space.l)
-            .padding(.bottom, Space.s)
+            .padding(.horizontal, Metrics.Inbox.listInset)
+            .padding(.bottom, Metrics.Inbox.listInset)
             .rigidScrollEdges()
         }
         .scrollEdgeFade()
         .frame(maxHeight: Metrics.Inbox.listHeight)
         .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var empty: some View {
-        let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-        return VStack(spacing: Space.s) {
-            ZStack {
-                ExposurePlate(mood: .ink, ribbons: 18)
-                    .opacity(0.9)
-                AccentedText("You’re all *caught up*", role: .card, color: Palette.Ink.onWell)
-            }
-            .frame(height: Metrics.Inbox.plateHeight)
-            .clipShape(shape)
-            .overlay(shape.strokeBorder(Palette.Line.hairline, lineWidth: 0.5))
-            Text("Updates, milestones and anything that needs you will show up here.")
-                .font(.system(size: 12.5).italic())
-                .foregroundStyle(Palette.Ink.secondary)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, Space.l)
-        }
-        .padding([.horizontal, .bottom], Space.l)
-        .padding(.top, Space.xs)
     }
 }

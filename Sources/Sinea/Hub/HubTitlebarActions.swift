@@ -22,7 +22,7 @@ struct HubTitlebarActions: View {
                 .padding(.trailing, Metrics.Titlebar.pillGap)
             AppearanceButton(settings: settings, isPresented: presents(.appearance))
             InboxButton(inbox: inbox, isPresented: presents(.inbox), perform: open)
-            SineaMenuButton(firstName: firstName, isPresented: presents(.menu)) { menu(isPaused: isPaused).items }
+            SineaMenuButton(firstName: firstName, isPresented: presents(.menu)) { menu.items }
         }
     }
 
@@ -62,11 +62,10 @@ struct HubTitlebarActions: View {
         }
     }
 
-    private func menu(isPaused: Bool) -> SineaMenu {
+    private var menu: SineaMenu {
         SineaMenu(
             state: SineaMenu.State(
-                firstName: firstName, totalWords: activity.log.lifetime.words, isPaused: isPaused, shortcut: settings.shortcut,
-                canCheckForUpdates: updates.canCheck),
+                firstName: firstName, totalWords: activity.log.lifetime.words, canCheckForUpdates: updates.canCheck),
             actions: SineaMenu.Actions(
                 whatsNew: { model.showsWhatsNew = true },
                 sendFeedback: actions.sendFeedback,
@@ -74,8 +73,6 @@ struct HubTitlebarActions: View {
                 exportData: {
                     Task { if await !DataExport.run(data) { notify(DataExport.failure) } }
                 },
-                togglePause: actions.togglePause,
-                openKeyboard: actions.openKeyboard,
                 quit: actions.quit))
     }
 }

@@ -5,18 +5,25 @@ struct WhatsNewView: View {
     let dismiss: () -> Void
     @State private var notes: WhatsNew?
     @State private var isLoaded = false
+    @State private var isRevealed = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(spacing: 0) {
             header
             if let notes {
                 ScrollView {
-                    VStack(alignment: .leading, spacing: Space.l + 2) {
+                    VStack(alignment: .leading, spacing: Space.xl - Space.xxs) {
                         ForEach(Array(notes.features.enumerated()), id: \.element.id) { index, feature in
-                            row(feature, index: index)
+                            row(feature)
+                                .opacity(isRevealed ? 1 : 0)
+                                .offset(y: isRevealed || reduceMotion ? 0 : Motion.modalRowTravel)
+                                .animation(reduceMotion ? Motion.reduced : Motion.modalRow(index), value: isRevealed)
                         }
                     }
-                    .padding(Space.xl)
+                    .padding(.horizontal, Space.xxl - Space.xs)
+                    .padding(.top, Space.xl + Space.xxs)
+                    .padding(.bottom, Space.s)
                     .rigidScrollEdges()
                 }
                 .scrollEdgeFade()
@@ -28,47 +35,64 @@ struct WhatsNewView: View {
                     .frame(maxWidth: .infinity)
                     .padding(Space.xxl)
             }
-            Rectangle().fill(Palette.Line.hairline).frame(height: 0.5)
             HStack {
                 Spacer()
                 Button("Continue", action: dismiss)
-                    .buttonStyle(.pill(.primary, minWidth: 96))
+                    .buttonStyle(.pill(.primary, minWidth: 104))
                     .keyboardShortcut(.defaultAction)
             }
-            .padding(.horizontal, Space.xl)
-            .padding(.vertical, Space.l)
+            .padding(.horizontal, Space.xxl - Space.xs)
+            .padding(.top, Space.l)
+            .padding(.bottom, Space.xl)
         }
         .frame(width: Metrics.ReleaseNotes.width)
         .background(Palette.Surface.panel)
         .task {
             notes = await load()
             isLoaded = true
+            isRevealed = true
         }
     }
 
     private var header: some View {
         ZStack(alignment: .bottomLeading) {
             ExposurePlate(mood: .dawn, ribbons: 28)
-            LinearGradient(colors: [.clear, .black.opacity(0.35)], startPoint: .top, endPoint: .bottom)
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text(notes.map { "VERSION \($0.version)" } ?? " ")
-                    .textRole(.overline)
-                    .foregroundStyle(Palette.Ink.onWellSecondary)
-                AccentedText("What’s *new* in Sinea", role: .card, color: Palette.Ink.onWell)
+            LinearGradient(colors: [.clear, .black.opacity(0.4)], startPoint: .center, endPoint: .bottom)
+            VStack(alignment: .leading, spacing: Space.s + 2) {
+                Text(notes.map { "Version \($0.version)" } ?? " ")
+                    .font(.system(size: 11, weight: .semibold))
+                    .monospacedDigit()
+                    .foregroundStyle(Palette.Ink.onWell)
+                    .padding(.horizontal, Space.s + 1)
+                    .frame(height: Metrics.ReleaseNotes.pillHeight)
+                    .background(Capsule().fill(.white.opacity(0.14)))
+                    .overlay(Capsule().strokeBorder(.white.opacity(0.22), lineWidth: 0.5))
+                    .opacity(notes == nil ? 0 : 1)
+                Text("What’s New")
+                    .font(.system(size: 28, weight: .semibold))
+                    .tracking(-0.6)
+                    .foregroundStyle(Palette.Ink.onWell)
+                    .accessibilityAddTraits(.isHeader)
             }
-            .padding(Space.xl)
+            .padding(.horizontal, Space.xxl - Space.xs)
+            .padding(.bottom, Space.xl)
         }
         .frame(height: Metrics.ReleaseNotes.plateHeight)
         .clipped()
     }
 
-    private func row(_ feature: WhatsNew.Feature, index: Int) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: Space.m + 2) {
-            Text(String(format: "%02d", index + 1))
-                .font(.displayItalic(20))
+    private func row(_ feature: WhatsNew.Feature) -> some View {
+        HStack(alignment: .top, spacing: Space.m + 2) {
+            Image(systemName: feature.symbol)
+                .font(.system(size: 14, weight: .medium))
                 .foregroundStyle(Palette.Signal.accentText)
-                .frame(width: 24, alignment: .leading)
-            VStack(alignment: .leading, spacing: Space.xs) {
+                .frame(width: Metrics.ReleaseNotes.symbolTile, height: Metrics.ReleaseNotes.symbolTile)
+                .background(
+                    RoundedRectangle(cornerRadius: Metrics.Inbox.tileRadius + 1, style: .continuous)
+                        .fill(Palette.Signal.accentWash)
+                )
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: Space.xxs + 1) {
                 Text(feature.title)
                     .textRole(.headline)
                     .foregroundStyle(Palette.Ink.primary)
@@ -77,6 +101,8 @@ struct WhatsNewView: View {
                     .foregroundStyle(Palette.Ink.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
+            .padding(.top, 1)
         }
+        .accessibilityElement(children: .combine)
     }
 }

@@ -4,8 +4,6 @@ struct SineaMenu {
     struct State {
         var firstName: String?
         var totalWords = 0
-        var isPaused = false
-        var shortcut: Shortcut?
         var canCheckForUpdates = true
     }
 
@@ -14,8 +12,6 @@ struct SineaMenu {
         var sendFeedback: (() -> Void)?
         var checkForUpdates: (() -> Void)?
         var exportData: () -> Void = {}
-        var togglePause: () -> Void = {}
-        var openKeyboard: () -> Void = {}
         var quit: () -> Void = {}
     }
 
@@ -36,13 +32,6 @@ struct SineaMenu {
         return [header, .divider("header-divider")] + about + [
             .divider("about-divider"),
             MenuItem(id: "export", title: "Export My Data…", systemImage: "square.and.arrow.up", kind: .action(actions.exportData)),
-            .divider("data-divider"),
-            MenuItem(
-                id: "pause", title: state.isPaused ? "Resume Sinea" : "Pause Sinea", systemImage: state.isPaused ? "play" : "pause",
-                kind: .action(actions.togglePause)),
-            MenuItem(
-                id: "keyboard", title: "Open Keyboard", systemImage: "keyboard", shortcut: state.shortcut?.keyboardShortcut,
-                kind: .action(actions.openKeyboard)),
             .divider("quit-divider"),
             MenuItem(id: "quit", title: "Quit Sinea", shortcut: KeyboardShortcut("q", modifiers: .command), kind: .action(actions.quit)),
         ]

@@ -2,17 +2,25 @@ import CoreGraphics
 
 nonisolated extension Metrics {
     enum ReleaseNotes {
-        static let width: CGFloat = 480
-        static let plateHeight: CGFloat = 150
-        static let listHeight: CGFloat = 380
+        static let width: CGFloat = 500
+        static let plateHeight: CGFloat = 176
+        static let listHeight: CGFloat = 410
+        static let symbolTile: CGFloat = 34
+        static let pillHeight: CGFloat = 22
+        static let margin: CGFloat = 40
     }
 
     enum Inbox {
-        static let width: CGFloat = 372
-        static let listHeight: CGFloat = 460
-        static let plateHeight: CGFloat = 150
-        static let icon: CGFloat = 28
-        static let unreadDot: CGFloat = 6
+        static let width: CGFloat = 420
+        static let listHeight: CGFloat = 480
+        static let emptyHeight: CGFloat = 300
+        static let tile: CGFloat = 32
+        static let tileRadius: CGFloat = 9
+        static let unreadDot: CGFloat = 7
+        static let illustration: CGFloat = 72
+        static let illustrationBadge: CGFloat = 24
+        static let rowInset: CGFloat = 12
+        static let listInset: CGFloat = 8
     }
 
     enum Popover {
