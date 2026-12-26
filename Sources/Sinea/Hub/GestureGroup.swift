@@ -14,21 +14,25 @@ struct GestureGroup: Identifiable {
                         symbol: "arrow.down",
                         keys: shortcut.map { [$0.keys] } ?? [], isTurnedOff: !opensWithSwipe),
                     HubGesture(
-                        title: "Open from the pill", detail: "Swipe up with two fingers on the pill.", demo: .openFromPill,
+                        title: "Open from the pill", detail: "Point at the pill and click, or swipe up on it with two fingers.",
+                        demo: .openFromPill,
                         symbol: "capsule.bottomhalf.filled",
                         isTurnedOff: !showsPill),
                     HubGesture(
-                        title: "Close", detail: "Swipe down with two fingers. Cancels a trace first.", demo: .close, symbol: "xmark",
+                        title: "Close", detail: "Swipe down with two fingers, or click outside. Swiping cancels a trace first.",
+                        demo: .close, symbol: "xmark",
                         keys: [["esc"], ["⌘", "W"]]),
                 ]),
             GestureGroup(
                 title: "Write and send",
                 gestures: [
                     HubGesture(
-                        title: "Trace a word", detail: "Touch the first letter, slide through the rest, lift.", demo: .trace,
+                        title: "Trace a word",
+                        detail: "Tap the first letter, tap it again and keep your finger down, slide through the rest, lift.", demo: .trace,
                         symbol: "scribble"),
                     HubGesture(
-                        title: "Whole sentence", detail: "Keep sliding from word to word without lifting.", demo: .sentence,
+                        title: "Whole sentence", detail: "Start the same way, then slide from word to word without lifting.",
+                        demo: .sentence,
                         symbol: "point.topleft.down.to.point.bottomright.curvepath",
                         note: "French with AZERTY"),
                     HubGesture(
@@ -57,7 +61,8 @@ struct GestureGroup: Identifiable {
                         title: "Redo", detail: EditCommand.redo.instructions, demo: .redo, symbol: "arrow.uturn.forward",
                         keys: [["⇧", "⌘", "Z"]]),
                     HubGesture(
-                        title: "Move the cursor", detail: "Rest two fingers, then move. Hold the click to select.", demo: .moveCursor,
+                        title: "Move the cursor", detail: "Rest two fingers until the keys fade, then glide. Hold the click to select.",
+                        demo: .moveCursor,
                         symbol: "character.cursor.ibeam"),
                     HubGesture(
                         title: "Other readings", detail: "Double-click a word to see what else it could be.", demo: .otherReadings,

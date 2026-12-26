@@ -14,9 +14,16 @@ struct GestureBoard: View {
     private static let cards: [(demo: GestureDemo, time: Double?, label: String)] = GestureDemo.allCases.flatMap { demo in
         let moments: [Double] =
             switch demo {
-            case .sentence: [1.3, 2.6, 3.9]
-            case .trace: [0.7, 1.2, 2.2]
-            case .moveCursor: [0.4, 1.1, 2.0]
+            case .openAnywhere: [0.68, 0.74, 0.82]
+            case .openFromPill: [0.45, 0.66, 0.84, 0.9]
+            case .close: [0.66, 0.72, 0.8, 2.2 + 0.4, 2.2 + 0.7, 2.2 + 0.78]
+            case .trace: [0.18, 0.34, 0.6, 1.3, 2.2]
+            case .sentence: [0.34, 0.6, 2.0, 3.0, 4.2]
+            case .send, .sendAsTraced: [0.5, 0.75, 0.9, 1.05]
+            case .moveCursor: [0.35, 0.62, 1.3, 2.05]
+            case .typeKey: [0.42, 0.52]
+            case .deleteWord: [0.3, 2.6 + 0.31]
+            case .otherReadings: [0.47, 0.68]
             default: [0.45, 0.8, 1.6]
             }
         return [(demo, nil, "\(demo.rawValue) · rest")] + moments.map { (demo, $0, "\(demo.rawValue) · \($0) s") }

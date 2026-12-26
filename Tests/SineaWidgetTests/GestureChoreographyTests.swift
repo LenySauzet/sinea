@@ -138,22 +138,22 @@ struct GestureChoreographyTests {
         #expect((trace.frame(at: visitN - 0.1).keyGlow["n"] ?? 0) == 0)
         #expect((trace.frame(at: visitN + 0.1).keyGlow["n"] ?? 0) == 1)
         #expect((trace.frame(at: visitN + 0.7).keyGlow["n"] ?? 0) == 0)
-        #expect(trace.frame(at: 0.9).trails[0].length > 30)
-        #expect(trace.frame(at: 1.85).trails.isEmpty)
-        #expect(trace.frame(at: 1.5).effect == 0)
-        #expect(trace.frame(at: 2.1).effect > 0.99)
+        #expect(trace.frame(at: 1.2).trails[0].length > 30)
+        #expect(trace.frame(at: 2.35).trails.isEmpty)
+        #expect(trace.frame(at: 2.0).effect == 0)
+        #expect(trace.frame(at: 2.6).effect > 0.99)
     }
 
     @Test func theWholeSentenceRevealsItsWordsInOrder() {
         let sentence = GestureChoreography(demo: .sentence)
-        #expect(sentence.loopDuration == 4.4)
-        for time in stride(from: 0.0, through: 4.3, by: 0.1) {
+        #expect(sentence.loopDuration == 5)
+        for time in stride(from: 0.0, through: 4.9, by: 0.1) {
             let reveals = sentence.frame(at: time).reveals
             #expect(reveals.count == 3)
             #expect(reveals[0] >= reveals[1] && reveals[1] >= reveals[2])
         }
         #expect(sentence.frame(at: 0.3).reveals.allSatisfy { $0 == 0 })
-        #expect(sentence.frame(at: 3.9).reveals.allSatisfy { $0 > 0.99 })
+        #expect(sentence.frame(at: 4.4).reveals.allSatisfy { $0 > 0.99 })
     }
 
     @Test func aTwoFingerTapRipplesTwicePerFinger() {
@@ -169,7 +169,7 @@ struct GestureChoreographyTests {
         for demo in GestureDemo.allCases {
             let rest = GestureChoreography(demo: demo).restingFrame
             #expect(rest.isResting)
-            #expect(rest.effect == (demo.keycaps.isEmpty && demo != .send ? 1 : 0.5))
+            #expect(rest.effect == (demo.keycaps.isEmpty && demo != .send ? 1 : 0.18))
             #expect(!rest.isFiring)
             #expect(rest.ripples.isEmpty)
             #expect(rest.fingers.allSatisfy { $0.opacity == 1 && $0.scale == 1 })
@@ -181,15 +181,78 @@ struct GestureChoreographyTests {
         for demo in [GestureDemo.openAnywhere, .openFromPill] {
             let open = GestureChoreography(demo: demo)
             #expect(open.frame(at: GestureChoreography.fireTime).unfold == 0)
+            #expect(open.frame(at: 0.3).unfold == 0)
             #expect(stride(from: 0.8, through: 1.3, by: 0.01).contains { open.frame(at: $0).unfold > 1 })
             #expect(abs(open.frame(at: 2.2).unfold - 1) < 0.01)
             #expect(open.restingFrame.unfold == 1)
         }
         let close = GestureChoreography(demo: .close)
         #expect(close.frame(at: 0.3).unfold == 1)
-        #expect(abs(close.frame(at: 2.2).unfold) < 0.01)
+        #expect(abs(close.frame(at: 2.0).unfold) < 0.01)
         #expect(close.restingFrame.unfold == 0)
         #expect(GestureChoreography(demo: .send).frame(at: 1.5).unfold == 0)
+    }
+
+    @Test func theTraceTapsTwiceThenHoldsBeforeSliding() {
+        let first = trace.frame(at: GestureChoreography.firstTap + 0.08).fingers[0]
+        let between = trace.frame(at: (GestureChoreography.firstTap + GestureChoreography.secondTap) / 2 + 0.04).fingers[0]
+        let held = trace.frame(at: GestureChoreography.slideStart - 0.02).fingers[0]
+        #expect(first.opacity > 0.9 && first.hold == 0)
+        #expect(between.opacity < 0.4)
+        #expect(held.opacity > 0.99 && held.hold == 1 && held.charge > 0.99)
+        #expect(trace.frame(at: GestureChoreography.firstTap + 0.1).ripples[0].isVisible)
+        #expect(trace.frame(at: GestureChoreography.secondTap + 0.1).ripples[1].isVisible)
+        #expect(trace.frame(at: GestureChoreography.firstTap).caption == "Tap")
+        #expect(trace.frame(at: GestureChoreography.secondTap).caption == "Tap and hold")
+        #expect(trace.frame(at: 1.2).caption == "Slide")
+        #expect(trace.frame(at: 2.1).caption == "Lift")
+        #expect(trace.frame(at: GestureChoreography.slideStart - 0.05).fingers[0].position == trace.frame(at: 0.2).fingers[0].position)
+    }
+
+    @Test func aClickPressesIntoThePadWhileATapOnlyTouchesIt() {
+        let click = GestureChoreography(demo: .deleteWord).frame(at: 2.6 + 0.31)
+        #expect(click.fingers.count == 2)
+        #expect(click.fingers.allSatisfy { $0.press > 0.9 })
+        #expect(click.ripples.allSatisfy { $0.isClick })
+        let tap = GestureChoreography(demo: .deleteWord).frame(at: 0.3)
+        #expect(tap.fingers.count == 3)
+        #expect(tap.fingers.allSatisfy { $0.press == 0 })
+        #expect(!tap.ripples.contains { $0.isClick })
+        #expect(GestureChoreography(demo: .typeKey).frame(at: 0.52).fingers[0].press > 0.9)
+        #expect(Ripple(center: .zero, progress: 0.5, isClick: true).ringRadius < Ripple(center: .zero, progress: 0.5).ringRadius)
+    }
+
+    @Test func thePointerLandsOnThePillThenClicksItOpen() {
+        let pill = GestureChoreography(demo: .openFromPill)
+        let landed = pill.frame(at: GestureChoreography.pillClick).pointer!
+        #expect(distance(landed.position, pill.layout.pillCenter) < 0.5)
+        #expect(distance(pill.frame(at: 0.2).pointer!.position, pill.layout.pillCenter) > 60)
+        #expect(landed.press > 0.9)
+        #expect(pill.frame(at: GestureChoreography.pillClick).pillHover == 1)
+        #expect(pill.frame(at: GestureChoreography.pillClick).unfold == 0)
+    }
+
+    @Test func closingAlsoShowsAClickOutsideTheWidget() {
+        let close = GestureChoreography(demo: .close)
+        #expect(close.loopDuration == 4.4)
+        #expect(close.frame(at: 1).pointer == nil)
+        let click = close.frame(at: 2.2 + GestureChoreography.outsideClick)
+        #expect(!close.layout.panel.contains(click.pointer!.position))
+        #expect(click.unfold == 1)
+        #expect(abs(close.frame(at: 2.2 + 1.8).unfold) < 0.01)
+        #expect(close.resetOpacity(at: 2.2) == 0)
+    }
+
+    @Test func theCursorWaitsForARestingHoldBeforeGliding() {
+        let cursor = GestureChoreography(demo: .moveCursor)
+        let resting = cursor.frame(at: 0.35)
+        #expect(resting.fingers.allSatisfy { $0.charge > 0.2 && $0.charge < 0.8 })
+        #expect(resting.cursorMode == 0)
+        #expect(resting.caret == 0)
+        #expect(cursor.frame(at: GestureChoreography.cursorEngage + 0.2).cursorMode > 0.99)
+        #expect(cursor.frame(at: 1.3).caret > 0.2 && cursor.frame(at: 1.3).caret < 0.9)
+        #expect(cursor.frame(at: 2.4).cursorMode == 0)
+        #expect(cursor.frame(at: 2.4).caret == 1)
     }
 
     @Test func thePhaseCountsTwentyFourStepsPerLoop() {

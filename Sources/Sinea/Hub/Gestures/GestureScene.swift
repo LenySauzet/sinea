@@ -24,6 +24,13 @@ struct GestureScene: View {
                 .opacity(demo.opensKeyboard ? reset : 1)
                 .frame(width: panel.width, height: panel.height)
                 .offset(x: panel.minX, y: panel.minY)
+            Text(frame.caption)
+                .textRole(.captionStrong)
+                .foregroundStyle(Palette.Ink.onWellSecondary)
+                .fixedSize()
+                .opacity(frame.captionOpacity)
+                .offset(y: 3 * (1 - frame.captionOpacity))
+                .position(choreography.layout.captionCenter)
             Canvas { context, _ in
                 GestureCanvas.drawScreen(frame, in: &context)
             }

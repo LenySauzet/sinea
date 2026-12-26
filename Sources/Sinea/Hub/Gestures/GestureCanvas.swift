@@ -5,6 +5,7 @@ nonisolated enum GestureCanvas {
     static let fingerRim = Color(hex: 0xE6E2FF)
     static let rippleRing = Color(hex: 0xB3A2FF)
     static let accent = Color(hex: 0x7357F6)
+    static let fingerPressed = Color(hex: 0x4A3F86)
 
     static func drawTouches(_ frame: GestureFrame, of choreography: GestureChoreography, in context: inout GraphicsContext) {
         let layout = choreography.layout
@@ -38,23 +39,28 @@ nonisolated enum GestureCanvas {
         for trail in frame.screenTrails {
             trail.draw(in: context)
         }
+        for ripple in frame.screenRipples where ripple.isVisible {
+            drawRipple(ripple, in: &context)
+        }
         if let pointer = frame.pointer {
-            drawPointer(at: pointer, opacity: 1 - Easing.segment(frame.effect, 0.1, 0.5), in: &context)
+            drawPointer(pointer, in: &context)
         }
     }
 
-    static func drawPointer(at tip: CGPoint, opacity: Double, in context: inout GraphicsContext) {
-        guard opacity > 0.01 else { return }
+    static func drawPointer(_ pointer: Pointer, in context: inout GraphicsContext) {
+        guard pointer.opacity > 0.01 else { return }
+        let tip = pointer.position
+        let scale = 1 - 0.14 * pointer.press
         let outline: [CGPoint] = [
             CGPoint(x: 0, y: 0), CGPoint(x: 0, y: 15), CGPoint(x: 3.6, y: 11.6), CGPoint(x: 6.2, y: 17.2), CGPoint(x: 8.6, y: 16.2),
             CGPoint(x: 6.1, y: 10.7), CGPoint(x: 10.8, y: 10.7),
         ]
         var arrow = Path()
-        arrow.addLines(outline.map { CGPoint(x: tip.x + $0.x, y: tip.y + $0.y) })
+        arrow.addLines(outline.map { CGPoint(x: tip.x + $0.x * scale, y: tip.y + $0.y * scale) })
         arrow.closeSubpath()
         context.drawLayer { layer in
-            layer.opacity = opacity
-            layer.addFilter(.shadow(color: .black.opacity(0.5), radius: 2, y: 1))
+            layer.opacity = pointer.opacity
+            layer.addFilter(.shadow(color: .black.opacity(0.5), radius: 2 - pointer.press, y: 1 - 0.6 * pointer.press))
             layer.fill(arrow, with: .color(.black))
             layer.stroke(arrow, with: .color(.white), style: StrokeStyle(lineWidth: 1.1, lineJoin: .round))
         }
@@ -154,16 +160,19 @@ nonisolated enum GestureCanvas {
     }
 
     static func drawFinger(_ finger: Finger, in context: inout GraphicsContext) {
-        let radius = Finger.diameter / 2 * finger.scale
+        let radius = Finger.diameter / 2 * finger.scale * (1 - 0.12 * finger.press)
         let p = finger.position
         let rect = CGRect(x: p.x - radius, y: p.y - radius, width: radius * 2, height: radius * 2)
-        if finger.halo > 0 {
-            let halo = radius + 10 * finger.halo
+        if finger.press > 0 {
+            let well = radius + 9
             context.fill(
-                Path(ellipseIn: CGRect(x: p.x - halo, y: p.y - halo, width: halo * 2, height: halo * 2)),
+                Path(ellipseIn: CGRect(x: p.x - well, y: p.y - well, width: well * 2, height: well * 2)),
                 with: .radialGradient(
-                    Gradient(colors: [accent.opacity(0.55 * finger.halo * finger.opacity), accent.opacity(0)]), center: p,
-                    startRadius: radius * 0.6, endRadius: halo))
+                    Gradient(colors: [.black.opacity(0.55 * finger.press * finger.opacity), .black.opacity(0)]), center: p,
+                    startRadius: radius * 0.7, endRadius: well))
+        }
+        if finger.hold > 0 {
+            drawHold(finger, radius: radius, in: &context)
         }
         var light = context
         light.blendMode = .plusLighter
@@ -172,11 +181,12 @@ nonisolated enum GestureCanvas {
             Path(ellipseIn: CGRect(x: p.x - bloom, y: p.y - bloom, width: bloom * 2, height: bloom * 2)),
             with: .radialGradient(
                 Gradient(colors: [
-                    Palette.trailMiddle.opacity((0.22 + 0.4 * finger.glow) * finger.opacity), Palette.trailStart.opacity(0),
+                    Palette.trailMiddle.opacity((0.22 + 0.4 * finger.glow) * (1 - 0.7 * finger.press) * finger.opacity),
+                    Palette.trailStart.opacity(0),
                 ]), center: p, startRadius: radius * 0.7, endRadius: bloom))
         context.drawLayer { layer in
             layer.opacity = finger.opacity
-            layer.addFilter(.shadow(color: Color(hex: 0x0A0820).opacity(0.6), radius: 5, y: 2.5))
+            layer.addFilter(.shadow(color: Color(hex: 0x0A0820).opacity(0.6), radius: 5 - 3.5 * finger.press, y: 2.5 - 2 * finger.press))
             layer.fill(
                 Path(ellipseIn: rect),
                 with: .radialGradient(
@@ -184,12 +194,32 @@ nonisolated enum GestureCanvas {
                         .init(color: fingerTop, location: 0), .init(color: Color(hex: 0xF6F4FF), location: 0.55),
                         .init(color: fingerRim, location: 1),
                     ]), center: CGPoint(x: p.x - radius * 0.25, y: p.y - radius * 0.3), startRadius: 0, endRadius: radius * 1.3))
+            layer.fill(Path(ellipseIn: rect), with: .color(fingerPressed.opacity(0.32 * finger.press)))
         }
         context.stroke(
             Path(ellipseIn: rect.insetBy(dx: 0.5, dy: 0.5)),
             with: .linearGradient(
                 Gradient(colors: [.white.opacity(0.9 * finger.opacity), fingerRim.opacity(0.4 * finger.opacity)]),
                 startPoint: CGPoint(x: p.x, y: rect.minY), endPoint: CGPoint(x: p.x, y: rect.maxY)), lineWidth: 1)
+    }
+
+    static func drawHold(_ finger: Finger, radius: CGFloat, in context: inout GraphicsContext) {
+        let p = finger.position
+        let strength = finger.hold * finger.opacity
+        let halo = radius + 12
+        context.fill(
+            Path(ellipseIn: CGRect(x: p.x - halo, y: p.y - halo, width: halo * 2, height: halo * 2)),
+            with: .radialGradient(
+                Gradient(colors: [accent.opacity(0.5 * strength * finger.charge), accent.opacity(0)]), center: p,
+                startRadius: radius * 0.6, endRadius: halo))
+        let ring = radius + 5
+        context.stroke(
+            Path(ellipseIn: CGRect(x: p.x - ring, y: p.y - ring, width: ring * 2, height: ring * 2)),
+            with: .color(.white.opacity(0.12 * strength)), lineWidth: 1.5)
+        var arc = Path()
+        arc.addArc(
+            center: p, radius: ring, startAngle: .degrees(-90), endAngle: .degrees(-90 + 360 * finger.charge), clockwise: false)
+        context.stroke(arc, with: .color(rippleRing.opacity(0.95 * strength)), style: StrokeStyle(lineWidth: 2, lineCap: .round))
     }
 
     static func drawArrowhead(from start: CGPoint, to end: CGPoint, in context: inout GraphicsContext) {

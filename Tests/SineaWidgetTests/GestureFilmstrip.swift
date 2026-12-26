@@ -10,7 +10,7 @@ struct GestureFilmstrip: View {
     let times: [Double]
 
     static func times(for demo: GestureDemo) -> [Double] {
-        demo == .sentence ? [0.1, 0.6, 1.2, 1.8, 2.4, 3.0, 3.35, 3.9] : [0.08, 0.26, 0.45, 0.6, 0.75, 0.95, 1.25, 1.6, 2.3]
+        (0..<14).map { 0.08 + Double($0) * (demo.loopDuration - 0.3) / 13 }
     }
 
     var size: CGSize {

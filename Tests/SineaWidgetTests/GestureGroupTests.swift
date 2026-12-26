@@ -17,6 +17,8 @@ struct GestureGroupTests {
         #expect(open[0].isTurnedOff && open[1].isTurnedOff && !open[2].isTurnedOff)
         #expect(open[0].keys.isEmpty)
         #expect(open[0].spokenDescription == "Open anywhere. Swipe down with three fingers, in any app. Turned off in Settings.")
-        #expect(open[2].spokenDescription == "Close. Swipe down with two fingers. Cancels a trace first. Keys: esc, or Command W.")
+        #expect(
+            open[2].spokenDescription
+                == "Close. Swipe down with two fingers, or click outside. Swiping cancels a trace first. Keys: esc, or Command W.")
     }
 }
