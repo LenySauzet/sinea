@@ -27,7 +27,7 @@ struct HubMenuRow: View {
                     Image(systemName: "checkmark")
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(Palette.Signal.accentText)
-                        .transition(.scale(scale: 0.6).combined(with: .opacity))
+                        .transition(.opacity)
                 }
                 if let shortcut = item.shortcut {
                     Text(shortcut.glyphs)

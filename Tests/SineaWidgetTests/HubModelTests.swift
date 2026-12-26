@@ -55,6 +55,13 @@ struct HubModelTests {
         #expect(model.section == .gestures && !model.showsSettings)
     }
 
+    @Test func startingAnAddOpensItsSectionAndLeavesTheRequestForIt() {
+        let model = HubModel(defaults: MemoryDefaults())
+        model.showSettings()
+        model.startAdding(in: .snippets)
+        #expect(model.section == .snippets && model.pendingAdd == .snippets && !model.showsSettings)
+    }
+
     @Test func oneTitlebarPopoverAtATimeClosedBySettingsAndNavigation() {
         let model = HubModel(defaults: MemoryDefaults())
         #expect(model.titlebarPopover == nil)

@@ -21,15 +21,12 @@ struct InsightsSection: View {
             PageHeader("Insights") {
                 if summary.hasHistory { rangeMenu }
             }
-            .pageEntrance(0)
             if summary.hasHistory {
                 if let milestone = activity.log.milestones.first {
                     Banner(plate: .insights, headline: milestone.headline, message: milestone.message)
-                        .pageEntrance(1)
                 }
                 figures(summary)
                     .zIndex(1)
-                    .pageEntrance(2)
             } else {
                 Banner(
                     plate: .insights, headline: "Your progress *starts here.*",
@@ -37,19 +34,17 @@ struct InsightsSection: View {
                         "Write a few sentences. After about \(InsightsSummary.minimumTracedWords) traced words you’ll see how often Sinea gets them right on the first try.",
                     action: Banner.Action(title: "Open Keyboard", perform: openKeyboard)
                 )
-                .pageEntrance(1)
             }
-            activityCard.pageEntrance(3)
+            activityCard
             let milestones = activity.log.milestones
             if !milestones.isEmpty {
-                MilestoneList(milestones: milestones, today: currentDay).pageEntrance(3)
+                MilestoneList(milestones: milestones, today: currentDay)
             }
             if !summary.hasHistory {
                 HStack(spacing: Space.s) {
                     Text("New to tracing?").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
                     Button("See Gestures", action: seeGestures).buttonStyle(.pill(.ghost, size: .small))
                 }
-                .pageEntrance(3)
             }
         }
         .task(id: summary.figures.map(\.value)) { await settle(summary.figures) }
@@ -128,7 +123,7 @@ struct InsightsSection: View {
             return
         }
         let changes = figures.contains { figure in model.seenFigure(figure.name).map { $0 != figure.value } ?? false }
-        if changes && !reduceMotion { try? await Task.sleep(for: .seconds(Motion.pageStagger * 4 + 0.2)) }
+        if changes && !reduceMotion { try? await Task.sleep(for: .seconds(Motion.figureSettleDelay)) }
         withAnimation(Motion.adaptive(Motion.count, reduceMotion: reduceMotion)) { hasSettled = true }
         model.noteSeen(seen(figures))
     }

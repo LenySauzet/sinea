@@ -20,7 +20,7 @@ struct MilestoneList: View {
                 Spacer()
                 if milestones.count > Self.visibleCount {
                     Button(showsAll ? "Show Fewer" : "Show All \(milestones.count)") {
-                        withAnimation(Motion.adaptive(Motion.insert, reduceMotion: reduceMotion)) { showsAll.toggle() }
+                        withAnimation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion)) { showsAll.toggle() }
                     }
                     .buttonStyle(.pill(.quiet, size: .small))
                 }

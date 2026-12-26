@@ -16,6 +16,7 @@ struct SlidingSegment<Value: Hashable>: View {
                 segment(option)
             }
         }
+        .animation(Motion.adaptive(Motion.segment, reduceMotion: reduceMotion), value: selection)
         .padding(3)
         .background(Capsule(style: .continuous).fill(colorScheme == .dark ? .white.opacity(0.04) : .black.opacity(0.05)))
         .overlay(Capsule(style: .continuous).strokeBorder(Palette.Line.hairline, lineWidth: 0.5))
@@ -26,7 +27,7 @@ struct SlidingSegment<Value: Hashable>: View {
     private func segment(_ option: Value) -> some View {
         let isSelected = option == selection
         return Button {
-            withAnimation(Motion.adaptive(Motion.segment, reduceMotion: reduceMotion)) { selection = option }
+            selection = option
         } label: {
             HStack(spacing: 6) {
                 Text(title(option))
@@ -36,7 +37,7 @@ struct SlidingSegment<Value: Hashable>: View {
                     Text(count(option), format: .number.locale(DisplayFormat.numbers))
                         .font(.system(size: 11.5, weight: .medium))
                         .foregroundStyle(isSelected ? Palette.Signal.accentText : Palette.Ink.tertiary)
-                        .slidingNumber(Double(count(option)))
+                        .monospacedDigit()
                 }
             }
             .padding(.horizontal, 12)

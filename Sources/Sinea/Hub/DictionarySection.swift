@@ -9,10 +9,9 @@ struct DictionarySection: View {
     @State private var order = WordOrder.name
     @State private var query = ""
     @State private var selection = Set<String>()
-    @State private var newWord: String?
+    @State private var draft: WordDraft?
     @State private var confirmation: DestructiveConfirmation?
     @State private var showsMore = false
-    @FocusState private var isAddingFocused: Bool
     @FocusState private var isSearchFocused: Bool
     @FocusState private var isListFocused: Bool
     @Environment(ToastHost.self) private var toasts: ToastHost?
@@ -43,13 +42,11 @@ struct DictionarySection: View {
                 }
                 .buttonStyle(.pill(.primary))
             }
-            .pageEntrance(0)
             Banner(
                 plate: .dictionary, headline: "Teach Sinea *your words.*",
                 message: "Add a word once, then trace it like any other. Sinea also learns the words you write often.",
                 chips: ["Figma", "Kubernetes", "Montréal", "SwiftUI"]
             )
-            .pageEntrance(1)
             HStack(spacing: Space.m) {
                 SlidingSegment(
                     label: "Words", selection: $tab, options: [.yours, .learned], title: { $0 == .yours ? "Your Words" : "Learned" },
@@ -57,15 +54,19 @@ struct DictionarySection: View {
                 Spacer()
                 SearchField(prompt: "Search \(DisplayFormat.words(all.count))", text: $query, isFocused: $isSearchFocused)
             }
-            .pageEntrance(2)
             listCard(shown, hasWords: !all.isEmpty)
-                .pageEntrance(3)
         }
         .hubShortcut("f") { isSearchFocused = true }
+        .hubShortcut("n", action: startAdding)
         .destructiveConfirmation($confirmation)
         .onChange(of: tab) {
             selection = []
-            if tab == .learned { newWord = nil }
+            if tab == .learned { draft = nil }
+        }
+        .onChange(of: model.pendingAdd, initial: true) {
+            guard model.pendingAdd == .dictionary else { return }
+            model.pendingAdd = nil
+            startAdding()
         }
     }
 
@@ -92,47 +93,57 @@ struct DictionarySection: View {
     }
 
     private func listCard(_ entries: [DictionaryEntry], hasWords: Bool) -> some View {
-        VStack(spacing: 0) {
-            HStack(spacing: 0) {
-                ColumnHeader(title: "Word", isActive: effectiveOrder == .name) { order = .name }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                ColumnHeader(title: "Uses", isActive: effectiveOrder == .uses) { order = .uses }
-                    .frame(width: WordRow.usesWidth, alignment: .trailing)
-                if tab == .yours {
-                    ColumnHeader(title: "Added", isActive: effectiveOrder == .added) { order = .added }
-                        .frame(width: WordRow.addedWidth, alignment: .trailing)
+        CrossfadeStack(key: tab) {
+            VStack(spacing: 0) {
+                HStack(spacing: 0) {
+                    ColumnHeader(title: "Word", isActive: effectiveOrder == .name) { order = .name }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    ColumnHeader(title: "Uses", isActive: effectiveOrder == .uses) { order = .uses }
+                        .frame(width: WordRow.usesWidth, alignment: .trailing)
+                    if tab == .yours {
+                        ColumnHeader(title: "Added", isActive: effectiveOrder == .added) { order = .added }
+                            .frame(width: WordRow.addedWidth, alignment: .trailing)
+                    }
                 }
-            }
-            .padding(.horizontal, 20)
-            .padding(.vertical, 10)
-            LazyVStack(spacing: 2) {
-                if newWord != nil {
-                    addRow
-                        .padding(.bottom, 4)
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                }
-                if entries.isEmpty && newWord == nil {
-                    emptyState(hasWords: hasWords)
-                }
-                ForEach(entries) { entry in
-                    row(entry, in: entries)
-                }
-            }
-            .animation(Motion.adaptive(Motion.resort, reduceMotion: reduceMotion), value: entries)
-            .animation(Motion.adaptive(Motion.insert, reduceMotion: reduceMotion), value: newWord == nil)
-            .padding(.horizontal, 6)
-            .padding(.bottom, 6)
-            .focusable()
-            .focused($isListFocused)
-            .focusEffectDisabled()
-            .onMoveCommand { move($0, in: entries) }
-            .onDeleteCommand { removeSelection() }
-            .onCopyCommand {
-                selection.isEmpty ? [] : [NSItemProvider(object: selectedWords(in: entries).joined(separator: "\n") as NSString)]
+                .padding(.horizontal, 20)
+                .padding(.vertical, 10)
+                rows(entries, hasWords: hasWords)
             }
         }
-        .ribbonFlourish(!hasWords && newWord == nil)
+        .ribbonFlourish(!hasWords && draft == nil)
         .cardSurface()
+    }
+
+    private func rows(_ entries: [DictionaryEntry], hasWords: Bool) -> some View {
+        LazyVStack(spacing: 2) {
+            if draft?.original == nil, draft != nil {
+                editor.transition(.row(reduceMotion: reduceMotion))
+            }
+            if entries.isEmpty && draft == nil {
+                emptyState(hasWords: hasWords)
+            }
+            ForEach(entries) { entry in
+                Group {
+                    if draft?.original == entry.word {
+                        editor
+                    } else {
+                        row(entry, in: entries)
+                    }
+                }
+                .transition(.row(reduceMotion: reduceMotion))
+            }
+        }
+        .animation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion), value: entries)
+        .padding(.horizontal, 6)
+        .padding(.bottom, 6)
+        .focusable()
+        .focused($isListFocused)
+        .focusEffectDisabled()
+        .onMoveCommand { move($0, in: entries) }
+        .onDeleteCommand { removeSelection() }
+        .onCopyCommand {
+            selection.isEmpty ? [] : [NSItemProvider(object: selectedWords(in: entries).joined(separator: "\n") as NSString)]
+        }
     }
 
     private func row(_ entry: DictionaryEntry, in entries: [DictionaryEntry]) -> some View {
@@ -142,37 +153,16 @@ struct DictionarySection: View {
             isSelected: isSelected, isFocused: isListFocused && isSelected && selection.count == 1,
             copy: { copy(entry.word) }, action: { remove([entry.word]) }
         )
-        .onTapGesture { select(entry.word) }
+        .onTapGesture(count: 2) { if tab == .yours { startEditing(entry.word) } }
+        .simultaneousGesture(TapGesture().onEnded { select(entry.word) })
         .contextMenu { menu(for: entry.word) }
     }
 
-    private var addRow: some View {
-        let binding = Binding(get: { newWord ?? "" }, set: { newWord = $0 })
-        let problem = DictionaryList.problem(adding: binding.wrappedValue, to: settings.customWords)
-        let shape = RoundedRectangle(cornerRadius: Radius.row, style: .continuous)
-        return HStack(spacing: Space.s) {
-            TextField("New word", text: binding, prompt: Text("New word").foregroundStyle(Palette.Ink.tertiary))
-                .textFieldStyle(.plain)
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(Palette.Ink.primary)
-                .focused($isAddingFocused)
-                .onSubmit { commitNewWord(binding.wrappedValue, problem: problem) }
-                .onExitCommand { newWord = nil }
-            if let problem {
-                Label(problem, systemImage: Symbol.missing)
-                    .textRole(.caption)
-                    .foregroundStyle(Palette.Signal.warning)
-            } else {
-                Text("Return to add · Esc to cancel")
-                    .textRole(.caption)
-                    .foregroundStyle(Palette.Ink.tertiary)
-            }
+    @ViewBuilder
+    private var editor: some View {
+        if let binding = Binding($draft) {
+            WordEditor(draft: binding, words: settings.customWords, save: saveDraft, cancel: cancelEditing)
         }
-        .padding(.horizontal, 14)
-        .frame(height: 40)
-        .background(shape.fill(Palette.Surface.card))
-        .overlay(shape.strokeBorder(Palette.Signal.accent, lineWidth: 1.5))
-        .focusRing(isAddingFocused, in: shape)
     }
 
     @ViewBuilder
@@ -204,7 +194,9 @@ struct DictionarySection: View {
     @ViewBuilder
     private func menu(for word: String) -> some View {
         Button("Copy") { copy(word) }
-        if tab == .learned {
+        if tab == .yours {
+            Button("Edit…") { startEditing(word) }
+        } else {
             Button("Move to Your Words") { settings.addCustomWord(word) }
         }
         Divider()
@@ -245,18 +237,28 @@ struct DictionarySection: View {
     private func startAdding() {
         tab = .yours
         query = ""
-        newWord = ""
-        isAddingFocused = true
+        withAnimation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion)) { draft = WordDraft() }
     }
 
-    private func commitNewWord(_ text: String, problem: String?) {
-        let word = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard problem == nil, !word.isEmpty else { return }
-        settings.addCustomWord(word)
-        newWord = nil
+    private func startEditing(_ word: String) {
         selection = [word]
-        toasts?.show(
-            Toast("Added “\(word)”", action: Toast.Action(title: "Undo") { [settings] in settings.removeCustomWord(word) }))
+        withAnimation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion)) { draft = WordDraft(editing: word) }
+    }
+
+    private func cancelEditing() {
+        withAnimation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion)) { draft = nil }
+    }
+
+    private func saveDraft() {
+        guard let draft else { return }
+        withAnimation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion)) {
+            guard let word = draft.save(into: settings) else { return }
+            self.draft = nil
+            selection = [word]
+            guard draft.original == nil else { return }
+            toasts?.show(
+                Toast("Added “\(word)”", action: Toast.Action(title: "Undo") { [settings] in settings.removeCustomWord(word) }))
+        }
     }
 
     private func removeSelection() {

@@ -24,6 +24,23 @@ struct ShellRehearsal {
         }
     }
 
+    @Test(arguments: [false, true]) func listsAdding(dark: Bool) async {
+        for (section, populated) in [(HubSection.dictionary, false), (.dictionary, true), (.snippets, false), (.snippets, true)] {
+            let fixture = ShellFixture()
+            if populated { fixture.populateHub() }
+            fixture.settings.appearance = dark ? .dark : .light
+            fixture.hub.section = section
+            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            window.setContentSize(Metrics.Hub.idealSize)
+            Task {
+                try? await Task.sleep(for: .milliseconds(400))
+                fixture.hub.startAdding(in: section)
+            }
+            await ShellStage.film(
+                window, "hub-\(section.rawValue)-adding-\(populated ? "populated" : "empty")", dark: dark, settle: .milliseconds(1200))
+        }
+    }
+
     @Test(arguments: [false, true]) func hubWide(dark: Bool) async {
         let fixture = ShellFixture()
         fixture.populateHub()
@@ -717,6 +734,60 @@ struct ShellRehearsal {
                 capture(window, "onboarding-transition-\(name)-\(moment)ms")
             }
             try? await Task.sleep(for: .milliseconds(900))
+        }
+        window.orderOut(nil)
+    }
+
+    @Test func listCrossfade() async {
+        _ = NSApplication.shared
+        let model = HubModel(defaults: MemoryDefaults())
+        model.section = .dictionary
+        let view = NSHostingView(rootView: CrossfadeBoard(model: model))
+        let window = NSWindow(
+            contentRect: NSRect(origin: .zero, size: CrossfadeBoard.size), styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = view
+        window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
+        window.orderFrontRegardless()
+        try? await Task.sleep(for: .milliseconds(500))
+        for (name, section) in [("grow", HubSection.snippets), ("shrink", .dictionary)] {
+            model.section = section
+            var elapsed = 0
+            for moment in [30, 90, 160, 400] {
+                try? await Task.sleep(for: .milliseconds(moment - elapsed))
+                elapsed = moment
+                let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+                view.cacheDisplay(in: view.bounds, to: rep)
+                ShellStage.write(rep, "list-crossfade-\(name)-\(moment)ms")
+            }
+            try? await Task.sleep(for: .milliseconds(400))
+        }
+        window.orderOut(nil)
+    }
+
+    @Test func listRows() async {
+        ShellStage.registerFonts()
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        fixture.hub.section = .snippets
+        let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+        window.setContentSize(Metrics.Hub.idealSize)
+        window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
+        window.orderFrontRegardless()
+        try? await Task.sleep(for: .milliseconds(900))
+        let added = Snippet(trigger: "asap", expansion: "As soon as possible")
+        let changes: [(String, () -> Void)] = [
+            ("insert", { fixture.settings.addSnippet(trigger: added.trigger, expansion: added.expansion) }),
+            ("delete", { fixture.settings.removeSnippet(added) }),
+        ]
+        for (name, change) in changes {
+            change()
+            var elapsed = 0
+            for moment in [40, 110, 200] {
+                try? await Task.sleep(for: .milliseconds(moment - elapsed))
+                elapsed = moment
+                capture(window, "list-row-\(name)-\(moment)ms")
+            }
+            try? await Task.sleep(for: .milliseconds(600))
         }
         window.orderOut(nil)
     }
