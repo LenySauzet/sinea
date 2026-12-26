@@ -61,4 +61,17 @@ struct PhraseRecordingTests {
         #expect(recording.judge(["je"], attempt: recording.attempt) == nil)
         #expect(!recording.prompt.isTraced)
     }
+
+    @Test func queuesTheSentencesNotRecordedYetFirst() {
+        let sentences = ["un", "deux", "trois"]
+        #expect(PhraseRecording.queue(for: sentences, recorded: ["deux"], lastPracticed: "un") == [0, 2])
+    }
+
+    @Test func onceEverySentenceIsRecordedResumesAfterTheLastOnePractised() {
+        let sentences = ["un", "deux", "trois"]
+        let all = Set(sentences)
+        #expect(PhraseRecording.queue(for: sentences, recorded: all, lastPracticed: "un") == [1, 2])
+        #expect(PhraseRecording.queue(for: sentences, recorded: all, lastPracticed: "trois") == [0, 1, 2])
+        #expect(PhraseRecording.queue(for: sentences, recorded: all, lastPracticed: nil) == [0, 1, 2])
+    }
 }

@@ -15,6 +15,13 @@ public struct PhraseRecording: Sendable {
         self.queue = queue
     }
 
+    public static func queue(for sentences: [String], recorded: Set<String>, lastPracticed: String?) -> [Int] {
+        let missing = sentences.indices.filter { !recorded.contains(sentences[$0]) }
+        guard missing.isEmpty else { return missing }
+        let next = lastPracticed.flatMap { sentences.firstIndex(of: $0) }.map { $0 + 1 } ?? 0
+        return Array((next < sentences.count ? next : 0)..<sentences.count)
+    }
+
     public var sentence: String? {
         position < queue.count ? sentences[queue[position]] : nil
     }

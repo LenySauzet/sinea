@@ -140,6 +140,7 @@ struct DictionarySection: View {
         .padding(.bottom, 6)
         .focusable()
         .focused($isListFocused)
+        .onChange(of: isListFocused) { if !isListFocused { selection = [] } }
         .focusEffectDisabled()
         .onMoveCommand { move($0, in: entries) }
         .onDeleteCommand { removeSelection() }
@@ -166,7 +167,7 @@ struct DictionarySection: View {
             let binding = Binding {
                 draft ?? current
             } set: {
-                draft = $0
+                if draft != nil { draft = $0 }
             }
             WordEditor(draft: binding, words: settings.customWords, save: saveDraft, cancel: cancelEditing)
         }
@@ -262,6 +263,7 @@ struct DictionarySection: View {
             guard let word = draft.save(into: settings) else { return }
             self.draft = nil
             selection = [word]
+            isListFocused = true
             guard draft.original == nil else { return }
             toasts?.show(
                 Toast("Added “\(word)”", action: Toast.Action(title: "Undo") { [settings] in settings.removeCustomWord(word) }))

@@ -33,7 +33,7 @@ final class HubWindow: NSObject, NSWindowDelegate {
 
     func makeWindow() -> NSWindow {
         let hands = PointingHands()
-        let hosting = NSHostingController(rootView: makeView().environment(\.pointingHands, hands))
+        let hosting = NSHostingController(rootView: makeView().modifier(TooltipBounds()).environment(\.pointingHands, hands))
         hosting.sceneBridgingOptions = [.title]
         hosting.view.setFrameSize(Metrics.Hub.idealSize)
         let window = PointerWindow(contentViewController: hosting)

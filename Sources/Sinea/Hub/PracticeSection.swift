@@ -9,11 +9,11 @@ struct PracticeSection: View {
     let permissions: PermissionCenter
     let practice: PracticeStore
     let actions: HubActions
-    @State private var progress: PracticeProgress?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let isPracticing = actions.isPracticing()
+        let progress = model.practiceProgress
         HubPage(width: .centered) {
             PageHeader("Practice", subtitle: "Learn to trace whole sentences in a single stroke.")
             Banner(
@@ -21,7 +21,7 @@ struct PracticeSection: View {
                 message: "Trace each sentence without lifting your finger. Sinea shows the words it read, so you know what to work on.",
                 chips: ["Feedback after every sentence", "Pick up where you left off"]
             )
-            sessionCard(isPracticing: isPracticing)
+            sessionCard(isPracticing: isPracticing, progress: progress)
             if practice.log.isEmpty {
                 EmptyHero(
                     title: "No sentences yet",
@@ -37,19 +37,20 @@ struct PracticeSection: View {
         .task(id: isPracticing) {
             let loaded = await actions.loadPractice()
             var transaction = Transaction()
-            transaction.disablesAnimations = progress == nil
-            withTransaction(transaction) { progress = loaded }
+            transaction.disablesAnimations = model.practiceProgress == nil
+            withTransaction(transaction) { model.practiceProgress = loaded }
         }
     }
 
-    private func sessionCard(isPracticing: Bool) -> some View {
+    private func sessionCard(isPracticing: Bool, progress: PracticeProgress?) -> some View {
         VStack(alignment: .leading, spacing: Space.l) {
             HStack(alignment: .center, spacing: Space.l) {
-                sessionContent(isPracticing: isPracticing)
+                sessionContent(isPracticing: isPracticing, progress: progress)
             }
-            if let progress, progress.total > 0 {
+            if (progress?.total ?? 1) > 0 {
                 Rectangle().fill(Palette.Line.hairline).frame(height: 0.5)
-                corpusProgress(progress)
+                corpusProgress(progress ?? .placeholder)
+                    .redacted(reason: progress == nil ? .placeholder : [])
             }
         }
         .padding(20)
@@ -76,7 +77,7 @@ struct PracticeSection: View {
     }
 
     @ViewBuilder
-    private func sessionContent(isPracticing: Bool) -> some View {
+    private func sessionContent(isPracticing: Bool, progress: PracticeProgress?) -> some View {
         if isPracticing {
             cardText(
                 "Practice is open in the keyboard",

@@ -10,6 +10,8 @@ struct RichTooltip: ViewModifier {
     @Environment(\.pinnedInteraction) private var pinned
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isScrolling) private var isScrolling
+    @Environment(\.tooltipBounds) private var bounds
+    @State private var bubble = CGRect.null
 
     func body(content: Content) -> some View {
         let shown = isEnabled && (pinned?.isHovered ?? isShown)
@@ -26,6 +28,12 @@ struct RichTooltip: ViewModifier {
                         .fixedSize()
                         .frame(width: beside ? 0 : nil, alignment: .leading)
                         .offset(x: beside ? 8 : 0, y: above ? -lift : lift)
+                        .onGeometryChange(for: CGRect.self) {
+                            $0.frame(in: .global)
+                        } action: {
+                            bubble = $0
+                        }
+                        .offset(x: fit(bubble))
                         .transition(
                             reduceMotion
                                 ? .opacity : .opacity.combined(with: drift(beside: beside, above: above)).animation(Motion.tooltipIn)
@@ -36,6 +44,13 @@ struct RichTooltip: ViewModifier {
             }
             .zIndex(shown ? 1 : 0)
             .accessibilityHint(isEnabled ? text : "")
+    }
+
+    private func fit(_ frame: CGRect) -> CGFloat {
+        guard !bounds.isInfinite, !frame.isNull else { return 0 }
+        let inset = bounds.insetBy(dx: Metrics.tooltipMargin, dy: 0)
+        if frame.maxX > inset.maxX { return max(inset.maxX - frame.maxX, inset.minX - frame.minX) }
+        return frame.minX < inset.minX ? inset.minX - frame.minX : 0
     }
 
     private func drift(beside: Bool, above: Bool) -> AnyTransition {

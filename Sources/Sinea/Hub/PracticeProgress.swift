@@ -6,6 +6,8 @@ nonisolated struct PracticeProgress: Equatable, Sendable {
     static let readingSeconds = 6.0
     static let minimumMeasuredSentences = 5
 
+    static let placeholder = PracticeProgress(total: 1, records: [])
+
     let total: Int
     let done: Int
     let recordings: Int

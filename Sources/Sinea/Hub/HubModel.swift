@@ -23,6 +23,7 @@ final class HubModel {
     var gestureDemo = GestureDemo.openAnywhere
     var pendingAdd: HubSection?
     var historyQuery = ""
+    var practiceProgress: PracticeProgress?
     var showsWhatsNew = false
 
     var isSidebarCollapsed: Bool {

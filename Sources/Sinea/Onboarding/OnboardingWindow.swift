@@ -42,7 +42,7 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
 
     func makeWindow() -> NSWindow {
         let hands = PointingHands()
-        let hosting = NSHostingController(rootView: makeView().environment(\.pointingHands, hands))
+        let hosting = NSHostingController(rootView: makeView().modifier(TooltipBounds()).environment(\.pointingHands, hands))
         hosting.sizingOptions = []
         hosting.view.setFrameSize(Metrics.Onboarding.size)
         let window = PointerWindow(

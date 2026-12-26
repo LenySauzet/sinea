@@ -24,6 +24,7 @@ extension EnvironmentValues {
     @Entry var pointingHands: PointingHands?
     @Entry var pointerClip = CGRect.infinite
     @Entry var isScrolling = false
+    @Entry var tooltipBounds = CGRect.infinite
 }
 
 extension View {

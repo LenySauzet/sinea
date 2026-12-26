@@ -3,6 +3,7 @@ import SineaCore
 
 nonisolated enum Metrics {
     static let keyPitch: CGFloat = 40
+    static let tooltipMargin: CGFloat = 8
     static let keyGap: CGFloat = 5
     static let keyRadius: CGFloat = 9
 

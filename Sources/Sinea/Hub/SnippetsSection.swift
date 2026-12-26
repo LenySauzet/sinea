@@ -79,6 +79,7 @@ struct SnippetsSection: View {
         .padding(6)
         .focusable()
         .focused($isListFocused)
+        .onChange(of: isListFocused) { if !isListFocused { selection = [] } }
         .focusEffectDisabled()
         .onMoveCommand { move($0, in: snippets) }
         .onDeleteCommand { if !selected.isEmpty { remove(selected) } }
@@ -182,6 +183,7 @@ struct SnippetsSection: View {
             guard let saved = draft.save(into: settings) else { return }
             self.draft = nil
             selection = [saved.trigger]
+            isListFocused = true
             guard draft.original == nil else { return }
             toasts?.show(
                 Toast("Added “\(saved.trigger)”", action: Toast.Action(title: "Undo") { [settings] in settings.removeSnippet(saved) }))

@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 struct HubPage<Content: View>: View {
@@ -15,6 +16,11 @@ struct HubPage<Content: View>: View {
             .rigidScrollEdges()
         }
         .scrollIndicators(.automatic)
+        .background {
+            Color.clear
+                .contentShape(.rect)
+                .onTapGesture { NSApp.keyWindow?.makeFirstResponder(nil) }
+        }
         .scrollEdgeFade()
     }
 }

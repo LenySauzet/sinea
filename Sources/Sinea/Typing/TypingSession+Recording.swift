@@ -21,8 +21,8 @@ extension TypingSession {
         let (sentences, recorded) = await Self.prompts(for: state.language, recordedIn: phrases)
         guard !sentences.isEmpty else { return }
         if state.draft.isBlank, !state.draft.isEmpty { state.draft.clear() }
-        let missing = sentences.indices.filter { !recorded.contains(sentences[$0]) }
-        recording = PhraseRecording(sentences: sentences, queue: missing.isEmpty ? Array(sentences.indices) : missing)
+        let queue = PhraseRecording.queue(for: sentences, recorded: recorded, lastPracticed: practice.log.attempts.last?.sentence)
+        recording = PhraseRecording(sentences: sentences, queue: queue)
     }
 
     func stopRecordingPhrases() {
