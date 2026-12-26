@@ -3,6 +3,7 @@ enum DataCategory: CaseIterable, Identifiable {
     case sentTexts
     case learning
     case practice
+    case practiceProgress
     case history
     case statistics
 
@@ -14,6 +15,7 @@ enum DataCategory: CaseIterable, Identifiable {
         case .sentTexts: "Sent texts, before and after cleanup"
         case .learning: "Learned words"
         case .practice: "Practice recordings"
+        case .practiceProgress: "Practice progress"
         case .history: "Recent texts"
         case .statistics: "Statistics and activity"
         }

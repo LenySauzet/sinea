@@ -33,8 +33,6 @@ final class HubModel {
         didSet { defaults.set(insightsRange.rawValue, forKey: Self.rangeKey) }
     }
 
-    var practice = PracticeSessionTracker()
-
     @ObservationIgnored private let defaults: UserDefaults
 
     init(defaults: UserDefaults = .standard) {

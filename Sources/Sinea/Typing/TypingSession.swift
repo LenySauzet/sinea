@@ -39,6 +39,7 @@ final class TypingSession {
     let traces: Journal
     let phrases: Journal
     let flows: Journal
+    let practice: PracticeStore
     let gettingStarted: GettingStarted
 
     var ink: Ink?
@@ -72,7 +73,7 @@ final class TypingSession {
 
     init(
         state: TypingState, decoders: DecoderStore, personal: PersonalStore, settings: SettingsStore, stats: StatsStore, traces: Journal,
-        phrases: Journal, flows: Journal, gettingStarted: GettingStarted
+        phrases: Journal, flows: Journal, practice: PracticeStore, gettingStarted: GettingStarted
     ) {
         self.state = state
         self.decoders = decoders
@@ -82,6 +83,7 @@ final class TypingSession {
         self.traces = traces
         self.phrases = phrases
         self.flows = flows
+        self.practice = practice
         self.gettingStarted = gettingStarted
         haptics = Haptics { [settings] in settings.playsHaptics }
     }

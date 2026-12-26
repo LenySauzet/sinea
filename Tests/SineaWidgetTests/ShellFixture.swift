@@ -12,6 +12,7 @@ final class ShellFixture {
     let history = HistoryStore(defaults: MemoryDefaults())
     let hotKey = HotKey()
     let activity: ActivityStore
+    let practice: PracticeStore
     let stats: StatsStore
     let personal: PersonalStore
     let permissions: PermissionCenter
@@ -31,6 +32,7 @@ final class ShellFixture {
         assistant: AssistAvailability = .available, loginFails: Bool = false
     ) {
         activity = ActivityStore(directory: directory)
+        practice = PracticeStore(directory: directory)
         stats = StatsStore(activity: activity, defaults: MemoryDefaults())
         personal = PersonalStore(directory: directory)
         let probe = PermissionProbe(
@@ -60,7 +62,7 @@ final class ShellFixture {
             settings: settings, permissions: permissions, cleanUp: { text in text.prefix(1).uppercased() + text.dropFirst() + "." })
         data = DataStore(
             directory: directory, personal: personal, traces: traces, flows: flows, sends: sends, phrases: phrases, history: history,
-            stats: stats, activity: activity)
+            stats: stats, activity: activity, practice: practice)
         hubActions.loadPractice = { PracticeProgress(total: 600, records: []) }
     }
 
@@ -85,7 +87,8 @@ final class ShellFixture {
 
     var hubView: HubView {
         HubView(
-            model: hub, settings: settings, activity: activity, personal: personal, permissions: permissions, history: history,
+            model: hub, settings: settings, activity: activity, practice: practice, personal: personal, permissions: permissions,
+            history: history,
             sent: sent, hotKey: hotKey, data: data, license: license, gettingStarted: gettingStarted, updates: updates, inbox: inbox,
             actions: hubActions)
     }
@@ -131,7 +134,26 @@ final class ShellFixture {
                 strokes: [TimedStroke(points: [Point(0, 0), Point(1, 0)], times: [0, 14])])
         }
         hubActions.loadPractice = { PracticeProgress(total: 600, records: records) }
+        fillPractice(now: .now)
         fillSends(today: today)
+    }
+
+    private func fillPractice(now: Date) {
+        let attempts: [(Double, String, [String])] = [
+            (-49, "je passe te prendre vers huit heures", ["je", "passe", "te", "prendre", "vers", "huit", "heures"]),
+            (-26, "le train a encore du retard ce matin", ["le", "train", "a", "encore", "du", "retard", "ce", "matin"]),
+            (-1.2, "il fait trop chaud pour sortir maintenant", ["il", "fait", "trop", "chaud", "pour", "sortir", "maintenant"]),
+            (-1.1, "on se retrouve devant la gare", ["on", "se", "retrouve", "devant", "la", "gare"]),
+            (-0.4, "tu peux m’envoyer le document avant midi", ["tu", "peux", "m'envoyer", "les", "document", "midi"]),
+            (-0.3, "nous n'avons pas cours aujourd'hui", ["nous", "n'avons", "pas", "cours", "aujourd'hui"]),
+            (-0.2, "je t'en prie, Mario", ["je", "tant", "prie", "mario"]),
+            (-0.1, "j'essaierai de vous aider", ["j'essaierai", "de", "vous", "aider"]),
+        ]
+        for (hours, sentence, reading) in attempts {
+            let seconds = Double(reading.count) * 0.9 + 1.5
+            practice.record(
+                PracticeVerdict(sentence: sentence, reading: reading, seconds: seconds).attempt(at: now.addingTimeInterval(hours * 3_600)))
+        }
     }
 
     private func fillSends(today: Date) {

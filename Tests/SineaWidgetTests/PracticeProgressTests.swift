@@ -28,17 +28,4 @@ struct PracticeProgressTests {
         #expect(!progress.isComplete)
         #expect(PracticeProgress(total: 2, records: [record("a", seconds: 1), record("b", seconds: 1)]).isComplete)
     }
-
-    @Test func aSessionSummarisesTheSentencesTracedSinceItStarted() {
-        var tracker = PracticeSessionTracker()
-        let start = Date(timeIntervalSince1970: 0)
-        tracker.start(done: 10, at: start)
-        tracker.finish(done: 22, at: start.addingTimeInterval(420))
-        #expect(tracker.summary?.text == "12 sentences · 7 min")
-        tracker.dismiss()
-        #expect(tracker.summary == nil)
-        tracker.start(done: 22, at: start)
-        tracker.finish(done: 22, at: start)
-        #expect(tracker.summary == nil)
-    }
 }

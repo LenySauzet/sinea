@@ -38,10 +38,9 @@ struct PhotoBannerBoard: View {
                 action: Banner.Action(title: "Open Keyboard") {}, bundle: photos)
         case .practice:
             Banner(
-                plate: plate, headline: "Trace whole *sentences.*",
-                message:
-                    "French sentences, one at a time, each in a single stroke. It builds speed, and each one you trace can help train Sinea.",
-                chips: ["One stroke per sentence", "Pick up where you left off"], bundle: photos)
+                plate: plate, headline: "One stroke, *one sentence.*",
+                message: "Trace each sentence without lifting your finger. Sinea shows the words it read, so you know what to work on.",
+                chips: ["Feedback after every sentence", "Pick up where you left off"], bundle: photos)
         case .dictionary:
             Banner(
                 plate: plate, headline: "Teach Sinea *your words.*",

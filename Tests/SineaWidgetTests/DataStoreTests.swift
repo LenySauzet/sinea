@@ -14,6 +14,7 @@ final class DataStoreTests {
     let history = HistoryStore(defaults: MemoryDefaults())
     let activity: ActivityStore
     let stats: StatsStore
+    let practice: PracticeStore
     let data: DataStore
 
     init() {
@@ -25,9 +26,10 @@ final class DataStoreTests {
         phrases = Journal(name: "phrases", directory: directory)
         activity = ActivityStore(directory: directory)
         stats = StatsStore(activity: activity, defaults: MemoryDefaults())
+        practice = PracticeStore(directory: directory)
         data = DataStore(
             directory: directory, personal: personal, traces: traces, flows: flows, sends: sends, phrases: phrases, history: history,
-            stats: stats, activity: activity)
+            stats: stats, activity: activity, practice: practice)
     }
 
     deinit {
@@ -37,11 +39,13 @@ final class DataStoreTests {
     private func fill() async {
         await personal.load()
         await activity.load()
+        await practice.load()
         personal.learn(from: "bonjour bonjour")
         [traces, flows, sends, phrases].forEach { $0.write(["word": "bonjour"]) }
         phrases.write(["word": "salut"])
         history.record("Bonjour")
         stats.noteTracedWord()
+        practice.record(PracticeVerdict(sentence: "il fait beau", reading: ["il", "fait"], seconds: 2).attempt(at: .now))
         flush()
     }
 
@@ -63,7 +67,11 @@ final class DataStoreTests {
         flush()
         #expect(await data.bytes(in: [.traces, .sentTexts]) == 0)
         #expect(!data.hasData(in: .traces) && !data.hasData(in: .sentTexts))
-        #expect([.learning, .practice, .history, .statistics].allSatisfy(data.hasData(in:)))
+        #expect([.learning, .practice, .practiceProgress, .history, .statistics].allSatisfy(data.hasData(in:)))
+        data.erase([.practiceProgress])
+        flush()
+        #expect(!data.hasData(in: .practiceProgress) && practice.log.isEmpty)
+        #expect(data.hasData(in: .practice))
     }
 
     @Test func countsWhatTheSettingsShow() async {
@@ -78,7 +86,10 @@ final class DataStoreTests {
         let folder = directory.appending(path: "Export/Sinea Data", directoryHint: .isDirectory)
         try await data.export(to: folder)
         let exported = try Set(FileManager.default.contentsOfDirectory(atPath: folder.path))
-        #expect(exported.isSuperset(of: ["traces.jsonl", "flows.jsonl", "sends.jsonl", "phrases.jsonl", "personal.json", "activity.json"]))
+        #expect(
+            exported.isSuperset(of: [
+                "traces.jsonl", "flows.jsonl", "sends.jsonl", "phrases.jsonl", "personal.json", "activity.json", "practice.json",
+            ]))
     }
 
     @Test func sizesReadAsFileSizes() {

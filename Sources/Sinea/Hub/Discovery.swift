@@ -30,7 +30,7 @@ enum Discovery: CaseIterable {
         case .snippets: "Give a short word to the text you type all day. Sinea expands it when you send."
         case .otherReadings: "Double-click a word to see what else your trace could be, and pick the right one."
         case .dictionary: "Names, brands, jargon: add a word once, then trace it like any other."
-        case .practice: "Trace French sentences one at a time, each in a single stroke. Speed follows."
+        case .practice: "Trace French sentences in a single stroke and see which words Sinea read. Speed follows."
         }
     }
 

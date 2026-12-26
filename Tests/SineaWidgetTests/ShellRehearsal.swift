@@ -156,7 +156,7 @@ struct ShellRehearsal {
                     SettingsView(
                         model: fixture.hub, settings: fixture.settings, history: fixture.history, hotKey: fixture.hotKey,
                         permissions: fixture.permissions, data: fixture.data, license: fixture.license, updates: fixture.updates,
-                        showWelcome: {}, eraseEverything: {}
+                        showWelcome: {}, exportRecordings: {}, eraseEverything: {}
                     )
                 }
             }
@@ -502,6 +502,33 @@ struct ShellRehearsal {
         page.cacheDisplay(in: page.bounds, to: rep)
         ShellStage.write(rep, "hub-gestures-page-dark")
         pageWindow.orderOut(nil)
+    }
+
+    @Test(arguments: [false, true]) func practicePage(dark: Bool) async {
+        for populated in [false, true] {
+            let fixture = ShellFixture()
+            if populated { fixture.populateHub() }
+            fixture.settings.appearance = dark ? .dark : .light
+            fixture.hub.section = .practice
+            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            window.setFrameAutosaveName("")
+            window.setContentSize(NSSize(width: Metrics.Hub.idealSize.width, height: 1_400))
+            await ShellStage.film(window, "practice-\(populated ? "history" : "empty")", dark: dark)
+        }
+    }
+
+    @Test(arguments: [false, true]) func privacyContribution(dark: Bool) async {
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        await fixture.fillData()
+        let pane = PrivacySettings(
+            settings: fixture.settings, history: fixture.history, data: fixture.data, notify: { _ in }, exportRecordings: {},
+            eraseEverything: {}
+        )
+        .padding(Metrics.SettingsPanel.contentInset)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .background(Palette.Surface.panel)
+        await ShellStage.snapshot(pane, size: CGSize(width: 720, height: 940), "settings-privacy-contribution", dark: dark)
     }
 
     @Test(arguments: [false, true]) func settings(dark: Bool) async {

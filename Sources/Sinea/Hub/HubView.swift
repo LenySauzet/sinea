@@ -5,6 +5,7 @@ struct HubView: View {
     @Bindable var model: HubModel
     @Bindable var settings: SettingsStore
     let activity: ActivityStore
+    let practice: PracticeStore
     let personal: PersonalStore
     let permissions: PermissionCenter
     let history: HistoryStore
@@ -71,7 +72,8 @@ struct HubView: View {
                 SettingsOverlay(presence: settingsPresence, isPresented: model.showsSettings, dismiss: { model.showsSettings = false }) {
                     SettingsView(
                         model: model, settings: settings, history: history, hotKey: hotKey, permissions: permissions, data: data,
-                        license: license, updates: updates, showWelcome: actions.showWelcome, eraseEverything: actions.eraseEverything)
+                        license: license, updates: updates, showWelcome: actions.showWelcome, exportRecordings: actions.exportRecordings,
+                        eraseEverything: actions.eraseEverything)
                 }
             }
         }
@@ -138,7 +140,7 @@ struct HubView: View {
                 model: model, activity: activity, openKeyboard: actions.openKeyboard, seeGestures: { model.section = .gestures },
                 today: today)
         case .practice:
-            PracticeSection(model: model, settings: settings, permissions: permissions, actions: actions)
+            PracticeSection(model: model, settings: settings, permissions: permissions, practice: practice, actions: actions)
         case .dictionary:
             DictionarySection(model: model, settings: settings, personal: personal)
         case .snippets:

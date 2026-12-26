@@ -11,10 +11,11 @@ final class DataStore {
     private let history: HistoryStore
     private let stats: StatsStore
     private let activity: ActivityStore
+    private let practice: PracticeStore
 
     init(
         directory: URL = .sineaSupportDirectory, personal: PersonalStore, traces: Journal, flows: Journal, sends: Journal,
-        phrases: Journal, history: HistoryStore, stats: StatsStore, activity: ActivityStore
+        phrases: Journal, history: HistoryStore, stats: StatsStore, activity: ActivityStore, practice: PracticeStore
     ) {
         self.directory = directory
         self.personal = personal
@@ -25,6 +26,7 @@ final class DataStore {
         self.history = history
         self.stats = stats
         self.activity = activity
+        self.practice = practice
     }
 
     var learnedWords: Int {
@@ -43,6 +45,7 @@ final class DataStore {
         switch category {
         case .learning: !personal.model.isEmpty || exists(files(in: category))
         case .traces, .sentTexts, .practice: exists(files(in: category))
+        case .practiceProgress: !practice.log.isEmpty || exists(files(in: category))
         case .history: !history.entries.isEmpty
         case .statistics: !stats.isEmpty
         }
@@ -61,6 +64,7 @@ final class DataStore {
             switch category {
             case .traces, .sentTexts, .practice: journals(in: category).forEach { $0.erase() }
             case .learning: personal.erase()
+            case .practiceProgress: practice.erase()
             case .history: history.clear()
             case .statistics: stats.reset()
             }
@@ -71,6 +75,7 @@ final class DataStore {
         [traces, flows, sends, phrases].forEach { $0.flush() }
         personal.flush()
         activity.flush()
+        practice.flush()
     }
 
     func export(to folder: URL) async throws {
@@ -79,7 +84,7 @@ final class DataStore {
             await journal.copy(to: folder.appending(path: journal.fileURL.lastPathComponent))
         }
         flush()
-        try await Self.copy(stored(in: .learning) + stored(in: .statistics), into: folder)
+        try await Self.copy(stored(in: .learning) + stored(in: .statistics) + stored(in: .practiceProgress), into: folder)
     }
 
     private func journals(in category: DataCategory) -> [Journal] {
@@ -87,7 +92,7 @@ final class DataStore {
         case .traces: [traces, flows]
         case .sentTexts: [sends]
         case .practice: [phrases]
-        case .learning, .history, .statistics: []
+        case .learning, .practiceProgress, .history, .statistics: []
         }
     }
 
@@ -95,6 +100,7 @@ final class DataStore {
         switch category {
         case .learning: personal.files
         case .statistics: activity.files
+        case .practiceProgress: practice.files
         case .traces, .sentTexts, .practice, .history: []
         }
     }

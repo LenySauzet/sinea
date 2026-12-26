@@ -1,88 +1,55 @@
+import SineaCore
 import SwiftUI
 
 struct PracticeSection: View {
+    private static let recentAttempts = 6
 
     @Bindable var model: HubModel
     let settings: SettingsStore
     let permissions: PermissionCenter
+    let practice: PracticeStore
     let actions: HubActions
     @State private var progress: PracticeProgress?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private var isPracticing: Bool {
-        actions.isPracticing()
-    }
-
     var body: some View {
-        let isPracticing = isPracticing
+        let isPracticing = actions.isPracticing()
         HubPage(width: .centered) {
-            PageHeader("Practice", subtitle: "Real sentences to trace, one stroke each.") {
-                Button("Export Recordings…", action: actions.exportRecordings)
-                    .buttonStyle(.pill(.ghost, size: .small))
-                    .disabled((progress?.recordings ?? 0) == 0)
-            }
+            PageHeader("Practice", subtitle: "Learn to trace whole sentences in a single stroke.")
             Banner(
-                plate: .practice, headline: "Trace whole *sentences.*",
-                message:
-                    "French sentences, one at a time, each in a single stroke. It builds speed, and each one you trace can help train Sinea.",
-                chips: ["One stroke per sentence", "Pick up where you left off"]
+                plate: .practice, headline: "One stroke, *one sentence.*",
+                message: "Trace each sentence without lifting your finger. Sinea shows the words it read, so you know what to work on.",
+                chips: ["Feedback after every sentence", "Pick up where you left off"]
             )
             sessionCard(isPracticing: isPracticing)
-            recordingsNote
+            if practice.log.isEmpty {
+                EmptyHero(
+                    title: "No sentences yet",
+                    caption: "Your accuracy, speed and the words to work on appear here after your first sentence."
+                ) {}
+                .ribbonFlourish(true)
+                .cardSurface()
+            } else {
+                PracticeFigures(log: practice.log, streak: practice.streak)
+                PracticeAttemptList(attempts: practice.log.recent(Self.recentAttempts))
+            }
         }
         .task(id: isPracticing) {
             let loaded = await actions.loadPractice()
             var transaction = Transaction()
             transaction.disablesAnimations = progress == nil
             withTransaction(transaction) { progress = loaded }
-            if isPracticing {
-                if model.practice.startedAt == nil { model.practice.start(done: loaded.recordings) }
-            } else {
-                model.practice.finish(done: loaded.recordings)
-            }
         }
     }
 
     private func sessionCard(isPracticing: Bool) -> some View {
         VStack(alignment: .leading, spacing: Space.l) {
-            if let summary = model.practice.summary, !isPracticing {
-                HStack(spacing: Space.s) {
-                    StatusLabel("Last session: \(summary.text)", status: .success)
-                        .textRole(.callout)
-                    Spacer()
-                    Button {
-                        withAnimation(Motion.adaptive(Motion.dismiss, reduceMotion: reduceMotion)) { model.practice.dismiss() }
-                    } label: {
-                        Image(systemName: "xmark")
-                    }
-                    .buttonStyle(.icon())
-                    .richTooltip("Dismiss")
-                    .accessibilityLabel("Dismiss")
-                }
-                Rectangle().fill(Palette.Line.hairline).frame(height: 0.5)
-            }
             HStack(alignment: .center, spacing: Space.l) {
                 sessionContent(isPracticing: isPracticing)
             }
             if let progress, progress.total > 0 {
-                VStack(alignment: .leading, spacing: Space.s) {
-                    HStack(alignment: .firstTextBaseline) {
-                        HStack(spacing: 0) {
-                            Text(progress.done, format: .number.locale(DisplayFormat.numbers))
-                                .monospacedDigit()
-                            Text(" of \(DisplayFormat.count(progress.total)) sentences traced")
-                        }
-                        .font(.system(size: 12.5, weight: .medium))
-                        .foregroundStyle(Palette.Ink.primary)
-                        Spacer()
-                        Text(progress.isComplete ? "Every sentence has a recording." : progress.timeLeft)
-                            .textRole(.caption)
-                            .foregroundStyle(Palette.Ink.tertiary)
-                    }
-                    ProgressBar(fraction: progress.fraction)
-                        .animation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion), value: progress.fraction)
-                }
-                .accessibilityElement(children: .combine)
+                Rectangle().fill(Palette.Line.hairline).frame(height: 0.5)
+                corpusProgress(progress)
             }
         }
         .padding(20)
@@ -90,29 +57,46 @@ struct PracticeSection: View {
         .cardSurface()
     }
 
+    private func corpusProgress(_ progress: PracticeProgress) -> some View {
+        VStack(alignment: .leading, spacing: Space.s) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(progress.headline)
+                    .textRole(.caption)
+                    .foregroundStyle(Palette.Ink.secondary)
+                    .monospacedDigit()
+                Spacer()
+                Text(progress.isComplete ? "Every sentence has been traced." : progress.timeLeft)
+                    .textRole(.caption)
+                    .foregroundStyle(Palette.Ink.tertiary)
+            }
+            ProgressBar(fraction: progress.fraction)
+                .animation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion), value: progress.fraction)
+        }
+        .accessibilityElement(children: .combine)
+    }
+
     @ViewBuilder
     private func sessionContent(isPracticing: Bool) -> some View {
         if isPracticing {
             cardText(
                 "Practice is open in the keyboard",
-                "Trace the sentence shown, then swipe up with two fingers to save it and see the next. Swipe down with two fingers to go back."
+                "Trace the sentence in one stroke and see which words Sinea read. Trace again to retry, swipe up with two fingers for the next sentence, down to go back."
             )
             Button("Stop", action: actions.togglePractice).buttonStyle(.pill(.ghost))
         } else if permissions.availability(of: .recordPhrases).isAvailable {
             if progress?.isComplete == true {
-                cardText(
-                    "You’ve traced every sentence", "You can go through them again. Each new pass adds recordings; the ones you made stay.")
+                cardText("You’ve traced every sentence", "Go through them again to keep your speed and accuracy up.")
                 Button("Practice Again", action: actions.togglePractice).buttonStyle(.pill(.primary))
             } else {
                 cardText(
-                    "Trace the next sentence",
-                    "The keyboard opens with one sentence at a time. Stop whenever you like: the next session picks up where you left off.")
+                    practice.log.isEmpty ? "Trace your first sentence" : "Trace the next sentence",
+                    "The keyboard shows one sentence at a time. Stop whenever you like: the next session picks up where you left off.")
                 Button("Start Practice", action: actions.togglePractice).buttonStyle(.pill(.primary))
             }
         } else if !settings.learnsFromWriting {
             cardText(
                 "Practice needs your traces",
-                "Practice saves the sentences you trace. Turn on keeping traces and sent texts in Settings to use it."
+                "Practice keeps the sentences you trace. Turn on keeping traces and sent texts in Settings to use it."
             )
             Button("Open Privacy & Data…") { model.showSettings(.privacy) }.buttonStyle(.pill(.ghost))
         } else {
@@ -130,27 +114,5 @@ struct PracticeSection: View {
                 .fixedSize(horizontal: false, vertical: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var recordingsNote: some View {
-        HStack(alignment: .top, spacing: Space.m) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: 12, weight: .medium))
-                .foregroundStyle(Palette.Ink.secondary)
-                .frame(width: 28, height: 28)
-                .background(Circle().fill(Palette.Surface.raised))
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 2) {
-                Text("Your recordings stay on this Mac").textRole(.headline).foregroundStyle(Palette.Ink.primary)
-                Text(
-                    "Sinea doesn’t send them anywhere. Export Recordings saves the sentences traced in Practice to a file you choose, so you can share them to help improve whole-sentence tracing. Nothing else leaves this Mac."
-                )
-                .textRole(.callout)
-                .foregroundStyle(Palette.Ink.secondary)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-        .padding(.horizontal, 4)
-        .accessibilityElement(children: .combine)
     }
 }

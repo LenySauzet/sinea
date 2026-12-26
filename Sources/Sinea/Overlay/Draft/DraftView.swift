@@ -29,6 +29,7 @@ struct DraftView: View {
     let typing: TypingState
     let placeholder: String
     let isPlaceholderActive: Bool
+    var marks: [PracticeVerdict.Mark]?
     let maximumHeight: CGFloat
     let isDeparting: Bool
     let onSelect: (Range<Int>) -> Void
@@ -45,6 +46,7 @@ struct DraftView: View {
     @State private var segmentFrames: [Range<Int>: CGRect] = [:]
     @State private var pointerSelection: PointerSelection?
     @State private var lastClick: (time: Date, offset: Int)?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         let arrangement = DraftArrangement(typing: typing)
@@ -108,16 +110,32 @@ struct DraftView: View {
     }
 
     private var placeholderText: some View {
-        FlowLayout(spaceWidth: Metrics.draftSpaceWidth, lineHeight: Metrics.draftLineHeight) {
-            ForEach(Array(placeholder.split(separator: " ").enumerated()), id: \.offset) { index, word in
+        let words = placeholder.split(separator: " ")
+        let marks = marks.flatMap { $0.count == words.count ? $0 : nil }
+        return FlowLayout(spaceWidth: Metrics.draftSpaceWidth, lineHeight: Metrics.draftLineHeight) {
+            ForEach(Array(words.enumerated()), id: \.offset) { index, word in
+                let mark = marks?[index]
                 Text(word)
+                    .foregroundStyle(placeholderInk(mark))
+                    .overlay(alignment: .bottom) {
+                        if let mark, !mark.isMatched {
+                            MissMark()
+                                .transition(.opacity)
+                        }
+                    }
                     .padding(.leading, index == 0 ? Caret.width + Self.placeholderGap : 0)
                     .flowItem(.inline(spaced: index > 0))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .foregroundStyle(isPlaceholderActive ? Palette.primaryText : Palette.tertiaryText)
-        .animation(Motion.settle, value: isPlaceholderActive)
+        .animation(Motion.adaptive(Motion.state, reduceMotion: reduceMotion), value: isPlaceholderActive)
+        .animation(Motion.adaptive(Motion.state, reduceMotion: reduceMotion), value: marks)
+        .accessibilityElement(children: .combine)
+    }
+
+    private func placeholderInk(_ mark: PracticeVerdict.Mark?) -> Color {
+        guard isPlaceholderActive else { return Palette.tertiaryText }
+        return mark.map { $0.isMatched ? Palette.primaryText : Palette.secondaryText } ?? Palette.primaryText
     }
 
     @ViewBuilder

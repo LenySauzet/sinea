@@ -101,13 +101,13 @@ struct HintBar: View {
     private func recordingHints(_ prompt: PhrasePrompt) -> [Hint] {
         var hints: [Hint] = []
         if prompt.isFinished {
-            hints.append(Hint(glyph: .symbol("arrow.up"), label: "export", isProminent: true))
+            hints.append(Hint(glyph: .symbol("arrow.up"), label: "finish", isProminent: true))
+        } else if let verdict = prompt.verdict, !verdict.isPerfect {
+            hints.append(Hint(glyph: .symbol("hand.tap"), label: "retry", isProminent: true))
+            hints.append(Hint(glyph: .symbol("arrow.up"), label: "next"))
         } else if prompt.isTraced {
-            if prompt.looksIncomplete {
-                hints.append(Hint(glyph: .symbol("exclamationmark.triangle"), label: "looks incomplete"))
-            }
-            hints.append(Hint(glyph: .symbol("delete.left"), label: "redo"))
-            hints.append(Hint(glyph: .symbol("arrow.up"), label: "next", isProminent: !prompt.looksIncomplete))
+            hints.append(Hint(glyph: .symbol("hand.tap"), label: "trace again"))
+            hints.append(Hint(glyph: .symbol("arrow.up"), label: "next", isProminent: !prompt.isReading))
         } else {
             hints.append(Hint(glyph: .symbol("hand.tap"), label: "trace the sentence"))
             hints.append(Hint(glyph: .symbol("arrow.up"), label: "skip"))

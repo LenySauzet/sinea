@@ -9,12 +9,6 @@ public enum FlowConfirmation {
         }
     }
 
-    static func mismatch(between read: [String], and expected: [String]) -> Double {
-        let target = Array(expected.joined())
-        guard !target.isEmpty else { return 0 }
-        return Double(Array(read.joined()).editDistance(to: target)) / Double(target.count)
-    }
-
     private static func bestWindow(for words: [String], in sent: [String], from start: Int) -> Range<Int>? {
         guard !words.isEmpty, start < sent.count else { return nil }
         let traced = Array(words.joined())

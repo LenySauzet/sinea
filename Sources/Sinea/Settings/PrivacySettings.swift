@@ -7,6 +7,7 @@ struct PrivacySettings: View {
     var checksUpdates = false
     var checksLicense = false
     let notify: (String) -> Void
+    let exportRecordings: () -> Void
     let eraseEverything: () -> Void
     @State private var bytes: [DataCategory: Int] = [:]
     @State private var practiceSentences = 0
@@ -40,13 +41,32 @@ struct PrivacySettings: View {
                 sizeRow(.traces, value: (bytes[.traces] ?? 0).dataSize())
                 sizeRow(.sentTexts, value: (bytes[.sentTexts] ?? 0).dataSize())
                 sizeRow(.learning, value: DisplayFormat.words(data.learnedWords))
-                sizeRow(.practice, value: DisplayFormat.counted(practiceSentences, "sentence", "sentences"))
                 sizeRow(.history, value: "\(history.entries.count) of \(HistoryStore.limit)")
             } footer: {
                 HStack(spacing: Space.s) {
                     Spacer()
                     Button("Show in Finder", action: showInFinder)
                     Button("Export…", action: export)
+                }
+                .buttonStyle(.pill(.ghost, size: .small))
+            }
+            SettingsGroup("Help improve Sinea") {
+                SettingsRow(
+                    DataCategory.practice.title,
+                    detail:
+                        "Each sentence you trace in Practice is kept here with its stroke. Export them to a file you can share to help improve whole-sentence tracing. Nothing leaves this Mac unless you export it."
+                ) {
+                    Text(DisplayFormat.counted(practiceSentences, "sentence", "sentences"))
+                        .font(.system(size: 12.5))
+                        .foregroundStyle(Palette.Ink.secondary)
+                        .monospacedDigit()
+                        .fixedSize()
+                }
+            } footer: {
+                HStack(spacing: Space.s) {
+                    Spacer()
+                    Button("Export Recordings…", action: exportRecordings)
+                        .disabled(practiceSentences == 0)
                 }
                 .buttonStyle(.pill(.ghost, size: .small))
             }
@@ -76,6 +96,13 @@ struct PrivacySettings: View {
                         message: "Words you added yourself are kept. Sinea will learn again as you write.",
                         verb: "Forget"
                     ) { erase([.learning], done: "Learned words forgotten") }
+                }
+                eraseRow(.practiceProgress, button: "Reset…") {
+                    DestructiveConfirmation(
+                        title: "Reset practice progress?",
+                        message: "Your practice accuracy, speed, streak and recent attempts start over. Practice recordings are kept.",
+                        verb: "Reset"
+                    ) { erase([.practiceProgress], done: "Practice progress reset") }
                 }
                 eraseRow(.history, button: "Clear…") {
                     DestructiveConfirmation(

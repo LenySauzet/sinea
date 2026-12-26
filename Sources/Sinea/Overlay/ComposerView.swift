@@ -14,14 +14,15 @@ struct ComposerView: View {
     var body: some View {
         VStack(spacing: 0) {
             DraftView(
-                typing: typing, placeholder: placeholder, isPlaceholderActive: isPromptActive, maximumHeight: maximumDraftHeight,
+                typing: typing, placeholder: placeholder, isPlaceholderActive: isPromptActive,
+                marks: typing.phrasePrompt?.verdict?.words.map(\.mark), maximumHeight: maximumDraftHeight,
                 isDeparting: departure != nil, onSelect: actions.select, onGlide: actions.placeCaret, height: $draftHeight
             )
             .padding(.horizontal, Self.draftInset)
             Spacer(minLength: 0)
             Group {
                 if let prompt = typing.phrasePrompt {
-                    RecordingProgress(prompt: prompt, onExport: actions.exportRecordings)
+                    PracticeStrip(prompt: prompt)
                 } else {
                     SuggestionStrip(typing: typing, onSelect: actions.selectSuggestion)
                 }
@@ -45,11 +46,11 @@ struct ComposerView: View {
     }
 
     private var isPromptActive: Bool {
-        typing.phrasePrompt.map { $0.isTraced || $0.isFinished } ?? false
+        typing.phrasePrompt.map { ($0.isTraced && !$0.isReading) || $0.isFinished } ?? false
     }
 
     private var placeholder: String {
-        if let prompt = typing.phrasePrompt { return prompt.sentence ?? "All sentences traced. Thank you for helping Sinea learn!" }
+        if let prompt = typing.phrasePrompt { return prompt.sentence ?? "Every sentence traced. Nicely done." }
         if let prompt { return prompt }
         return "Point at a letter, tap, trace, lift"
     }

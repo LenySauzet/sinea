@@ -6,6 +6,7 @@ final class AppEnvironment {
     let settings = SettingsStore()
     let history = HistoryStore()
     let activity = ActivityStore()
+    let practice = PracticeStore()
     let stats: StatsStore
     let permissions: PermissionCenter
     let data: DataStore
@@ -30,7 +31,8 @@ final class AppEnvironment {
     private let dock = DockPresence()
     private lazy var hub: HubWindow = HubWindow(model: HubModel()) { [unowned self] in
         HubView(
-            model: hub.model, settings: settings, activity: activity, personal: personal, permissions: permissions, history: history,
+            model: hub.model, settings: settings, activity: activity, practice: practice, personal: personal, permissions: permissions,
+            history: history,
             sent: sent, hotKey: hotKey, data: data, license: license, gettingStarted: gettingStarted, updates: updates, inbox: inbox,
             actions: hubActions)
     }
@@ -47,10 +49,10 @@ final class AppEnvironment {
         permissions = PermissionCenter(settings: settings)
         overlay = OverlayController(
             settings: settings, permissions: permissions, decoders: decoders, personal: personal, history: history, stats: stats,
-            traces: traces, sends: sends, phrases: phrases, flows: flows, gettingStarted: gettingStarted)
+            traces: traces, sends: sends, phrases: phrases, flows: flows, practice: practice, gettingStarted: gettingStarted)
         data = DataStore(
             personal: personal, traces: traces, flows: flows, sends: sends, phrases: phrases, history: history, stats: stats,
-            activity: activity)
+            activity: activity, practice: practice)
         overlay.menuItems = { [unowned self] surface in menuItems(surface: surface) }
         overlay.openHub = { [unowned self] section in openHub(section) }
         overlay.openSettings = { [unowned self] tab in openSettings(tab) }
@@ -59,6 +61,7 @@ final class AppEnvironment {
     func start() {
         Task { await personal.load() }
         Task { await activity.load() }
+        Task { await practice.load() }
         dock.start()
         observe({ [settings] in settings.appearance }) { appearance in
             NSApp.appearance = appearance.windowAppearance

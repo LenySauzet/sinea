@@ -49,7 +49,8 @@ final class OverlayController: NSObject {
 
     init(
         settings: SettingsStore, permissions: PermissionCenter, decoders: DecoderStore, personal: PersonalStore, history: HistoryStore,
-        stats: StatsStore, traces: Journal, sends: Journal, phrases: Journal, flows: Journal, gettingStarted: GettingStarted
+        stats: StatsStore, traces: Journal, sends: Journal, phrases: Journal, flows: Journal, practice: PracticeStore,
+        gettingStarted: GettingStarted
     ) {
         self.settings = settings
         self.permissions = permissions
@@ -61,7 +62,7 @@ final class OverlayController: NSObject {
         typing.draft = Draft(text: UserDefaults.standard.string(forKey: Self.draftKey) ?? "")
         session = TypingSession(
             state: typing, decoders: decoders, personal: personal, settings: settings, stats: stats, traces: traces, phrases: phrases,
-            flows: flows, gettingStarted: gettingStarted)
+            flows: flows, practice: practice, gettingStarted: gettingStarted)
         haptics = Haptics { [settings] in settings.playsHaptics }
 
         let hosting = NSHostingView(rootView: AnyView(EmptyView()))
@@ -83,7 +84,6 @@ final class OverlayController: NSObject {
                     selectSuggestion: { [weak self] index in self?.selectSuggestion(index) },
                     select: { [weak self] range in self?.session.select(range) },
                     placeCaret: { [weak self] offset in self?.session.placeGlidingCaret(at: offset) },
-                    exportRecordings: { [weak self] in self?.exportRecordings() },
                     menu: { [weak self] surface in self?.menuItems(surface) ?? [] },
                     followNotice: { [weak self] destination, dismissNotice in
                         dismissNotice()
@@ -237,10 +237,6 @@ final class OverlayController: NSObject {
             await phrases.copy(to: destination)
             let count = PhraseRecord.all(in: await phrases.text()).count
             overlay.post("Exported \(DisplayFormat.counted(count, "sentence", "sentences"))", opening: .finder(destination))
-            if typing.phrasePrompt?.isFinished == true {
-                session.stopRecordingPhrases()
-                haptics.play(.structure)
-            }
         }
     }
 
@@ -300,7 +296,10 @@ final class OverlayController: NSObject {
             return
         }
         if let step = session.commitRecordedPhrase() {
-            if step == .finished { exportRecordings() }
+            if step == .finished {
+                session.stopRecordingPhrases()
+                haptics.play(.structure)
+            }
             return
         }
         session.completeWord()

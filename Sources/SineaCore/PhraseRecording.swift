@@ -1,13 +1,13 @@
 import Foundation
 
 public struct PhraseRecording: Sendable {
-    private static let incompleteMismatch = 0.3
-
     private let sentences: [String]
     private let queue: [Int]
     public private(set) var position = 0
-    public private(set) var strokes: [TimedStroke] = []
-    public private(set) var looksIncomplete = false
+    public private(set) var stroke: TimedStroke?
+    public private(set) var attempt = 0
+    public private(set) var isReading = false
+    public private(set) var verdict: PracticeVerdict?
     private var saved: [Int: UUID] = [:]
 
     public init(sentences: [String], queue: [Int]) {
@@ -22,40 +22,48 @@ public struct PhraseRecording: Sendable {
     public var prompt: PhrasePrompt {
         PhrasePrompt(
             sentence: sentence, position: position, completed: sentences.count - queue.count + position, total: sentences.count,
-            strokes: strokes.count, looksIncomplete: looksIncomplete)
+            isTraced: stroke != nil, isReading: isReading, verdict: verdict)
     }
 
-    public mutating func add(_ stroke: TimedStroke) {
-        strokes.append(stroke)
-        looksIncomplete = false
+    public mutating func add(_ stroke: TimedStroke, reads: Bool) {
+        self.stroke = stroke
+        attempt += 1
+        isReading = reads
+        verdict = nil
     }
 
-    public mutating func discardStrokes() {
-        strokes = []
-        looksIncomplete = false
+    public mutating func discardAttempt() {
+        stroke = nil
+        attempt += 1
+        isReading = false
+        verdict = nil
     }
 
-    public mutating func judge(_ reading: [String], strokeCount: Int) {
-        guard strokeCount == strokes.count, let sentence else { return }
-        looksIncomplete = FlowConfirmation.mismatch(between: reading, and: LanguageModel.tokens(in: sentence)) > Self.incompleteMismatch
+    public mutating func judge(_ reading: [String], attempt: Int) -> PracticeVerdict? {
+        guard attempt == self.attempt, let sentence, let stroke else { return nil }
+        let seconds = Double((stroke.times.last ?? 0) - (stroke.times.first ?? 0))
+        let verdict = PracticeVerdict(sentence: sentence, reading: reading, seconds: seconds)
+        self.verdict = verdict
+        isReading = false
+        return verdict
     }
 
     public mutating func record(language: Language, layout: LayoutID) -> PhraseRecord? {
-        guard let sentence, !strokes.isEmpty else { return nil }
+        guard let sentence, let stroke else { return nil }
         let id = saved[position] ?? UUID()
         saved[position] = id
-        return PhraseRecord(id: id, language: language, layout: layout, sentence: sentence, strokes: strokes)
+        return PhraseRecord(id: id, language: language, layout: layout, sentence: sentence, strokes: [stroke])
     }
 
     public mutating func advance() {
         position = min(position + 1, queue.count)
-        discardStrokes()
+        discardAttempt()
     }
 
     public mutating func goBack() -> Bool {
         guard position > 0 else { return false }
         position -= 1
-        discardStrokes()
+        discardAttempt()
         return true
     }
 }

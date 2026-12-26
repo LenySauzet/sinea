@@ -53,22 +53,19 @@ extension TypingSession {
     }
 
     func discardRecordedStrokes() {
-        recording?.discardStrokes()
+        recording?.discardAttempt()
         haptics.play(.removal)
     }
 
     func recordStroke(_ stroke: TimedStroke) {
-        recording?.add(stroke)
-        guard
-            let recording,
-            let recognizer = decoders.flowRecognizer(for: state.language, layout: state.layout.id)
-        else { return }
-        let strokes = recording.strokes
-        let position = recording.position
+        let recognizer = decoders.flowRecognizer(for: state.language, layout: state.layout.id)
+        recording?.add(stroke, reads: recognizer != nil)
+        guard let recognizer, let attempt = recording?.attempt else { return }
         Task {
-            let reading = await Self.read(strokes.map(\.points), with: recognizer)
-            guard self.recording?.position == position else { return }
-            self.recording?.judge(reading, strokeCount: strokes.count)
+            let reading = await Self.read([stroke.points], with: recognizer)
+            guard let verdict = self.recording?.judge(reading, attempt: attempt) else { return }
+            practice.record(verdict.attempt(at: .now))
+            if verdict.isPerfect { haptics.play(.word) }
         }
     }
 

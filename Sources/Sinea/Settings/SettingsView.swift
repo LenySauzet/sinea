@@ -10,6 +10,7 @@ struct SettingsView: View {
     let license: LicenseCenter
     let updates: UpdateCenter
     let showWelcome: () -> Void
+    let exportRecordings: () -> Void
     let eraseEverything: () -> Void
     @State private var toasts = ToastHost()
 
@@ -91,7 +92,7 @@ struct SettingsView: View {
         case .privacy:
             PrivacySettings(
                 settings: settings, history: history, data: data, checksUpdates: updates.isConfigured, checksLicense: license.isConfigured,
-                notify: notify, eraseEverything: eraseEverything)
+                notify: notify, exportRecordings: exportRecordings, eraseEverything: eraseEverything)
         case .license: LicenseSettings(license: license)
         case .about:
             AboutSettings(

@@ -24,6 +24,7 @@ final class TypingSessionTests {
             traces: Journal(name: "traces", directory: directory),
             phrases: Journal(name: "phrases", directory: directory),
             flows: Journal(name: "flows", directory: directory),
+            practice: PracticeStore(directory: directory),
             gettingStarted: gettingStarted
         )
     }
@@ -113,9 +114,9 @@ final class TypingSessionTests {
         state.draft = Draft(text: "hello")
         session.recording = PhraseRecording(sentences: ["un essai"], queue: [0])
         session.recordStroke(TimedStroke(points: [.zero, .one], times: [0, 0.1]))
-        #expect(session.recording?.strokes.count == 1)
+        #expect(session.recording?.stroke != nil)
         session.perform(.delete(.character, forward: false))
-        #expect(session.recording?.strokes.isEmpty == true)
+        #expect(session.recording?.stroke == nil)
         #expect(state.draft.text == "hello")
     }
 
