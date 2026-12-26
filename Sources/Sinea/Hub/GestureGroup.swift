@@ -14,12 +14,12 @@ struct GestureGroup: Identifiable {
                         symbol: "arrow.down",
                         keys: shortcut.map { [$0.keys] } ?? [], isTurnedOff: !opensWithSwipe),
                     HubGesture(
-                        title: "Open from the pill", detail: "Point at the pill and click, or swipe up on it with two fingers.",
+                        title: "Open from the pill", detail: "Point at the pill and click.",
                         demo: .openFromPill,
                         symbol: "capsule.bottomhalf.filled",
                         isTurnedOff: !showsPill),
                     HubGesture(
-                        title: "Close", detail: "Swipe down with two fingers, or click outside. Swiping cancels a trace first.",
+                        title: "Close", detail: "Swipe down with three fingers again, or click outside.",
                         demo: .close, symbol: "xmark",
                         keys: [["esc"], ["⌘", "W"]]),
                 ]),

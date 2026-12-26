@@ -18,7 +18,7 @@ struct GeneralSettings: View {
                 SettingsToggle("Swipe down with three fingers", detail: trackpad.reason, isOn: $settings.opensWithSwipe)
                     .disabled(!trackpad.isGranted)
                 SettingsToggle(
-                    "Show the pill", detail: "A small bar at the bottom of the screen. Click it or swipe up on it.",
+                    "Show the pill", detail: "A small bar at the bottom of the screen. Click it to open Sinea.",
                     isOn: $settings.showsPill)
             }
             SettingsGroup("Startup") {

@@ -39,10 +39,11 @@ struct DraftLine: View {
                     Text(Self.sentence).opacity(1 - clean)
                     Text(Self.cleaned).opacity(clean)
                 }
-                .offset(y: -Self.flight * Easing.settle(rise))
                 .scaleEffect(1 - 0.06 * rise, anchor: .leading)
-                .blur(radius: 3 * Easing.segment(rise, 0.2, 0.7))
-                .opacity(1 - Easing.easeInOut(Easing.segment(rise, 0.05, 0.6)))
+                .blur(radius: 4 * Easing.easeIn(Easing.segment(rise, 0.05, 0.8)))
+                .opacity(1 - Easing.easeInOut(Easing.segment(rise, 0.15, 0.85)))
+                .offset(y: -Self.flight * 0.55 * rise)
+                .mask { departureMask(dissolve: Easing.settle(Easing.segment(rise, 0, 0.25))) }
                 caret
                     .offset(x: Self.width(Self.sentence))
                     .opacity(1 - Easing.segment(e, 0, 0.15))
@@ -159,6 +160,12 @@ struct DraftLine: View {
             .frame(width: Self.caretWidth, height: Metrics.draftLineHeight * MiniWidget.scale)
             .shadow(color: Palette.caret.opacity(0.7), radius: 2)
             .padding(.horizontal, 0.5)
+    }
+
+    private func departureMask(dissolve: Double) -> some View {
+        LinearGradient(
+            stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.9 * dissolve)], startPoint: .top,
+            endPoint: .bottom)
     }
 
     private var floatingCaret: some View {

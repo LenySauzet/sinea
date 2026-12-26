@@ -28,12 +28,12 @@ struct TouchStage: View {
             StageSpotlight().clipShape(RoundedRectangle(cornerRadius: Radius.stage, style: .continuous))
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Three fingers swipe down to open Sinea, two fingers swipe down or a click outside closes it")
+        .accessibilityLabel("Three fingers swipe down to open Sinea, and again or a click outside closes it")
     }
 
     private func caption(_ demo: GestureDemo, at time: Double) -> String {
         guard demo == .close else { return "Three fingers down to open" }
-        return time < demo.beatDuration ? "Two fingers down to close" : "Or click outside to close"
+        return time < demo.beatDuration ? "Three fingers down again to close" : "Or click outside to close"
     }
 
     private func moment(at elapsed: Double) -> (GestureDemo, Double) {

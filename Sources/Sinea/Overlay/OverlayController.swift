@@ -21,7 +21,6 @@ final class OverlayController: NSObject {
     private let capture: KeyCaptureView
     private let panel: OverlayPanel
     private let pointerLock = PointerLock()
-    private let gestureTail = GestureTail()
 
     private var screen: NSScreen?
     private let dock = DockReveal()
@@ -306,7 +305,7 @@ final class OverlayController: NSObject {
         }
         session.completeWord()
         let text = typing.draft.text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return close() }
+        guard !text.isEmpty else { return }
         session.confirmFlows(in: text)
         let tally = stats.finishSession(words: Tokenizer.words(in: text).count)
         let confirmedAt = Date.now
@@ -375,7 +374,7 @@ final class OverlayController: NSObject {
     }
 
     private func intercept(_ event: NSEvent) -> Bool {
-        guard overlay.isOpen else { return interceptOverPill(event) }
+        guard overlay.isOpen else { return false }
         if event.type == .rightMouseUp, session.isGliding { session.releaseGlideSelection() }
         if swallowsSecondaryDrag, event.type == .rightMouseDragged || event.type == .rightMouseUp {
             if event.type == .rightMouseUp { swallowsSecondaryDrag = false }
@@ -401,14 +400,6 @@ final class OverlayController: NSObject {
         }
     }
 
-    private func interceptOverPill(_ event: NSEvent) -> Bool {
-        guard !overlay.isPaused, event.type == .scrollWheel, event.hasPreciseScrollingDeltas, settings.showsPill,
-            pillFrame.contains(NSEvent.mouseLocation)
-        else { return false }
-        handleSwipe(event)
-        return true
-    }
-
     private func handleSwipe(_ event: NSEvent) {
         guard event.momentumPhase.isEmpty, !session.isTracing, !session.isGliding else { return }
         if event.phase == .began { swipe.begin() }
@@ -417,16 +408,10 @@ final class OverlayController: NSObject {
         let upward = inverted ? -event.scrollingDeltaY : event.scrollingDeltaY
         let rightward = inverted ? event.scrollingDeltaX : -event.scrollingDeltaX
         switch swipe.track(rightward: Double(rightward), upward: Double(upward)) {
-        case .up where overlay.isOpen: confirm()
-        case .up:
-            haptics.play(.structure)
-            open()
-        case .down where overlay.isOpen && session.isRecordingPhrases: session.returnToPreviousPhrase()
-        case .down where overlay.isOpen:
-            gestureTail.swallowRemainder()
-            dismiss()
-        case .left where overlay.isOpen: session.swipeLeft()
-        case .right where overlay.isOpen: session.swipeRight()
+        case .up: confirm()
+        case .down where session.isRecordingPhrases: session.returnToPreviousPhrase()
+        case .left: session.swipeLeft()
+        case .right: session.swipeRight()
         default: break
         }
     }

@@ -2,7 +2,7 @@
 
 Clavier à glisser pour macOS : on trace les mots sur le pavé tactile, on relâche, et le texte s'insère dans l'app au premier plan. Une phrase entière peut aussi se tracer d'un seul geste, sans lever le doigt entre les mots.
 
-Une pastille discrète reste en bas de l'écran. Au survol, elle rappelle le raccourci ; au clic, au raccourci ou en glissant vers le haut, elle se déploie en clavier. Clic droit sur la pastille : réinsérer un texte récent, réglages, quitter.
+Une pastille discrète reste en bas de l'écran. Au survol, elle rappelle le raccourci ; au clic ou au raccourci, elle se déploie en clavier. Clic droit sur la pastille : réinsérer un texte récent, réglages, quitter.
 
 ## Prérequis
 
@@ -48,14 +48,14 @@ Le modèle livré ne garde que les 2- et 3-grammes. Après un nouvel entraîneme
 | Geste ou touche | Effet |
 |---|---|
 | `⌥ Espace` (réglable) | ouvrir / fermer le clavier |
-| glisser à deux doigts vers le haut sur la pastille | ouvrir le clavier |
 | glisser à trois doigts vers le bas, n'importe où | ouvrir / fermer le clavier (désactivable) |
+| cliquer sur la pastille, ou en dehors du clavier | ouvrir, ou fermer le clavier |
 | pointer une lettre, toucher, tracer, lever le doigt | écrit le mot, ou toute la phrase tracée d'un seul geste |
 | cliquer (appui physique) sur une touche | tape la touche |
-| `⏎`, ou glisser à deux doigts vers le haut | envoie le texte : il s'envole, se met au propre puis s'insère ; le clavier reste ouvert, un second glisser à vide le ferme |
+| `⏎`, ou glisser à deux doigts vers le haut | envoie le texte : il s'envole, se met au propre puis s'insère ; le clavier reste ouvert |
 | `⌥⏎` | insère sans mise au propre |
 | `⇧⏎` | nouvelle ligne |
-| glisser à deux doigts vers le bas, `⎋` ou `⌘W` | annule le geste en cours, sinon ferme |
+| `⎋` ou `⌘W` | annule le geste en cours, sinon ferme |
 | tapoter à deux doigts | efface la lettre précédente (ou la sélection) |
 | tapoter à trois doigts, ou cliquer à deux doigts | efface le mot précédent ; garder les trois doigts posés efface en cascade |
 | glisser à deux doigts vers la gauche, `⌘Z` | annuler |
