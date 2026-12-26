@@ -6,6 +6,7 @@ nonisolated extension Motion {
     static let pressDown = Animation.spring(duration: 0.16, bounce: 0)
     static let pressUp = Animation.spring(duration: 0.34, bounce: 0.35)
     static let pressScale: CGFloat = 0.96
+    static let hoverScale: CGFloat = 1.025
     static let rowPressScale: CGFloat = 0.985
     static let pressOpacity = 0.7
     static let focus = Animation.easeOut(duration: 0.12)

@@ -67,7 +67,7 @@ private struct PillButton<Label: View>: View {
             }
             .contentShape(shape)
             .focusRing(state.isFocused && isEnabled, in: shape)
-            .pressFeedback(state.isPressed)
+            .pressFeedback(state.isPressed, isHovered: state.isHovered)
             .hoverState($isHovered)
             .focusEffectDisabled()
     }

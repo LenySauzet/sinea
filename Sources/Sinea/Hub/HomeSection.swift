@@ -10,7 +10,6 @@ struct HomeSection: View {
     let openKeyboard: () -> Void
     var today: Day?
     @State private var width: CGFloat = 0
-    @State private var feedHeight: CGFloat = 0
     @FocusState private var isSearchFocused: Bool
 
     private var currentDay: Day {
@@ -22,31 +21,8 @@ struct HomeSection: View {
     }
 
     var body: some View {
-        HubPage(width: .fill) {
-            PageHeader(HomeGreeting.title(fullName: fullName, isReturning: activity.log.lifetime.words > 0))
-                .pageEntrance(0)
-            if isWide {
-                HStack(alignment: .top, spacing: Metrics.Hub.blockGap) {
-                    VStack(alignment: .leading, spacing: Metrics.Hub.blockGap) {
-                        banner.pageEntrance(1)
-                        history.pageEntrance(3)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .onGeometryChange(for: CGFloat.self) {
-                        $0.size.height
-                    } action: {
-                        feedHeight = $0
-                    }
-                    insights(isStacked: true)
-                        .frame(width: Metrics.Home.asideWidth)
-                        .pinnedWhileScrolling(below: Metrics.Hub.pagePadding.top, within: feedHeight)
-                        .pageEntrance(2)
-                }
-            } else {
-                banner.pageEntrance(1)
-                insights(isStacked: false).pageEntrance(2)
-                history.pageEntrance(3)
-            }
+        Group {
+            if isWide { columns } else { stacked }
         }
         .onGeometryChange(for: CGFloat.self) {
             $0.size.width
@@ -55,6 +31,47 @@ struct HomeSection: View {
         }
         .hubShortcut("f") { isSearchFocused = true }
         .task { await sent.load() }
+    }
+
+    private var greeting: some View {
+        PageHeader(HomeGreeting.title(fullName: fullName, isReturning: activity.log.lifetime.words > 0))
+            .pageEntrance(0)
+    }
+
+    private var stacked: some View {
+        HubPage(width: .fill) {
+            greeting
+            banner.pageEntrance(1)
+            insights(isStacked: false).pageEntrance(2)
+            history.pageEntrance(3)
+        }
+    }
+
+    private var columns: some View {
+        let padding = Metrics.Hub.pagePadding
+        return VStack(alignment: .leading, spacing: Metrics.Hub.blockGap) {
+            greeting
+                .padding(.top, padding.top)
+                .padding(.horizontal, padding.leading)
+            ZStack(alignment: .topTrailing) {
+                ScrollView {
+                    VStack(alignment: .leading, spacing: Metrics.Hub.blockGap) {
+                        banner.pageEntrance(1)
+                        history.pageEntrance(3)
+                    }
+                    .padding(.leading, padding.leading)
+                    .padding(.trailing, padding.trailing + Metrics.Home.asideWidth + Metrics.Hub.blockGap)
+                    .padding(.bottom, padding.bottom)
+                    .rigidScrollEdges()
+                }
+                .scrollIndicators(.never)
+                .scrollEdgeFade()
+                insights(isStacked: true)
+                    .frame(width: Metrics.Home.asideWidth)
+                    .padding(.trailing, padding.trailing)
+                    .pageEntrance(2)
+            }
+        }
     }
 
     private var banner: some View {
