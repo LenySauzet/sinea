@@ -37,6 +37,7 @@ struct PlateBackdrop<Overlay: View>: View {
                         .transition(.opacity.animation(reduceMotion ? nil : Motion.plateFade))
                 }
             }
+            .allowsHitTesting(false)
             .accessibilityHidden(true)
             .task(id: url) {
                 guard ExposureCache.shared.cachedPhoto(url) == nil else { return }
@@ -45,6 +46,7 @@ struct PlateBackdrop<Overlay: View>: View {
             }
         } else {
             ExposurePlate(mood: plate.mood, motif: plate.motif, ribbons: ribbons)
+                .allowsHitTesting(false)
         }
     }
 }
