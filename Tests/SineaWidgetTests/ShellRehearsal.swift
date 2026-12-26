@@ -738,32 +738,6 @@ struct ShellRehearsal {
         window.orderOut(nil)
     }
 
-    @Test func listCrossfade() async {
-        _ = NSApplication.shared
-        let model = HubModel(defaults: MemoryDefaults())
-        model.section = .dictionary
-        let view = NSHostingView(rootView: CrossfadeBoard(model: model))
-        let window = NSWindow(
-            contentRect: NSRect(origin: .zero, size: CrossfadeBoard.size), styleMask: [.borderless], backing: .buffered, defer: false)
-        window.contentView = view
-        window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
-        window.orderFrontRegardless()
-        try? await Task.sleep(for: .milliseconds(500))
-        for (name, section) in [("grow", HubSection.snippets), ("shrink", .dictionary)] {
-            model.section = section
-            var elapsed = 0
-            for moment in [30, 90, 160, 400] {
-                try? await Task.sleep(for: .milliseconds(moment - elapsed))
-                elapsed = moment
-                let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
-                view.cacheDisplay(in: view.bounds, to: rep)
-                ShellStage.write(rep, "list-crossfade-\(name)-\(moment)ms")
-            }
-            try? await Task.sleep(for: .milliseconds(400))
-        }
-        window.orderOut(nil)
-    }
-
     @Test func listRows() async {
         ShellStage.registerFonts()
         let fixture = ShellFixture()

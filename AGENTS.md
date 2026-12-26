@@ -53,7 +53,7 @@ Motion is an accent, like the serif. Tokens live in `Sources/Sinea/Design/Motion
 - Layout and content changes use short critically damped curves: `Motion.layout` (insert, delete, resort, height), `Motion.fadeIn`/`Motion.fadeOut`, `Motion.state`; menus, popovers, toasts, the Settings overlay and the sidebar collapse have no overshoot either.
 - One page entrance only: `HubView` fades the new section in with a `Motion.pageRise` lift (`Motion.pageIn`); no per-block stagger, blur or delayed reveals on page visits.
 - No animated numbers or scale on routine updates: `slidingNumber` is reserved for the Insights figures settling to new values after a visit; counts, tallies and progress labels change in place.
-- Lists (Dictionary, Snippets): rows enter and leave with `AnyTransition.row` (opacity plus a top-anchored height reveal or collapse through `RowReveal`, the fade leading on removal), neighbours slide with `Motion.layout`; a filter switch swaps the content in a `CrossfadeStack` (old content fades out, new fades in, the card height eases to the new content, pinned only during the switch); `SlidingSegment` animates only its own pill.
+- Lists (Dictionary, Snippets): rows enter and leave with `AnyTransition.row` (opacity plus a top-anchored height reveal or collapse through `RowReveal`, the fade leading on removal), neighbours slide with `Motion.layout`; a filter switch replaces the table at once with `AnyTransition.swap` (the new content fades in, the card takes its new height in the same frame, nothing slides or springs); `SlidingSegment` animates only its own pill.
 - Every animation goes through `Motion.adaptive` or a Reduce Motion branch.
 
 ## Lists and inline editing

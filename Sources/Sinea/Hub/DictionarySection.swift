@@ -93,7 +93,7 @@ struct DictionarySection: View {
     }
 
     private func listCard(_ entries: [DictionaryEntry], hasWords: Bool) -> some View {
-        CrossfadeStack(key: tab) {
+        VStack(spacing: 0) {
             VStack(spacing: 0) {
                 HStack(spacing: 0) {
                     ColumnHeader(title: "Word", isActive: effectiveOrder == .name) { order = .name }
@@ -109,6 +109,8 @@ struct DictionarySection: View {
                 .padding(.vertical, 10)
                 rows(entries, hasWords: hasWords)
             }
+            .id(tab)
+            .transition(.swap(reduceMotion: reduceMotion))
         }
         .ribbonFlourish(!hasWords && draft == nil)
         .cardSurface()
@@ -160,7 +162,12 @@ struct DictionarySection: View {
 
     @ViewBuilder
     private var editor: some View {
-        if let binding = Binding($draft) {
+        if let current = draft {
+            let binding = Binding {
+                draft ?? current
+            } set: {
+                draft = $0
+            }
             WordEditor(draft: binding, words: settings.customWords, save: saveDraft, cancel: cancelEditing)
         }
     }

@@ -29,10 +29,8 @@ extension AnyTransition {
         return .asymmetric(insertion: modifier.animation(Motion.discloseIn), removal: modifier.animation(Motion.discloseOut))
     }
 
-    static func crossfade(reduceMotion: Bool) -> AnyTransition {
-        .asymmetric(
-            insertion: .opacity.animation(Motion.adaptive(Motion.fadeIn, reduceMotion: reduceMotion)),
-            removal: .opacity.animation(Motion.adaptive(Motion.fadeOut, reduceMotion: reduceMotion)))
+    static func swap(reduceMotion: Bool) -> AnyTransition {
+        .asymmetric(insertion: .opacity.animation(Motion.adaptive(Motion.swapIn, reduceMotion: reduceMotion)), removal: .identity)
     }
 
     static func row(reduceMotion: Bool) -> AnyTransition {

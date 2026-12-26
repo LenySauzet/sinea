@@ -104,7 +104,12 @@ struct SnippetsSection: View {
 
     @ViewBuilder
     private var editor: some View {
-        if let binding = Binding($draft) {
+        if let current = draft {
+            let binding = Binding {
+                draft ?? current
+            } set: {
+                draft = $0
+            }
             SnippetEditor(draft: binding, snippets: settings.snippets, save: saveDraft, cancel: cancelEditing)
         }
     }

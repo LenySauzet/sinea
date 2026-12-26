@@ -12,7 +12,7 @@ nonisolated extension Metrics {
         static let sidebarRowWidth = sidebarWidth - sidebarInset * 2
         static let sidebarToggleLeading: CGFloat = 86
         static let trafficLightsMidY: CGFloat = 26
-        static let titlebarButton = CGSize(width: 32, height: 28)
+        static let titlebarButton = CGSize(width: 30, height: 30)
         static let titlebarGlyph: CGFloat = 17
         static let titlebarActionGlyph: CGFloat = 16
         static let titlebarActionGap: CGFloat = 4

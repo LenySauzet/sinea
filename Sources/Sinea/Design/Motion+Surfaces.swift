@@ -28,6 +28,7 @@ nonisolated extension Motion {
     static let layout = Animation.spring(duration: 0.28, bounce: 0)
     static let fadeIn = Animation.easeOut(duration: 0.18).delay(0.06)
     static let fadeOut = Animation.easeOut(duration: 0.1)
+    static let swapIn = Animation.easeOut(duration: 0.16)
     static let toastIn = Animation.spring(duration: 0.34, bounce: 0)
     static let toastOut = Animation.easeIn(duration: 0.18)
     static let popoverIn = Animation.spring(duration: 0.24, bounce: 0)
