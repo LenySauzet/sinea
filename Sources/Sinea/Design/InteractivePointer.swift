@@ -3,19 +3,27 @@ import SwiftUI
 struct InteractivePointer: ViewModifier {
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.isPointingHandSuppressed) private var isSuppressed
+    @Environment(\.pointingHands) private var hands
+    @Environment(\.pointerClip) private var clip
+    @State private var id = UUID()
 
     func body(content: Content) -> some View {
         let shows = isEnabled && !isSuppressed
         content
-            .overlay {
-                if shows { PointingHandArea() }
+            .onGeometryChange(for: CGRect?.self) { proxy in
+                shows ? proxy.frame(in: .global).intersection(clip) : nil
+            } action: { frame in
+                hands?.place(id, at: frame)
             }
-            .pointerStyle(shows ? .link : nil)
+            .onDisappear { hands?.place(id, at: nil) }
     }
 }
 
 extension EnvironmentValues {
     @Entry var isPointingHandSuppressed = false
+    @Entry var pointingHands: PointingHands?
+    @Entry var pointerClip = CGRect.infinite
+    @Entry var isScrolling = false
 }
 
 extension View {

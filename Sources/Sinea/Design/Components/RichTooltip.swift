@@ -9,6 +9,7 @@ struct RichTooltip: ViewModifier {
     @State private var pending: Task<Void, Never>?
     @Environment(\.pinnedInteraction) private var pinned
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isScrolling) private var isScrolling
 
     func body(content: Content) -> some View {
         let shown = isEnabled && (pinned?.isHovered ?? isShown)
@@ -16,7 +17,7 @@ struct RichTooltip: ViewModifier {
         let above = alignment.vertical != .bottom
         let lift = beside ? 0 : TooltipBubble.height + 6
         content
-            .onHover { hovering in hovering && isEnabled ? schedule() : hide() }
+            .onHover { hovering in hovering && isEnabled && !isScrolling ? schedule() : hide() }
             .simultaneousGesture(TapGesture().onEnded { hide() })
             .onDisappear { hide() }
             .overlay(alignment: alignment) {

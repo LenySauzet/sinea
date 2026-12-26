@@ -1,8 +1,9 @@
 import AppKit
 
 final class PointerWindow: NSWindow {
+    var pointingHands = PointingHands()
     private static let pointerEvents: Set<NSEvent.EventType> = [
-        .mouseMoved, .mouseEntered, .mouseExited, .cursorUpdate, .leftMouseDown, .leftMouseUp, .scrollWheel,
+        .mouseMoved, .mouseEntered, .mouseExited, .cursorUpdate, .leftMouseDown, .leftMouseUp,
     ]
 
     override init(contentRect: NSRect, styleMask style: NSWindow.StyleMask, backing: NSWindow.BackingStoreType, defer flag: Bool) {
@@ -11,32 +12,35 @@ final class PointerWindow: NSWindow {
     }
 
     static func reassertPointingHand(after event: NSEvent) {
-        guard pointerEvents.contains(event.type) else { return }
+        guard pointerEvents.contains(event.type) || endsScrolling(event) else { return }
         let location = NSEvent.mouseLocation
         let number = NSWindow.windowNumber(at: location, belowWindowWithWindowNumber: 0)
         guard let window = NSApp.window(withWindowNumber: number) as? PointerWindow, window.isKeyWindow else { return }
         window.reassertPointingHand(atScreenPoint: location)
     }
 
+    private static func endsScrolling(_ event: NSEvent) -> Bool {
+        guard event.type == .scrollWheel else { return false }
+        return event.momentumPhase == .ended || (event.phase == .ended && event.momentumPhase.isEmpty)
+    }
+
     func reassertPointingHand(atScreenPoint point: NSPoint) {
-        if showsPointingHand(at: convertPoint(fromScreen: point)) { NSCursor.pointingHand.set() }
+        if showsPointingHand(at: convertPoint(fromScreen: point)) {
+            NSCursor.pointingHand.set()
+        } else if NSCursor.current == NSCursor.pointingHand {
+            NSCursor.arrow.set()
+        }
     }
 
     func showsPointingHand(at point: NSPoint) -> Bool {
-        pointingHandFrames.contains { $0.contains(point) }
+        pointingHands.contains(NSPoint(x: point.x, y: contentHeight - point.y))
     }
 
     var pointingHandFrames: [NSRect] {
-        guard let root = contentView?.superview else { return [] }
-        return Self.handFrames(in: root)
+        pointingHands.all.map { NSRect(x: $0.minX, y: contentHeight - $0.maxY, width: $0.width, height: $0.height) }
     }
 
-    private static func handFrames(in view: NSView) -> [NSRect] {
-        guard !view.isHidden, view.alphaValue > 0 else { return [] }
-        if view is PointingHandView {
-            let visible = view.bounds.intersection(view.visibleRect)
-            return visible.isEmpty ? [] : [view.convert(visible, to: nil)]
-        }
-        return view.subviews.flatMap(handFrames)
+    private var contentHeight: CGFloat {
+        contentView?.bounds.height ?? 0
     }
 }

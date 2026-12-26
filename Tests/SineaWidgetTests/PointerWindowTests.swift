@@ -5,6 +5,27 @@ import Testing
 
 @Suite(.serialized)
 struct PointerWindowTests {
+    @Test func aScrolledAwayControlLeavesNoHandBehind() async throws {
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        _ = NSApplication.shared
+        let window = try await shown(HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow())
+        defer { window.orderOut(nil) }
+        let panelTop = (window.contentView?.bounds.height ?? 0) - Metrics.Hub.titlebarHeight
+        let scrollView = try #require(Self.scrollViews(in: window.contentView!).max { $0.bounds.height < $1.bounds.height })
+        let clip = scrollView.contentView
+        clip.scroll(to: NSPoint(x: 0, y: -clip.contentInsets.top + 400))
+        scrollView.reflectScrolledClipView(clip)
+        try await Task.sleep(for: .milliseconds(400))
+        let content = window.pointingHandFrames.filter { $0.minX > Metrics.Hub.sidebarWidth + 1 }
+        #expect(content.contains { $0.maxY < panelTop })
+        #expect(content.allSatisfy { $0.maxY <= panelTop + 1 || $0.minY >= panelTop - 1 })
+    }
+
+    private static func scrollViews(in view: NSView) -> [NSScrollView] {
+        (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews)
+    }
+
     @Test func showsTheHandOnlyOverControls() async throws {
         let window = try await shown(hubWindow())
         defer { window.orderOut(nil) }
@@ -26,7 +47,6 @@ struct PointerWindowTests {
         NSCursor.arrow.set()
         window.reassertPointingHand(atScreenPoint: control)
         #expect(NSCursor.current == NSCursor.pointingHand)
-        NSCursor.arrow.set()
         window.reassertPointingHand(
             atScreenPoint: window.convertPoint(toScreen: NSPoint(x: window.frame.width * 0.6, y: window.frame.height * 0.45)))
         #expect(NSCursor.current == NSCursor.arrow)

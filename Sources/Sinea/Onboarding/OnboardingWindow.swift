@@ -41,13 +41,15 @@ final class OnboardingWindow: NSObject, NSWindowDelegate {
     }
 
     func makeWindow() -> NSWindow {
-        let hosting = NSHostingController(rootView: makeView())
+        let hands = PointingHands()
+        let hosting = NSHostingController(rootView: makeView().environment(\.pointingHands, hands))
         hosting.sizingOptions = []
         hosting.view.setFrameSize(Metrics.Onboarding.size)
         let window = PointerWindow(
             contentRect: NSRect(origin: .zero, size: Metrics.Onboarding.size), styleMask: [.titled, .closable, .fullSizeContentView],
             backing: .buffered, defer: false)
         window.contentViewController = hosting
+        window.pointingHands = hands
         window.identifier = Self.identifier
         window.titlebarAppearsTransparent = true
         window.titleVisibility = .hidden

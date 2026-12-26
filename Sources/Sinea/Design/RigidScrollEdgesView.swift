@@ -3,7 +3,7 @@ import QuartzCore
 
 final class RigidScrollEdgesView: NSView {
     private static let settleDuration: TimeInterval = 1
-    private static let tolerance: CGFloat = 0.25
+    private static let tolerance: CGFloat = 1
     private static let scrolled = NSHashTable<NSScrollView>.weakObjects()
     private static let settler = Settler()
     private static var settleLink: CADisplayLink?
@@ -21,6 +21,23 @@ final class RigidScrollEdgesView: NSView {
             link.add(to: .main, forMode: .common)
             settleLink = link
         }
+    }
+
+    static func pushesPastEdge(_ event: NSEvent) -> Bool {
+        guard event.type == .scrollWheel, event.phase == .changed || event.momentumPhase == .changed,
+            event.window is PointerWindow
+        else { return false }
+        return scrolled.allObjects.contains { isPinned($0, against: event.scrollingDeltaY) }
+    }
+
+    private static func isPinned(_ scrollView: NSScrollView, against deltaY: CGFloat) -> Bool {
+        guard deltaY != 0, let document = scrollView.documentView else { return false }
+        let clip = scrollView.contentView
+        let top = -clip.contentInsets.top
+        let bottom = document.frame.height - clip.bounds.height + clip.contentInsets.bottom
+        guard bottom > top else { return false }
+        let y = clip.bounds.origin.y
+        return deltaY > 0 ? y <= top + tolerance : y >= bottom - tolerance
     }
 
     static func track(in window: NSWindow, at location: NSPoint) {

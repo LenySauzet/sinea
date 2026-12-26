@@ -32,10 +32,12 @@ final class HubWindow: NSObject, NSWindowDelegate {
     }
 
     func makeWindow() -> NSWindow {
-        let hosting = NSHostingController(rootView: makeView())
+        let hands = PointingHands()
+        let hosting = NSHostingController(rootView: makeView().environment(\.pointingHands, hands))
         hosting.sceneBridgingOptions = [.title]
         hosting.view.setFrameSize(Metrics.Hub.idealSize)
         let window = PointerWindow(contentViewController: hosting)
+        window.pointingHands = hands
         window.identifier = Self.identifier
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.titleVisibility = .hidden
