@@ -780,6 +780,11 @@ struct ShellRehearsal {
             fixture.hub.gestureDemo = demo
             await filmHub(fixture, "hub-gestures-\(demo.rawValue)", dark: dark)
         }
+        fixture.hub.gestureDemo = .trace
+        let wide = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+        wide.setFrameAutosaveName("")
+        wide.setContentSize(NSSize(width: 1_900, height: Metrics.Hub.idealSize.height))
+        await ShellStage.film(wide, "hub-gestures-wide", dark: dark)
     }
 
     @Test(arguments: [false, true]) func banners(dark: Bool) async throws {

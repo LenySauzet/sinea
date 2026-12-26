@@ -13,7 +13,7 @@ struct GesturePlayer: View {
                 TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !appearsActive)) { context in
                     let elapsed = max(context.date.timeIntervalSince(start), 0)
                     GestureScene(
-                        demo: demo, time: loops ? elapsed : min(elapsed, demo.loopDuration - GestureChoreography.stripFadeOut - 0.01))
+                        demo: demo, time: loops ? elapsed : min(elapsed, demo.loopDuration - GestureChoreography.resetFadeOut - 0.01))
                 }
             } else {
                 GestureScene(demo: demo, time: nil)
