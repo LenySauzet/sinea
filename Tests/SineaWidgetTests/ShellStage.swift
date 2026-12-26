@@ -28,6 +28,7 @@ enum ShellStage {
         window.orderFrontRegardless()
         try? await Task.sleep(for: settle)
         guard let frame = window.contentView?.superview else { return }
+        await untilStill(frame)
         frame.layoutSubtreeIfNeeded()
         let base = frame.bitmapImageRepForCachingDisplay(in: frame.bounds)!
         frame.cacheDisplay(in: frame.bounds, to: base)
@@ -68,6 +69,7 @@ enum ShellStage {
         window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
         window.orderFrontRegardless()
         try? await Task.sleep(for: settle)
+        await untilStill(view)
         view.layoutSubtreeIfNeeded()
         let rep = NSBitmapImageRep(
             bitmapDataPlanes: nil, pixelsWide: Int(size.width) * 2, pixelsHigh: Int(size.height) * 2, bitsPerSample: 8, samplesPerPixel: 4,
@@ -86,6 +88,23 @@ enum ShellStage {
         window.title = title
         window.isReleasedWhenClosed = false
         return window
+    }
+
+    static func untilStill(_ view: NSView, every interval: Duration = .milliseconds(80), atMost attempts: Int = 20) async {
+        guard output != nil else { return }
+        func pixels() -> Data? {
+            view.layoutSubtreeIfNeeded()
+            let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds)!
+            view.cacheDisplay(in: view.bounds, to: rep)
+            return rep.tiffRepresentation
+        }
+        var previous = pixels()
+        for _ in 0..<attempts {
+            try? await Task.sleep(for: interval)
+            let current = pixels()
+            if current == previous { return }
+            previous = current
+        }
     }
 
     static func write(_ rep: NSBitmapImageRep, _ name: String) {

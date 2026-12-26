@@ -45,6 +45,7 @@ final class WidgetStage {
 
     func settle(_ duration: Duration = .milliseconds(900)) async {
         try? await Task.sleep(for: duration)
+        await ShellStage.untilStill(view)
     }
 
     func film(_ name: String, duration: Duration = .milliseconds(600), every interval: Duration = .milliseconds(40), change: () -> Void)
@@ -58,7 +59,7 @@ final class WidgetStage {
             try? await Task.sleep(for: interval)
             sheet.append(capture())
         }
-        write(name)
+        write("\(name)-film")
     }
 
     func capture() -> NSBitmapImageRep {

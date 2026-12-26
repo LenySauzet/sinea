@@ -46,6 +46,8 @@ macOS 26+ menu-bar app: a floating keyboard you write on by swiping on the track
 
 `SINEA_FRAMES=/tmp/sinea-frames swift test --filter WidgetRehearsal` (overlay) or `--filter ShellRehearsal` (hub, Settings, onboarding, menu bar icon) renders the scenes off-screen and writes PNGs to that folder; open them to check visuals. Never take real screen captures, and never launch or kill the installed app, unless asked.
 
+Render regression: `Scripts/renders.sh record` renders every rehearsal into `build/renders/reference` (local, git-ignored); after a change, `Scripts/renders.sh compare [test filter]` renders again into `build/renders/latest` and lists only the screens that differ, with a diff image per screen in `build/renders/diffs` (changed pixels in red). Review those, then record again once they are intended. Renders run serially and each capture waits until two frames 80 ms apart are identical (`ShellStage.untilStill`), so a scene renders the same every time; timed frames (`-<n>ms`) and filmstrips (`-film`) are mid-animation by design and not compared. The comparison tolerates antialiasing and shifts of up to 3 pixels.
+
 ## Motion policy
 
 Motion is an accent, like the serif. Tokens live in `Sources/Sinea/Design/Motion*.swift`; use them, never inline curves.
