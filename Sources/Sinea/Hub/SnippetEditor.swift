@@ -1,67 +1,60 @@
+import SineaCore
 import SwiftUI
 
 struct SnippetEditor: View {
-    @State var draft: SnippetDraft
-    let settings: SettingsStore
-    @Environment(\.dismiss) private var dismiss
+    private enum Field {
+        case trigger
+        case expansion
+    }
+
+    static let triggerWidth: CGFloat = 132
+
+    @Binding var draft: SnippetDraft
+    let snippets: [Snippet]
+    let save: () -> Void
+    let cancel: () -> Void
+    @FocusState private var focus: Field?
 
     var body: some View {
-        let problem = draft.problem(among: settings.snippets)
-        VStack(alignment: .leading, spacing: Space.l) {
-            Text(draft.original == nil ? "New Snippet" : "Edit Snippet")
-                .font(.system(size: 15, weight: .semibold))
-                .foregroundStyle(Palette.Ink.primary)
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Trigger").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
-                TextField("Trigger", text: $draft.trigger, prompt: Text("addr"))
-                    .textFieldStyle(.roundedBorder)
+        EntryEditor(
+            problem: draft.problem(among: snippets), hint: "Return to save · ⌥Return for a new line · Esc to cancel",
+            saveTitle: draft.original == nil ? "Add Snippet" : "Save", canSave: draft.canSave(among: snippets), save: submit,
+            cancel: cancel
+        ) {
+            HStack(alignment: .firstTextBaseline, spacing: Space.s) {
+                TextField("Trigger", text: $draft.trigger, prompt: Text("addr").foregroundStyle(Palette.Ink.tertiary))
                     .font(TextRole.literal.font)
-                    .labelsHidden()
-                if let problem {
-                    Label(problem, systemImage: Symbol.missing)
-                        .textRole(.caption)
-                        .foregroundStyle(Palette.Signal.warning)
-                }
-            }
-            VStack(alignment: .leading, spacing: Space.xs) {
-                Text("Replace with").textRole(.callout).foregroundStyle(Palette.Ink.secondary)
-                TextEditor(text: $draft.expansion)
-                    .font(TextRole.body.font)
-                    .scrollContentBackground(.hidden)
-                    .padding(Space.xs)
-                    .frame(height: 88)
-                    .background(RoundedRectangle(cornerRadius: Radius.control, style: .continuous).fill(Palette.Surface.card))
-                    .overlay(alignment: .topLeading) {
-                        if draft.expansion.isEmpty {
-                            Text("12 rue des Lilas, 75011 Paris")
-                                .textRole(.body)
-                                .foregroundStyle(Palette.Ink.tertiary)
-                                .padding(.horizontal, Space.s + 1)
-                                .padding(.vertical, Space.xs)
-                                .allowsHitTesting(false)
-                        }
-                    }
-                    .overlay(
-                        RoundedRectangle(cornerRadius: Radius.control, style: .continuous).strokeBorder(Palette.Line.control, lineWidth: 1)
-                    )
-                    .accessibilityLabel("Replace with")
-            }
-            HStack {
-                Spacer()
-                Button("Cancel", role: .cancel) { dismiss() }
-                    .keyboardShortcut(.cancelAction)
-                    .buttonStyle(.pill(.quiet))
-                Button(draft.original == nil ? "Add Snippet" : "Save") {
-                    draft.save(into: settings)
-                    dismiss()
-                }
-                .keyboardShortcut(.defaultAction)
-                .buttonStyle(.pill(.primary))
-                .disabled(!draft.canSave(among: settings.snippets))
+                    .focused($focus, equals: .trigger)
+                    .onSubmit(submit)
+                    .modifier(EntryField(isFocused: focus == .trigger))
+                    .frame(width: Self.triggerWidth)
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 11, weight: .medium))
+                    .foregroundStyle(Palette.Ink.tertiary)
+                    .accessibilityHidden(true)
+                TextField(
+                    "Replace with", text: $draft.expansion,
+                    prompt: Text("12 rue des Lilas, 75011 Paris").foregroundStyle(Palette.Ink.tertiary), axis: .vertical
+                )
+                .lineLimit(1...6)
+                .font(TextRole.body.font)
+                .focused($focus, equals: .expansion)
+                .onSubmit(submit)
+                .modifier(EntryField(isFocused: focus == .expansion))
             }
         }
-        .padding(Space.xl)
-        .frame(width: 420)
-        .background(Palette.Surface.panel)
+        .task { focus = draft.original == nil ? .trigger : .expansion }
+    }
+
+    private func submit() {
+        if !draft.hasTrigger && !draft.hasExpansion {
+            cancel()
+        } else if draft.canSave(among: snippets) {
+            save()
+        } else if !draft.hasTrigger {
+            focus = .trigger
+        } else if !draft.hasExpansion {
+            focus = .expansion
+        }
     }
 }

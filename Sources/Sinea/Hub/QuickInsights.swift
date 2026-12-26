@@ -4,7 +4,6 @@ import SwiftUI
 struct QuickInsights: View {
     private struct Tally: Identifiable {
         let figure: String
-        let value: Double
         let label: String
 
         var id: String { label }
@@ -42,7 +41,7 @@ struct QuickInsights: View {
             Text(tally.figure)
                 .displayRole(.tally)
                 .foregroundStyle(Palette.Ink.primary)
-                .slidingNumber(tally.value)
+                .monospacedDigit()
             Text(tally.label)
                 .textRole(.body)
                 .foregroundStyle(Palette.Ink.secondary)
@@ -78,11 +77,11 @@ struct QuickInsights: View {
         var tallies: [Tally] = []
         if let words = summary.figures.first(where: { $0.format == .compact }) {
             tallies.append(
-                Tally(figure: words.figure(words.value) + (words.unit(words.value) ?? ""), value: words.value ?? 0, label: "words in all"))
+                Tally(figure: words.figure(words.value) + (words.unit(words.value) ?? ""), label: "words in all"))
         }
-        tallies.append(Tally(figure: DisplayFormat.count(streak), value: Double(streak), label: streak == 1 ? "day streak" : "days streak"))
+        tallies.append(Tally(figure: DisplayFormat.count(streak), label: streak == 1 ? "day streak" : "days streak"))
         if let speed = summary.figures.first(where: { $0.format == .speed }) {
-            tallies.append(Tally(figure: speed.figure(speed.value), value: speed.value ?? 0, label: "wpm average"))
+            tallies.append(Tally(figure: speed.figure(speed.value), label: "wpm average"))
         }
         return tallies
     }

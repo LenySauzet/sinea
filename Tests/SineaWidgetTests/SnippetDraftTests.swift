@@ -8,6 +8,7 @@ struct SnippetDraftTests {
 
     @Test func explainsWhyASnippetCantBeSaved() {
         var draft = SnippetDraft()
+        #expect(!draft.hasTrigger && !draft.hasExpansion)
         #expect(!draft.canSave(among: existing))
         draft.trigger = "my addr"
         draft.expansion = "Home"
@@ -18,7 +19,27 @@ struct SnippetDraftTests {
         #expect(draft.problem(among: existing) == nil)
         #expect(draft.canSave(among: existing))
         draft.expansion = "  "
+        #expect(draft.hasTrigger && !draft.hasExpansion)
         #expect(!draft.canSave(among: existing))
+    }
+
+    @Test func addsAMultilineSnippetUnderItsTrimmedTrigger() {
+        let settings = SettingsStore(defaults: MemoryDefaults())
+        var draft = SnippetDraft()
+        draft.trigger = " sig "
+        draft.expansion = "Léa Martin\nProduct designer"
+        #expect(draft.save(into: settings) == Snippet(trigger: "sig", expansion: "Léa Martin\nProduct designer"))
+        #expect(settings.snippets.count == 1)
+    }
+
+    @Test func refusesToSaveAnInvalidDraft() {
+        let settings = SettingsStore(defaults: MemoryDefaults())
+        settings.addSnippet(trigger: "addr", expansion: "12 rue des Lilas")
+        var draft = SnippetDraft()
+        draft.trigger = "addr"
+        draft.expansion = "Elsewhere"
+        #expect(draft.save(into: settings) == nil)
+        #expect(settings.snippets == [Snippet(trigger: "addr", expansion: "12 rue des Lilas")])
     }
 
     @Test func editingKeepsItsOwnTriggerAndCanRenameIt() {

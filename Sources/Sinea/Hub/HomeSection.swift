@@ -35,15 +35,14 @@ struct HomeSection: View {
 
     private var greeting: some View {
         PageHeader(HomeGreeting.title(fullName: fullName, isReturning: activity.log.lifetime.words > 0))
-            .pageEntrance(0)
     }
 
     private var stacked: some View {
         HubPage(width: .fill) {
             greeting
-            banner.pageEntrance(1)
-            insights(isStacked: false).pageEntrance(2)
-            history.pageEntrance(3)
+            banner
+            insights(isStacked: false)
+            history
         }
     }
 
@@ -56,8 +55,8 @@ struct HomeSection: View {
             ZStack(alignment: .topTrailing) {
                 ScrollView {
                     VStack(alignment: .leading, spacing: Metrics.Hub.blockGap) {
-                        banner.pageEntrance(1)
-                        history.pageEntrance(3)
+                        banner
+                        history
                     }
                     .padding(.leading, padding.leading)
                     .padding(.trailing, padding.trailing + Metrics.Home.asideWidth + Metrics.Hub.blockGap)
@@ -69,7 +68,6 @@ struct HomeSection: View {
                 insights(isStacked: true)
                     .frame(width: Metrics.Home.asideWidth)
                     .padding(.trailing, padding.trailing)
-                    .pageEntrance(2)
             }
         }
     }

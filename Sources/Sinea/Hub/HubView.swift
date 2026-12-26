@@ -18,8 +18,6 @@ struct HubView: View {
     let actions: HubActions
     var today: Day?
     @State private var toasts = ToastHost()
-    @State private var openedSection: HubSection?
-    @State private var hasChangedSection = false
     @State private var isSettingsMounted = false
     @State private var settingsPresence = 0.0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -52,8 +50,6 @@ struct HubView: View {
                 Color.clear.hubShortcut(section.keyEquivalent) { model.show(section) }
             }
         }
-        .onAppear { openedSection = model.section }
-        .onChange(of: model.section) { hasChangedSection = true }
     }
 
     private var titlebar: some View {
@@ -87,6 +83,7 @@ struct HubView: View {
         switch goal.destination {
         case .keyboard: actions.openKeyboard()
         case .section(let section): model.show(section)
+        case .adding(let section): model.startAdding(in: section)
         case .gesture(let demo):
             model.gestureDemo = demo
             model.show(.gestures)
@@ -106,20 +103,15 @@ struct HubView: View {
         }
     }
 
-    private var animatesEntrance: Bool {
-        hasChangedSection || (openedSection.map { $0 != model.section } ?? false)
-    }
-
     private var panel: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.panel, style: .continuous)
         return ZStack(alignment: .topLeading) {
             page(model.section)
                 .id(model.section)
-                .transition(.asymmetric(insertion: .identity, removal: .opacity))
+                .transition(pageTransition)
         }
         .animation(Motion.pageOut, value: model.section)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .environment(\.animatesPageEntrance, animatesEntrance)
         .toastHost(toasts)
         .background(shape.fill(Palette.Surface.panel))
         .clipShape(shape)
@@ -127,6 +119,11 @@ struct HubView: View {
         .elevation(.panel)
         .padding([.bottom, .trailing], Metrics.Hub.panelInset)
         .padding(.top, Metrics.Hub.titlebarHeight)
+    }
+
+    private var pageTransition: AnyTransition {
+        let entrance = reduceMotion ? AnyTransition.opacity : .opacity.combined(with: .offset(y: Motion.pageRise))
+        return .asymmetric(insertion: entrance.animation(Motion.adaptive(Motion.pageIn, reduceMotion: reduceMotion)), removal: .opacity)
     }
 
     @ViewBuilder

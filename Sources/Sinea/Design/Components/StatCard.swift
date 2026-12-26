@@ -7,8 +7,6 @@ struct StatCard: View {
     let label: String
     var delta: String?
     var basis: String?
-    @State private var showsDelta = false
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     init(
         _ figure: String, value: Double, unit: String? = nil, label: String, delta: String? = nil, basis: String? = nil
@@ -27,11 +25,6 @@ struct StatCard: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("\(label): \(figure)\(unit.map { " \($0)" } ?? "")")
             .accessibilityValue(delta.map { "Up \($0)" } ?? "")
-            .task {
-                guard delta != nil, !showsDelta else { return }
-                if !reduceMotion { try? await Task.sleep(for: .seconds(Motion.deltaDelay)) }
-                withAnimation(Motion.adaptive(Motion.chip, reduceMotion: reduceMotion)) { showsDelta = true }
-            }
     }
 
     private var card: some View {
@@ -46,7 +39,7 @@ struct StatCard: View {
                 }
                 Spacer(minLength: Space.s)
                 if let delta {
-                    DeltaChip(text: delta).opacity(showsDelta ? 1 : 0)
+                    DeltaChip(text: delta)
                 }
             }
             .lineLimit(1)

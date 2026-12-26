@@ -23,7 +23,6 @@ struct GesturesSection: View {
                 Button("Show Welcome Again", action: showWelcome).buttonStyle(.pill(.ghost))
             }
             .padding(.top, Metrics.Hub.pagePadding.top)
-            .pageEntrance(0)
             HStack(alignment: .top, spacing: Space.l) {
                 ScrollView {
                     list(groups, gestures: gestures)
@@ -33,7 +32,6 @@ struct GesturesSection: View {
                 .scrollIndicators(.never)
                 .scrollEdgeFade()
                 .frame(width: Metrics.Hub.gestureListWidth)
-                .pageEntrance(1)
                 ScrollView {
                     VStack(spacing: Space.m) {
                         stageCard(shown)
@@ -45,7 +43,6 @@ struct GesturesSection: View {
                 .scrollIndicators(.automatic)
                 .scrollEdgeFade()
                 .frame(maxWidth: .infinity)
-                .pageEntrance(2)
             }
         }
         .hubPageWidth(.centered)

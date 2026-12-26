@@ -38,7 +38,7 @@ private struct IconButton<Label: View>: View {
         let state = pinned ?? Interaction(isHovered: isHovered, isPressed: isPressed, isFocused: isFocused)
         content(state)
             .contentShape(Rectangle())
-            .pressFeedback(state.isPressed, isHovered: state.isHovered)
+            .pressFeedback(state.isPressed)
             .hoverState($isHovered)
             .focusEffectDisabled()
     }

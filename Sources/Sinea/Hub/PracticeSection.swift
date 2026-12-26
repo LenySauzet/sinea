@@ -21,16 +21,14 @@ struct PracticeSection: View {
                     .buttonStyle(.pill(.ghost, size: .small))
                     .disabled((progress?.recordings ?? 0) == 0)
             }
-            .pageEntrance(0)
             Banner(
                 plate: .practice, headline: "Trace whole *sentences.*",
                 message:
                     "French sentences, one at a time, each in a single stroke. It builds speed, and each one you trace can help train Sinea.",
                 chips: ["One stroke per sentence", "Pick up where you left off"]
             )
-            .pageEntrance(1)
-            sessionCard(isPracticing: isPracticing).pageEntrance(2)
-            recordingsNote.pageEntrance(3)
+            sessionCard(isPracticing: isPracticing)
+            recordingsNote
         }
         .task(id: isPracticing) {
             let loaded = await actions.loadPractice()
@@ -71,7 +69,7 @@ struct PracticeSection: View {
                     HStack(alignment: .firstTextBaseline) {
                         HStack(spacing: 0) {
                             Text(progress.done, format: .number.locale(DisplayFormat.numbers))
-                                .slidingNumber(Double(progress.done))
+                                .monospacedDigit()
                             Text(" of \(DisplayFormat.count(progress.total)) sentences traced")
                         }
                         .font(.system(size: 12.5, weight: .medium))
@@ -82,7 +80,7 @@ struct PracticeSection: View {
                             .foregroundStyle(Palette.Ink.tertiary)
                     }
                     ProgressBar(fraction: progress.fraction)
-                        .animation(Motion.adaptive(Motion.count, reduceMotion: reduceMotion), value: progress.fraction)
+                        .animation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion), value: progress.fraction)
                 }
                 .accessibilityElement(children: .combine)
             }

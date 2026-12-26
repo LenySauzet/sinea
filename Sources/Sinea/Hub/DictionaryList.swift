@@ -22,11 +22,6 @@ enum DictionaryList {
         }
     }
 
-    static func problem(adding word: String, to words: [String]) -> String? {
-        let word = word.trimmingCharacters(in: .whitespacesAndNewlines)
-        return words.contains { $0.caseInsensitiveCompare(word) == .orderedSame } ? "Already in your dictionary" : nil
-    }
-
     static func importedWords(from text: String) -> [String] {
         var seen = Set<String>()
         return text.split(whereSeparator: \.isNewline)

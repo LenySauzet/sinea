@@ -11,6 +11,7 @@ extension GettingStarted {
         enum Destination: Equatable {
             case keyboard
             case section(HubSection)
+            case adding(HubSection)
             case gesture(GestureDemo)
         }
 
@@ -47,8 +48,8 @@ extension GettingStarted {
             case .sendText: .gesture(.send)
             case .fixWithGesture: .gesture(.deleteLetter)
             case .traceSentence: .gesture(.sentence)
-            case .addWord: .section(.dictionary)
-            case .createSnippet: .section(.snippets)
+            case .addWord: .adding(.dictionary)
+            case .createSnippet: .adding(.snippets)
             }
         }
     }

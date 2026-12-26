@@ -59,7 +59,8 @@ struct GettingStartedTests {
 
     @Test func gestureGoalsLeadToTheirDemo() {
         #expect(GettingStarted.Goal.fixWithGesture.destination == .gesture(.deleteLetter))
-        #expect(GettingStarted.Goal.addWord.destination == .section(.dictionary))
+        #expect(GettingStarted.Goal.addWord.destination == .adding(.dictionary))
+        #expect(GettingStarted.Goal.createSnippet.destination == .adding(.snippets))
         #expect(GettingStarted.Goal.traceWord.destination == .keyboard)
     }
 }

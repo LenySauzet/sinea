@@ -22,10 +22,10 @@ struct InboxButton: View {
                             .frame(width: Metrics.Titlebar.badge, height: Metrics.Titlebar.badge)
                             .overlay(Circle().strokeBorder(Palette.Surface.base, lineWidth: 1.5).padding(-1.5))
                             .offset(x: 1, y: -1)
-                            .transition(.scale.combined(with: .opacity))
+                            .transition(.opacity)
                     }
                 }
-                .animation(Motion.adaptive(Motion.grant, reduceMotion: reduceMotion), value: unread > 0)
+                .animation(Motion.adaptive(Motion.state, reduceMotion: reduceMotion), value: unread > 0)
         }
         .buttonStyle(.titlebar)
         .richTooltip(unread > 0 ? "Notifications · \(unread) unread" : "Notifications", alignment: .bottom, isEnabled: !isPresented)

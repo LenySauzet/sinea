@@ -97,7 +97,7 @@ struct SentHistoryList: View {
                         .padding(.top, Space.l)
                 }
             }
-            .animation(Motion.adaptive(Motion.resort, reduceMotion: reduceMotion), value: matches)
+            .animation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion), value: matches)
         }
     }
 

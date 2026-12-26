@@ -21,6 +21,7 @@ final class HubModel {
     var titlebarPopover: TitlebarPopover?
 
     var gestureDemo = GestureDemo.openAnywhere
+    var pendingAdd: HubSection?
     var historyQuery = ""
     var showsWhatsNew = false
 
@@ -56,6 +57,11 @@ final class HubModel {
         section = destination
         showsSettings = false
         titlebarPopover = nil
+    }
+
+    func startAdding(in destination: HubSection) {
+        pendingAdd = destination
+        show(destination)
     }
 
     func seenFigure(_ name: String) -> Double? {

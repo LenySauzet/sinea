@@ -30,11 +30,6 @@ struct DictionaryListTests {
         #expect(DictionaryList.arranged(entries, matching: "montreal", by: .name).map(\.word) == ["Montréal"])
     }
 
-    @Test func refusesADuplicateWhateverTheCase() {
-        #expect(DictionaryList.problem(adding: " figma ", to: ["Figma"]) == "Already in your dictionary")
-        #expect(DictionaryList.problem(adding: "Notion", to: ["Figma"]) == nil)
-    }
-
     @Test func importsOneWordPerLineAndExportsTheSame() {
         #expect(DictionaryList.importedWords(from: "Figma\n\n  Notion \nfigma\r\nXcode") == ["Figma", "Notion", "Xcode"])
         #expect(DictionaryList.exported(["Figma", "Notion"]) == "Figma\nNotion\n")

@@ -2,7 +2,6 @@ import SineaCore
 import SwiftUI
 
 struct SnippetsSection: View {
-
     @Bindable var model: HubModel
     @Bindable var settings: SettingsStore
     @State private var query = ""
@@ -26,20 +25,16 @@ struct SnippetsSection: View {
         let shown = shown
         HubPage(width: .centered) {
             PageHeader("Snippets", subtitle: "Trace or type a short word, and Sinea replaces it when you send.") {
-                Button {
-                    draft = SnippetDraft()
-                } label: {
+                Button(action: startAdding) {
                     Label("Add Snippet", systemImage: "plus")
                 }
                 .buttonStyle(.pill(.primary))
             }
-            .pageEntrance(0)
             Banner(
                 plate: .snippets, headline: "Short words, *long texts.*",
                 message: "An address, a signature, a link you paste all day: give it a short word and trace that instead.",
                 chips: ["addr → 12 rue des Lilas", "sig → your signature"]
             )
-            .pageEntrance(1)
             if !settings.snippets.isEmpty {
                 HStack {
                     Text(DisplayFormat.counted(settings.snippets.count, "snippet", "snippets"))
@@ -48,47 +43,70 @@ struct SnippetsSection: View {
                     Spacer()
                     SearchField(prompt: "Search snippets", text: $query, isFocused: $isSearchFocused)
                 }
-                .pageEntrance(2)
             }
-            listCard(shown).pageEntrance(3)
+            listCard(shown)
         }
         .hubShortcut("f") { isSearchFocused = true }
-        .sheet(item: $draft) { draft in
-            SnippetEditor(draft: draft, settings: settings)
-        }
+        .hubShortcut("n", action: startAdding)
         .destructiveConfirmation($confirmation)
+        .onChange(of: model.pendingAdd, initial: true) {
+            guard model.pendingAdd == .snippets else { return }
+            model.pendingAdd = nil
+            startAdding()
+        }
     }
 
     private func listCard(_ snippets: [Snippet]) -> some View {
         LazyVStack(spacing: 2) {
-            if snippets.isEmpty {
+            if draft != nil && draft?.original == nil {
+                editor.transition(.row(reduceMotion: reduceMotion))
+            }
+            if snippets.isEmpty && draft == nil {
                 emptyState
             }
             ForEach(snippets) { snippet in
-                let isSelected = selection.contains(snippet.trigger)
-                SnippetRow(
-                    snippet: snippet, isSelected: isSelected, isFocused: isListFocused && isSelected && selection.count == 1,
-                    copy: { copy(snippet) }, edit: { draft = SnippetDraft(editing: snippet) }, remove: { remove([snippet]) }
-                )
-                .onTapGesture(count: 2) { draft = SnippetDraft(editing: snippet) }
-                .onTapGesture { select(snippet.trigger) }
-                .contextMenu {
-                    Button("Edit…") { draft = SnippetDraft(editing: snippet) }
-                    Button("Copy Text") { copy(snippet) }
-                    Divider()
-                    Button("Remove") { remove(selection.contains(snippet.trigger) ? selected : [snippet]) }
+                Group {
+                    if draft?.original == snippet {
+                        editor
+                    } else {
+                        row(snippet)
+                    }
                 }
+                .transition(.row(reduceMotion: reduceMotion))
             }
         }
-        .animation(Motion.adaptive(Motion.resort, reduceMotion: reduceMotion), value: snippets)
+        .animation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion), value: snippets)
         .padding(6)
         .focusable()
         .focused($isListFocused)
         .focusEffectDisabled()
         .onMoveCommand { move($0, in: snippets) }
         .onDeleteCommand { if !selected.isEmpty { remove(selected) } }
-        .ribbonFlourish(settings.snippets.isEmpty)
+        .ribbonFlourish(settings.snippets.isEmpty && draft == nil)
         .cardSurface()
+    }
+
+    private func row(_ snippet: Snippet) -> some View {
+        let isSelected = selection.contains(snippet.trigger)
+        return SnippetRow(
+            snippet: snippet, isSelected: isSelected, isFocused: isListFocused && isSelected && selection.count == 1,
+            copy: { copy(snippet) }, edit: { startEditing(snippet) }, remove: { remove([snippet]) }
+        )
+        .onTapGesture(count: 2) { startEditing(snippet) }
+        .simultaneousGesture(TapGesture().onEnded { select(snippet.trigger) })
+        .contextMenu {
+            Button("Edit…") { startEditing(snippet) }
+            Button("Copy Text") { copy(snippet) }
+            Divider()
+            Button("Remove") { remove(selection.contains(snippet.trigger) ? selected : [snippet]) }
+        }
+    }
+
+    @ViewBuilder
+    private var editor: some View {
+        if let binding = Binding($draft) {
+            SnippetEditor(draft: binding, snippets: settings.snippets, save: saveDraft, cancel: cancelEditing)
+        }
     }
 
     private var selected: [Snippet] {
@@ -99,9 +117,7 @@ struct SnippetsSection: View {
     private var emptyState: some View {
         if settings.snippets.isEmpty {
             EmptyHero(title: "No snippets yet", caption: "Add one with a short word, like “addr”, and the text it stands for.") {
-                Button {
-                    draft = SnippetDraft()
-                } label: {
+                Button(action: startAdding) {
                     Label("Add Snippet", systemImage: "plus")
                 }
                 .buttonStyle(.pill(.primary))
@@ -139,6 +155,32 @@ struct SnippetsSection: View {
         case (let index?, _): next = min(index + 1, snippets.count - 1)
         }
         selection = [snippets[next].trigger]
+    }
+
+    private func startAdding() {
+        query = ""
+        withAnimation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion)) { draft = SnippetDraft() }
+    }
+
+    private func startEditing(_ snippet: Snippet) {
+        selection = [snippet.trigger]
+        withAnimation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion)) { draft = SnippetDraft(editing: snippet) }
+    }
+
+    private func cancelEditing() {
+        withAnimation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion)) { draft = nil }
+    }
+
+    private func saveDraft() {
+        guard let draft else { return }
+        withAnimation(Motion.adaptive(Motion.layout, reduceMotion: reduceMotion)) {
+            guard let saved = draft.save(into: settings) else { return }
+            self.draft = nil
+            selection = [saved.trigger]
+            guard draft.original == nil else { return }
+            toasts?.show(
+                Toast("Added “\(saved.trigger)”", action: Toast.Action(title: "Undo") { [settings] in settings.removeSnippet(saved) }))
+        }
     }
 
     private func copy(_ snippet: Snippet) {

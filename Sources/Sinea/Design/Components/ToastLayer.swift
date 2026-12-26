@@ -20,9 +20,10 @@ struct ToastLayer: View {
     private var transition: AnyTransition {
         guard !reduceMotion else { return .opacity.animation(Motion.reduced) }
         return .asymmetric(
-            insertion: .modifier(active: ToastMotion(progress: 0, rise: 12, scale: 0.96, blur: 4), identity: ToastMotion(progress: 1))
+            insertion: .modifier(active: ToastMotion(progress: 0, rise: 8), identity: ToastMotion(progress: 1, rise: 8))
                 .animation(Motion.toastIn),
-            removal: .modifier(active: ToastMotion(progress: 0, rise: 6), identity: ToastMotion(progress: 1)).animation(Motion.toastOut)
+            removal: .modifier(active: ToastMotion(progress: 0, rise: 4), identity: ToastMotion(progress: 1, rise: 4)).animation(
+                Motion.toastOut)
         )
     }
 }
