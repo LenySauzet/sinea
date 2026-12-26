@@ -16,6 +16,7 @@ nonisolated extension Motion {
     static let selectionDipUp: Double = 0.3
     static let hoverTravel = Animation.spring(duration: 0.26, bounce: 0)
     static let hoverLinger = Duration.milliseconds(240)
+    static let hoverTravelReach: CGFloat = 96
     static let segment = Animation.spring(duration: 0.3, bounce: 0.15)
     static let chip = Animation.easeInOut(duration: 0.15)
     static let pageOut = Animation.easeOut(duration: 0.1)

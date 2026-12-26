@@ -37,7 +37,7 @@ struct SidebarHoverHighlight: View {
             }
             return
         }
-        if isVisible && !reduceMotion {
+        if isVisible && !reduceMotion && abs(rect.midY - shown.midY) <= Motion.hoverTravelReach {
             if rect.minY != shown.minY { travels += 1 }
             withAnimation(Motion.hoverTravel) { shown = rect }
             withAnimation(Motion.hoverIn) { isVisible = true }

@@ -1,26 +1,15 @@
 import AppKit
-import QuartzCore
 
 final class RigidScrollEdgesView: NSView {
-    private static let settleDuration: TimeInterval = 1
     private static let tolerance: CGFloat = 1
     private static let scrolled = NSHashTable<NSScrollView>.weakObjects()
-    private static let settler = Settler()
-    private static var settleLink: CADisplayLink?
-    private static var lastScroll = Date.distantPast
+    private static let held = NSHashTable<NSClipView>.weakObjects()
 
-    static func holdEdges(after event: NSEvent) {
-        guard event.type == .scrollWheel, let window = event.window as? PointerWindow else { return }
-        if event.phase == .mayBegin || event.phase == .began || scrolled.count == 0 {
-            track(in: window, at: event.locationInWindow)
-        }
-        scrolled.allObjects.forEach(holdInside)
-        lastScroll = .now
-        if settleLink == nil, let view = window.contentView {
-            let link = view.displayLink(target: settler, selector: #selector(Settler.tick))
-            link.add(to: .main, forMode: .common)
-            settleLink = link
-        }
+    static func trackScrolling(after event: NSEvent) {
+        guard event.type == .scrollWheel, event.phase == .mayBegin || event.phase == .began,
+            let window = event.window as? PointerWindow
+        else { return }
+        track(in: window, at: event.locationInWindow)
     }
 
     static func pushesPastEdge(_ event: NSEvent) -> Bool {
@@ -46,14 +35,14 @@ final class RigidScrollEdgesView: NSView {
         var view = content.hitTest(content.convert(location, from: nil))
         while let current = view {
             if let scrollView = current as? NSScrollView {
-                lock(scrollView)
+                hold(scrollView)
                 scrolled.add(scrollView)
             }
             view = current.superview
         }
     }
 
-    static func holdInside(_ scrollView: NSScrollView) {
+    private static func holdInside(_ scrollView: NSScrollView) {
         let clip = scrollView.contentView
         let origin = clip.bounds.origin
         let inside = clamped(
@@ -71,28 +60,28 @@ final class RigidScrollEdgesView: NSView {
         return NSPoint(x: min(max(origin.x, leading), trailing), y: min(max(origin.y, top), bottom))
     }
 
-    private static func lock(_ scrollView: NSScrollView) {
+    private static func hold(_ scrollView: NSScrollView) {
         if scrollView.verticalScrollElasticity != .none { scrollView.verticalScrollElasticity = .none }
         if scrollView.horizontalScrollElasticity != .none { scrollView.horizontalScrollElasticity = .none }
-    }
-
-    private final class Settler: NSObject {
-        @objc func tick(_ link: CADisplayLink) {
-            RigidScrollEdgesView.scrolled.allObjects.forEach(RigidScrollEdgesView.holdInside)
-            guard Date.now.timeIntervalSince(RigidScrollEdgesView.lastScroll) > RigidScrollEdgesView.settleDuration else { return }
-            link.invalidate()
-            RigidScrollEdgesView.settleLink = nil
+        let clip = scrollView.contentView
+        guard !held.contains(clip) else { return }
+        held.add(clip)
+        clip.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(
+            forName: NSView.boundsDidChangeNotification, object: clip, queue: nil
+        ) { [weak scrollView] _ in
+            MainActor.assumeIsolated { scrollView.map(holdInside) }
         }
     }
 
     override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
-        enclosingScrollView.map(Self.lock)
+        enclosingScrollView.map(Self.hold)
     }
 
     override func layout() {
         super.layout()
-        enclosingScrollView.map(Self.lock)
+        enclosingScrollView.map(Self.hold)
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {

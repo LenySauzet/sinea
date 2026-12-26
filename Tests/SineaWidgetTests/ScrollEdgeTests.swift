@@ -38,7 +38,7 @@ struct ScrollEdgeTests {
         (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews)
     }
 
-    @Test func aScrollGestureLocksAndHoldsTheScrollViewUnderThePointer() throws {
+    @Test func aScrollViewIsHeldInsideItsRangeTheMomentItLeavesIt() throws {
         let fixture = ShellFixture()
         _ = NSApplication.shared
         fixture.hub.showSettings(.general)
@@ -51,7 +51,6 @@ struct ScrollEdgeTests {
         #expect(scrollView.verticalScrollElasticity == .none)
         let clip = scrollView.contentView
         clip.scroll(to: NSPoint(x: 0, y: -60))
-        RigidScrollEdgesView.holdInside(scrollView)
         #expect(clip.bounds.origin.y == -clip.contentInsets.top)
     }
 
