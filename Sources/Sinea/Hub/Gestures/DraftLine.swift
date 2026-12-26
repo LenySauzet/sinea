@@ -7,7 +7,8 @@ struct DraftLine: View {
     private static let placeholder = "Point at a letter, tap, trace, lift"
     private static let fontSize = Metrics.draftFontSize * MiniWidget.scale * 1.2
     private static let font = NSFont.systemFont(ofSize: fontSize)
-    private static let flight: CGFloat = 54
+    private static let flight = Metrics.draftMinimumHeight * MiniWidget.scale
+    private static let stops = (0...sentence.count).map { width(String(sentence.prefix($0))) }
 
     let demo: GestureDemo
     let frame: GestureFrame
@@ -32,16 +33,16 @@ struct DraftLine: View {
             }
         case .send, .sendAsTraced:
             let rise = Easing.segment(e, 0.18, 1)
-            let clean = demo == .send ? Easing.easeInOut(Easing.segment(e, 0, 0.3)) : 0
+            let clean = demo == .send ? Easing.easeInOut(Easing.segment(e, 0, 0.18)) : 0
             ZStack(alignment: .leading) {
                 ZStack(alignment: .leading) {
                     Text(Self.sentence).opacity(1 - clean)
                     Text(Self.cleaned).opacity(clean)
                 }
-                .offset(y: -Self.flight * rise)
+                .offset(y: -Self.flight * Easing.settle(rise))
                 .scaleEffect(1 - 0.06 * rise, anchor: .leading)
-                .blur(radius: 3 * Easing.segment(rise, 0.5, 1))
-                .opacity(1 - Easing.segment(rise, 0.55, 1))
+                .blur(radius: 3 * Easing.segment(rise, 0.2, 0.7))
+                .opacity(1 - Easing.easeInOut(Easing.segment(rise, 0.05, 0.6)))
                 caret
                     .offset(x: Self.width(Self.sentence))
                     .opacity(1 - Easing.segment(e, 0, 0.15))
@@ -121,9 +122,20 @@ struct DraftLine: View {
         case .moveCursor:
             let start = Self.width(Self.sentence)
             let end = Self.width("sounds good")
+            let floating = start + (end - start) * frame.caret
+            let landing = Self.stops.min { abs($0 - floating) < abs($1 - floating) } ?? floating
+            let mode = frame.cursorMode
             Text(Self.sentence)
                 .overlay(alignment: .leading) {
-                    caret.offset(x: start + (end - start) * frame.caret - Self.caretWidth / 2)
+                    caret
+                        .opacity(1 - mode + 0.45 * mode)
+                        .offset(x: landing - Self.caretWidth / 2)
+                }
+                .overlay(alignment: .leading) {
+                    floatingCaret
+                        .scaleEffect(0.72 + 0.28 * mode)
+                        .opacity(mode)
+                        .offset(x: floating - Self.caretWidth * 0.7, y: -1.5 * mode)
                 }
         case .otherReadings:
             let lit = Easing.segment(e, 0, 0.3)
@@ -147,6 +159,14 @@ struct DraftLine: View {
             .frame(width: Self.caretWidth, height: Metrics.draftLineHeight * MiniWidget.scale)
             .shadow(color: Palette.caret.opacity(0.7), radius: 2)
             .padding(.horizontal, 0.5)
+    }
+
+    private var floatingCaret: some View {
+        Capsule()
+            .fill(Palette.caret)
+            .frame(width: Self.caretWidth * 1.4, height: Metrics.draftLineHeight * MiniWidget.scale * 1.12)
+            .shadow(color: .black.opacity(0.55), radius: 3, y: 2)
+            .shadow(color: Palette.trailMiddle.opacity(0.35), radius: 6)
     }
 
     static func width(_ text: String) -> CGFloat {

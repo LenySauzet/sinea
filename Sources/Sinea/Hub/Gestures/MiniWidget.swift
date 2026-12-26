@@ -20,6 +20,7 @@ struct MiniWidget: View {
         let openness = demo.opensKeyboard ? frame.unfold : 1
         let open = CGFloat(max(openness, 0))
         let settled = min(open, 1)
+        let hover = CGFloat(frame.pillHover) * (1 - settled)
         let pill = Metrics.pillRestingSize
         let width = pill.width + (Self.panel.width - pill.width) * open
         let height = pill.height + (Self.panel.height - pill.height) * open
@@ -28,36 +29,39 @@ struct MiniWidget: View {
         let reveal = Easing.segment(openness, 0.3, 1)
         ZStack(alignment: .bottom) {
             shape.fill(LinearGradient(colors: [Color(hex: 0x18181F), Color(hex: 0x101015)], startPoint: .top, endPoint: .bottom))
-            keys
-                .padding(Metrics.panelPadding * Self.scale)
-                .frame(width: Self.panel.width, height: Self.panel.height, alignment: .bottom)
-                .scaleEffect(0.97 + 0.03 * reveal, anchor: .bottom)
+            shape.fill(.white.opacity(0.2 * hover))
+            content
+                .frame(width: Self.panel.width, height: Self.panel.height)
+                .scaleEffect(0.96 + 0.04 * reveal, anchor: .bottom)
                 .blur(radius: 12 * Self.scale * (1 - reveal))
                 .opacity(reveal)
         }
-        .frame(width: width, height: height)
+        .frame(width: width, height: height, alignment: .bottom)
         .clipShape(shape)
-        .overlay(shape.strokeBorder(.white.opacity(0.22 - 0.1 * settled), lineWidth: 0.75))
+        .overlay(shape.strokeBorder(.white.opacity(0.22 - 0.1 * settled + 0.3 * hover), lineWidth: 0.75))
         .overlay(
             shape.inset(by: 0.75).stroke(
                 LinearGradient(colors: [.white.opacity(0.08 * settled), .clear], startPoint: .top, endPoint: .center), lineWidth: 0.75)
         )
+        .scaleEffect(1 + 0.2 * hover, anchor: .bottom)
         .shadow(color: .black.opacity(0.55), radius: 18, y: 12)
         .frame(width: Self.panel.width, height: Self.panel.height, alignment: .bottom)
-        .overlay(alignment: .top) {
-            VStack(spacing: 0) {
-                DraftLine(demo: demo, frame: frame)
-                    .opacity(draftOpacity)
-                    .padding(.horizontal, (Metrics.panelPadding + Self.draftInset) * Self.scale)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .frame(height: Metrics.draftMinimumHeight * Self.scale)
-                suggestions
-                    .opacity(draftOpacity)
-                    .frame(height: Metrics.suggestionHeight * Self.scale)
-            }
-            .padding(.top, Metrics.panelPadding * Self.scale)
-            .opacity(reveal)
+    }
+
+    private var content: some View {
+        VStack(spacing: 0) {
+            DraftLine(demo: demo, frame: frame)
+                .opacity(draftOpacity)
+                .padding(.horizontal, (Metrics.panelPadding + Self.draftInset) * Self.scale)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(height: Metrics.draftMinimumHeight * Self.scale)
+                .clipped()
+            suggestions
+                .opacity(draftOpacity)
+                .frame(height: Metrics.suggestionHeight * Self.scale)
+            keys
         }
+        .padding(Metrics.panelPadding * Self.scale)
     }
 
     private var layout: KeyboardLayout {
@@ -86,6 +90,7 @@ struct MiniWidget: View {
             shape.fill(GestureCanvas.accent.opacity(0.32 * lit))
             shape.strokeBorder(stroke, lineWidth: 0.5)
             label(key.role, lit: lit)
+                .opacity(1 - frame.cursorMode)
         }
         .scaleEffect(1 - 0.07 * press)
     }

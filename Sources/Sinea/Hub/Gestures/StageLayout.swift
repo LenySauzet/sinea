@@ -33,6 +33,8 @@ nonisolated struct StageLayout: Sendable {
 
     var keyPitch: CGFloat { Metrics.keyPitch * MiniWidget.scale }
 
+    var captionCenter: CGPoint { CGPoint(x: Self.size.width / 2, y: (panel.maxY + pad.minY) / 2) }
+
     var pillCenter: CGPoint { CGPoint(x: panel.midX, y: panel.maxY - Metrics.pillRestingSize.height / 2) }
 
     func keyCenter(_ letter: Character) -> CGPoint? {

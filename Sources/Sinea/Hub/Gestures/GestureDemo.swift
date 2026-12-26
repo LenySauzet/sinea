@@ -16,12 +16,23 @@ nonisolated enum GestureDemo: String, CaseIterable, Hashable, Sendable {
     case moveCursor
     case otherReadings
 
-    var loopDuration: Double {
+    var beatDuration: Double {
         switch self {
-        case .sentence: 4.4
-        case .trace: 2.8
+        case .sentence: 5
+        case .trace: 3.4
+        case .moveCursor: 3
+        case .openFromPill: 2.8
+        case .close: 2.2
         default: 2.6
         }
+    }
+
+    var beatCount: Int {
+        self == .close ? 2 : editCommand?.startingMotions.count ?? 1
+    }
+
+    var loopDuration: Double {
+        beatDuration * Double(beatCount)
     }
 
     var opensKeyboard: Bool {

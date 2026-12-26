@@ -6,6 +6,13 @@ nonisolated struct GestureChoreography: Sendable {
     static let resetFadeIn = 0.15
     static let resetFadeOut = 0.22
     static let fireTime = 0.6
+    static let pillClick = 0.74
+    static let outsideClick = 0.62
+    static let firstTap = 0.16
+    static let secondTap = 0.52
+    static let slideStart = 0.8
+    static let restStart = 0.14
+    static let cursorEngage = 0.56
 
     let demo: GestureDemo
     let layout: StageLayout
@@ -18,44 +25,69 @@ nonisolated struct GestureChoreography: Sendable {
     var loopDuration: Double { demo.loopDuration }
 
     func frame(at time: Double) -> GestureFrame {
-        let t = time.truncatingRemainder(dividingBy: loopDuration)
-        var frame = motion(at: t < 0 ? t + loopDuration : t)
+        let t = wrapped(time)
+        let beat = min(Int(t / demo.beatDuration), demo.beatCount - 1)
+        var frame = motion(at: t - Double(beat) * demo.beatDuration, beat: beat)
         frame.progress = t / loopDuration
         return frame
     }
 
     func resetOpacity(at time: Double) -> Double {
-        let t = time.truncatingRemainder(dividingBy: loopDuration)
+        let duration = demo.beatDuration
+        let t = wrapped(time).truncatingRemainder(dividingBy: duration)
         if t < Self.resetFadeIn { return Easing.easeInOut(Easing.segment(t, 0, Self.resetFadeIn)) }
-        return 1 - Easing.easeInOut(Easing.segment(t, loopDuration - Self.resetFadeOut, loopDuration))
+        return 1 - Easing.easeInOut(Easing.segment(t, duration - Self.resetFadeOut, duration))
+    }
+
+    private func wrapped(_ time: Double) -> Double {
+        let t = time.truncatingRemainder(dividingBy: loopDuration)
+        return t < 0 ? t + loopDuration : t
     }
 
     var restingFrame: GestureFrame {
-        var frame = motion(at: restingMoment)
+        var frame = motion(at: restingMoment, beat: 0)
         frame.trails = []
         frame.screenTrails = []
         frame.ripples = []
+        frame.screenRipples = []
         frame.isFiring = false
         frame.isResting = true
         frame.fingers = frame.fingers.map { Finger(position: $0.position) }
-        frame.effect = demo == .send || demo == .sendAsTraced ? 0.5 : 1
+        frame.effect = demo == .send || demo == .sendAsTraced ? 0.18 : 1
         frame.unfold = demo == .close ? 0 : 1
         frame.reveals = frame.reveals.map { _ in 1 }
         frame.caret = 1
+        frame.cursorMode = 0
         frame.keyPress = 0
         frame.keycapPress = frame.keycapPress.map { _ in 0 }
+        frame.pillHover = 0
+        frame.pointer = nil
         frame.progress = 0
-        if demo == .openFromPill { frame.pointer = nil }
+        frame.caption = restingCaption ?? ""
+        frame.captionOpacity = restingCaption == nil ? 0 : 1
         if let path = tracePath {
             let screen = path.resampled(count: 120)
             frame.screenTrails = [CometTrail(points: screen, width: 3, glowWidth: 7, opacity: 0.45)]
             frame.trails = [CometTrail(points: screen.map(layout.onPad), width: 5, glowWidth: 10, opacity: 0.4)]
             frame.keyGlow = Dictionary(tracedLetters.map { ($0, 0.4) }, uniquingKeysWith: max)
-            frame.fingers = [Finger(position: layout.onPad(path.point(at: 0)))]
+            frame.fingers = [Finger(position: layout.onPad(path.point(at: 0)), hold: 1, charge: 1)]
         } else {
             frame.trails = frame.guides.map { CometTrail(points: $0, width: 5, glowWidth: 10, opacity: 0.4) }
         }
+        if demo == .moveCursor {
+            frame.fingers = frame.fingers.map { Finger(position: $0.position, hold: 1, charge: 1) }
+            frame.caret = 0.6
+            frame.cursorMode = 1
+        }
         return frame
+    }
+
+    private var restingCaption: String? {
+        switch demo {
+        case .trace, .sentence: "Tap, tap and hold, slide, lift"
+        case .moveCursor: "Rest two fingers, then glide"
+        default: nil
+        }
     }
 
     private var restingMoment: Double {
@@ -71,8 +103,9 @@ nonisolated struct GestureChoreography: Sendable {
         let c = restingSpot
         let w = layout.pad.width
         switch motion {
-        case .twoFingerTap, .twoFingerClick: return tap(count: 2, at: c, time: t)
-        case .threeFingerTap, .threeFingerHold: return tap(count: 3, at: c, time: t)
+        case .twoFingerTap: return touch(count: 2, at: c, clicks: false, time: t)
+        case .twoFingerClick: return touch(count: 2, at: c, clicks: true, time: t)
+        case .threeFingerTap, .threeFingerHold: return touch(count: 3, at: c, clicks: false, time: t)
         case .twoFingerSwipeLeft:
             return swipe(count: 2, from: CGPoint(x: c.x + w * 0.17, y: c.y), by: CGVector(dx: -w * 0.34, dy: 0), at: t)
         case .twoFingerSwipeRight:
@@ -84,37 +117,48 @@ nonisolated struct GestureChoreography: Sendable {
         CGPoint(x: layout.pad.midX, y: layout.pad.midY + layout.pad.height * 0.06)
     }
 
-    private func motion(at t: Double) -> GestureFrame {
+    private func motion(at t: Double, beat: Int) -> GestureFrame {
         let c = layout.padCenter
         let h = layout.pad.height
         let w = layout.pad.width
+        let panel = layout.panel
         switch demo {
         case .openAnywhere:
             var frame = swipe(count: 3, from: CGPoint(x: c.x, y: c.y - h * 0.24), by: CGVector(dx: 0, dy: h * 0.48), at: t)
-            frame.unfold = unfold(at: t)
+            frame.unfold = opening(at: t, from: Self.fireTime)
+            return frame
+        case .close where beat == 0:
+            var frame = swipe(count: 2, from: CGPoint(x: c.x, y: c.y - h * 0.24), by: CGVector(dx: 0, dy: h * 0.48), at: t)
+            frame.unfold = closing(at: t, from: Self.fireTime)
             return frame
         case .close:
-            var frame = swipe(count: 2, from: CGPoint(x: c.x, y: c.y - h * 0.24), by: CGVector(dx: 0, dy: h * 0.48), at: t)
-            frame.unfold = unfold(at: t)
+            var frame = pointAndClick(
+                from: CGPoint(x: panel.midX + 36, y: panel.minY + 54), to: CGPoint(x: panel.maxX + 34, y: panel.minY + 34),
+                clickAt: Self.outsideClick, at: t)
+            frame.unfold = closing(at: t, from: Self.outsideClick + 0.04)
+            frame.pointer?.opacity *= 1 - Easing.segment(t, demo.beatDuration - 0.6, demo.beatDuration - 0.3)
             return frame
         case .send:
             var frame = swipe(count: 2, from: CGPoint(x: c.x, y: c.y + h * 0.24), by: CGVector(dx: 0, dy: -h * 0.48), at: t)
             frame.effect = departure(at: t)
             return frame
         case .openFromPill:
-            var frame = swipe(count: 2, from: CGPoint(x: c.x, y: c.y + h * 0.24), by: CGVector(dx: 0, dy: -h * 0.48), at: t)
-            frame.unfold = unfold(at: t)
-            frame.pointer = CGPoint(x: layout.pillCenter.x + 9, y: layout.pillCenter.y - 1 - 3 * Easing.settle(Easing.segment(t, 0, 0.3)))
+            let pill = layout.pillCenter
+            var frame = pointAndClick(
+                from: CGPoint(x: pill.x - 92, y: pill.y - 66), to: pill, clickAt: Self.pillClick, at: t)
+            frame.unfold = opening(at: t, from: Self.pillClick + 0.04)
+            frame.pillHover = Easing.easeInOut(Easing.segment(t, Self.pillClick - 0.2, Self.pillClick - 0.08))
+            frame.pointer?.opacity *= 1 - Easing.segment(t, Self.pillClick + 0.12, Self.pillClick + 0.36)
             return frame
         case .deleteLetter, .deleteWord, .undo, .redo:
-            return perform(demo.editCommand?.primaryMotion ?? .twoFingerTap, at: t)
+            return perform(demo.editCommand?.startingMotions[beat] ?? .twoFingerTap, at: t)
         case .moveCursor:
-            return restThenMove(from: CGPoint(x: c.x + w * 0.16, y: restingSpot.y), by: -w * 0.34, at: t)
+            return restThenGlide(from: CGPoint(x: c.x + w * 0.16, y: restingSpot.y), by: -w * 0.34, at: t)
         case .typeKey:
             let key = layout.keyCenter("e").map(layout.onPad) ?? c
             return press(at: key, clicks: [0.5], key: "e", time: t)
         case .otherReadings:
-            return press(at: CGPoint(x: c.x - w * 0.06, y: c.y - h * 0.04), clicks: [0.45, 0.63], key: nil, time: t)
+            return press(at: CGPoint(x: c.x - w * 0.06, y: c.y - h * 0.04), clicks: [0.45, 0.66], key: nil, time: t)
         case .sendAsTraced:
             return keys(at: t)
         case .trace, .sentence:
@@ -126,10 +170,24 @@ nonisolated struct GestureChoreography: Sendable {
         Easing.cubic(0.4, 0, 0.2, 1, Easing.segment(t, Self.fireTime, Self.fireTime + 0.8))
     }
 
-    private func unfold(at t: Double) -> Double {
-        let elapsed = max(t - Self.fireTime, 0)
-        guard demo == .close else { return Motion.morphSpring.value(target: 1.0, time: elapsed) }
-        return 1 - Motion.settleSpring.value(target: 1.0, time: elapsed)
+    private func opening(at t: Double, from start: Double) -> Double {
+        Motion.morphSpring.value(target: 1.0, time: max(t - start, 0))
+    }
+
+    private func closing(at t: Double, from start: Double) -> Double {
+        1 - Motion.settleSpring.value(target: 1.0, time: max(t - start, 0))
+    }
+
+    private func clickDepth(_ t: Double, at start: Double) -> Double {
+        Easing.easeInOut(Easing.segment(t, start - 0.04, start)) * (1 - Easing.easeInOut(Easing.segment(t, start + 0.1, start + 0.2)))
+    }
+
+    private func captioned(_ frame: inout GestureFrame, _ steps: [(text: String, start: Double, end: Double)], at t: Double) {
+        guard let step = steps.first(where: { t >= $0.start && t < $0.end }) else { return }
+        frame.caption = step.text
+        frame.captionOpacity =
+            Easing.easeInOut(Easing.segment(t, step.start, step.start + 0.08))
+            * (1 - Easing.easeInOut(Easing.segment(t, step.end - 0.08, step.end)))
     }
 
     private func hand(_ count: Int) -> [(offset: CGVector, delay: Double)] {
@@ -194,41 +252,48 @@ nonisolated struct GestureChoreography: Sendable {
         return frame
     }
 
-    func tap(count: Int, at center: CGPoint, time t: Double) -> GestureFrame {
+    func touch(count: Int, at center: CGPoint, clicks: Bool, time t: Double) -> GestureFrame {
         var frame = GestureFrame()
+        let click = 0.3
         for finger in hand(count) {
             let point = CGPoint(x: center.x + finger.offset.dx, y: center.y + finger.offset.dy)
             let landing = 0.12 + finger.delay
             let down = Easing.easeInOut(Easing.segment(t, landing - 0.05, landing))
-            let up = Easing.easeIn(Easing.segment(t, 0.3 + finger.delay * 0.5, 0.42 + finger.delay * 0.5))
+            let raise = clicks ? 0.5 : 0.3
+            let up = Easing.easeIn(Easing.segment(t, raise + finger.delay * 0.5, raise + 0.12 + finger.delay * 0.5))
             frame.fingers.append(
                 Finger(
                     position: point,
                     scale: (1.18 - 0.18 * Easing.spring(elapsed: t - landing + 0.05, duration: 0.24, bounce: 0.2)) * (1 - 0.1 * up),
-                    opacity: down * (1 - up)))
-            frame.ripples.append(Ripple(center: point, progress: Easing.segment(t, landing, landing + 0.44)))
-            frame.ripples.append(Ripple(center: point, progress: Easing.segment(t, landing + 0.1, landing + 0.6), strength: 0.8))
+                    opacity: down * (1 - up), press: clicks ? clickDepth(t, at: click) : 0))
+            if clicks {
+                frame.ripples.append(Ripple(center: point, progress: Easing.segment(t, click, click + 0.28), isClick: true))
+            } else {
+                frame.ripples.append(Ripple(center: point, progress: Easing.segment(t, landing, landing + 0.44)))
+                frame.ripples.append(Ripple(center: point, progress: Easing.segment(t, landing + 0.1, landing + 0.6), strength: 0.8))
+            }
             frame.guides.append([point])
         }
-        frame.isFiring = t > 0.14 && t < 0.44
-        frame.effect = Easing.settle(Easing.segment(t, 0.24, 0.75))
+        let fired = clicks ? click : 0.14
+        frame.isFiring = t > fired && t < fired + 0.3
+        frame.effect = Easing.settle(Easing.segment(t, fired + 0.1, fired + 0.61))
         return frame
     }
 
     func press(at point: CGPoint, clicks: [Double], key: Character?, time t: Double) -> GestureFrame {
         var frame = GestureFrame()
         let lift = Easing.easeIn(Easing.segment(t, 1.0, 1.16))
-        let squeeze = clicks.map { Easing.bump(Easing.segment(t, $0, $0 + 0.13)) }.max() ?? 0
+        let depth = clicks.map { clickDepth(t, at: $0) }.max() ?? 0
         let approach = CGFloat(1 - Easing.settle(Easing.segment(t, 0.08, 0.4)))
         frame.fingers = [
             Finger(
                 position: CGPoint(x: point.x - 5 * approach, y: point.y + 7 * approach),
-                scale: touchScale(t, start: 0.1) * (1 - 0.1 * squeeze) * (1 - 0.16 * lift),
+                scale: touchScale(t, start: 0.1) * (1 - 0.16 * lift),
                 opacity: appearance(t, start: 0.06) * (1 - lift),
-                halo: squeeze)
+                press: depth)
         ]
         frame.ripples = clicks.enumerated().map { index, start in
-            Ripple(center: point, progress: Easing.segment(t, start, start + 0.42), strength: index == 0 ? 1 : 0.85)
+            Ripple(center: point, progress: Easing.segment(t, start, start + 0.28), strength: index == 0 ? 1 : 0.85, isClick: true)
         }
         frame.guides = [[point]]
         if let key {
@@ -236,7 +301,7 @@ nonisolated struct GestureChoreography: Sendable {
             let lit = Easing.segment(t, clicks[0], clicks[0] + 0.05) * (1 - Easing.segment(t, clicks[0] + 0.35, clicks[0] + 0.75))
             frame.keyGlow = [key: max(hover * (1 - lift), lit)]
             frame.pressedKey = key
-            frame.keyPress = squeeze
+            frame.keyPress = depth
         }
         let fired = clicks.last ?? 0
         frame.isFiring = t > fired && t < fired + 0.28
@@ -244,10 +309,53 @@ nonisolated struct GestureChoreography: Sendable {
         return frame
     }
 
-    func restThenMove(from origin: CGPoint, by distance: CGFloat, at t: Double) -> GestureFrame {
+    func pointAndClick(from start: CGPoint, to target: CGPoint, clickAt click: Double, at t: Double) -> GestureFrame {
         var frame = GestureFrame()
-        let lift = Easing.easeIn(Easing.segment(t, 1.6, 1.78))
-        let glide = { (time: Double) -> Double in Easing.cubic(0.45, 0, 0.25, 1, Easing.segment(time, 0.62, 1.55)) }
+        let travel = { (time: Double) -> CGFloat in CGFloat(Easing.cubic(0.4, 0, 0.2, 1, Easing.segment(time, 0.16, click - 0.12))) }
+        let reach = CGVector(dx: (target.x - start.x) * 0.55, dy: (target.y - start.y) * 0.55)
+        let origin = CGPoint(x: restingSpot.x - reach.dx / 2, y: restingSpot.y - reach.dy / 2)
+        let position = { (time: Double) -> CGPoint in
+            CGPoint(x: origin.x + reach.dx * travel(time), y: origin.y + reach.dy * travel(time))
+        }
+        let lift = Easing.easeIn(Easing.segment(t, click + 0.26, click + 0.42))
+        let depth = clickDepth(t, at: click)
+        var finger = Finger(
+            position: position(t), scale: touchScale(t, start: 0.06) * (1 - 0.16 * lift), opacity: appearance(t, start: 0.02) * (1 - lift),
+            press: depth)
+        if t > 0.16, t < click,
+            let trail = CometTrail.sampling(
+                window: Self.swipeWindow, at: t, since: 0.16, width: 8, glowWidth: 14, opacity: 0.8, position: position)
+        {
+            frame.trails = [trail]
+            finger.glow = trail.intensity * trail.opacity
+        }
+        frame.fingers = [finger]
+        let end = position(click)
+        frame.guides = [[origin, end]]
+        frame.ripples = [
+            Ripple(center: origin, progress: Easing.segment(t, 0.06, 0.46), strength: 0.6),
+            Ripple(center: end, progress: Easing.segment(t, click, click + 0.28), isClick: true),
+        ]
+        let travelled = travel(t)
+        frame.pointer = Pointer(
+            position: CGPoint(x: start.x + (target.x - start.x) * travelled, y: start.y + (target.y - start.y) * travelled),
+            opacity: appearance(t, start: 0.04), press: depth)
+        frame.screenRipples = [Ripple(center: target, progress: Easing.segment(t, click, click + 0.3), strength: 0.8, isClick: true)]
+        frame.isFiring = t > click - 0.02 && t < click + 0.3
+        frame.effect = Easing.settle(Easing.segment(t, click, click + 0.5))
+        return frame
+    }
+
+    func restThenGlide(from origin: CGPoint, by distance: CGFloat, at t: Double) -> GestureFrame {
+        var frame = GestureFrame()
+        let engage = Self.cursorEngage
+        let glideStart = engage + 0.2
+        let glideEnd = 1.8
+        let lift = Easing.easeIn(Easing.segment(t, 1.9, 2.06))
+        let glide = { (time: Double) -> Double in Easing.cubic(0.45, 0, 0.25, 1, Easing.segment(time, glideStart, glideEnd)) }
+        let charge = Easing.easeInOut(Easing.segment(t, Self.restStart, engage))
+        let hold =
+            Easing.segment(t, Self.restStart - 0.04, Self.restStart + 0.04) * (1 - 0.55 * Easing.segment(t, engage + 0.06, engage + 0.3))
         for (index, finger) in hand(2).enumerated() {
             let base = CGPoint(x: origin.x + finger.offset.dx, y: origin.y + finger.offset.dy)
             let position = { (time: Double) -> CGPoint in
@@ -256,10 +364,10 @@ nonisolated struct GestureChoreography: Sendable {
             }
             var shown = Finger(
                 position: position(t), scale: touchScale(t, start: finger.delay) * (1 - 0.16 * lift),
-                opacity: appearance(t, start: finger.delay) * (1 - lift), halo: Easing.bump(Easing.segment(t, 0.18, 0.62)))
-            if t > 0.62, t < 1.78,
+                opacity: appearance(t, start: finger.delay) * (1 - lift), hold: hold * (1 - lift), charge: charge)
+            if t > glideStart, t < 2.06,
                 let trail = CometTrail.sampling(
-                    window: Self.swipeWindow, at: t, since: 0.62, opacity: 1 - Easing.segment(t, 1.6, 1.78), position: position)
+                    window: Self.swipeWindow, at: t, since: glideStart, opacity: 1 - Easing.segment(t, 1.9, 2.06), position: position)
             {
                 frame.trails.append(trail)
                 shown.glow = trail.intensity * trail.opacity
@@ -267,9 +375,12 @@ nonisolated struct GestureChoreography: Sendable {
             frame.fingers.append(shown)
             frame.guides.append([base, CGPoint(x: base.x + distance, y: base.y)])
             frame.ripples.append(Ripple(center: base, progress: Easing.segment(t, finger.delay, finger.delay + 0.42)))
+            frame.ripples.append(Ripple(center: base, progress: Easing.segment(t, engage, engage + 0.4), strength: 0.7))
         }
         frame.caret = glide(t)
+        frame.cursorMode = Easing.settle(Easing.segment(t, engage, engage + 0.16)) * (1 - Easing.easeInOut(Easing.segment(t, 1.96, 2.14)))
         frame.effect = frame.caret
+        captioned(&frame, [("Rest two fingers", 0.04, engage + 0.08), ("Glide", engage + 0.08, 1.9), ("Lift", 1.9, 2.5)], at: t)
         return frame
     }
 
@@ -302,7 +413,7 @@ nonisolated struct GestureChoreography: Sendable {
     }
 
     var travel: (start: Double, end: Double) {
-        demo == .sentence ? (0.28, 3.4) : (0.28, 1.5)
+        (Self.slideStart, demo == .sentence ? 3.9 : 2.0)
     }
 
     func visitTime(ofLetter index: Int, on path: TracePath) -> Double {
@@ -313,14 +424,24 @@ nonisolated struct GestureChoreography: Sendable {
         var frame = GestureFrame()
         guard let path = tracePath else { return frame }
         let (start, end) = travel
+        let first = Self.firstTap
+        let second = Self.secondTap
         let liftEnd = end + 0.18
         let lift = Easing.easeIn(Easing.segment(t, end - 0.02, liftEnd))
+        let raised = Easing.bump(Easing.segment(t, first + 0.08, second))
+        let dip = Easing.bump(Easing.segment(t, first, first + 0.12)) + Easing.bump(Easing.segment(t, second, second + 0.12))
         let screen = { (time: Double) -> CGPoint in path.point(at: path.fraction(atBeat: Easing.segment(time, start, end))) }
         let pad = { (time: Double) -> CGPoint in layout.onPad(screen(time)) }
         let trailOpacity = 1 - Easing.segment(t, end + 0.04, liftEnd + 0.1)
         var finger = Finger(
-            position: pad(t), scale: touchScale(t, start: 0.1) * (1 - 0.16 * lift), opacity: appearance(t, start: 0.04) * (1 - lift))
-        frame.ripples = [Ripple(center: pad(0), progress: Easing.segment(t, 0.1, 0.5))]
+            position: pad(t), scale: touchScale(t, start: first - 0.04) * (1 + 0.18 * raised) * (1 - 0.06 * dip) * (1 - 0.16 * lift),
+            opacity: appearance(t, start: first - 0.1) * (1 - 0.78 * raised) * (1 - lift),
+            hold: Easing.segment(t, second, second + 0.1) * (1 - lift),
+            charge: Easing.settle(Easing.segment(t, second, second + 0.24)))
+        frame.ripples = [
+            Ripple(center: pad(0), progress: Easing.segment(t, first, first + 0.44)),
+            Ripple(center: pad(0), progress: Easing.segment(t, second, second + 0.44)),
+        ]
         frame.guides = [path.resampled(count: 120).map(layout.onPad)]
         if t > start, t < liftEnd + 0.1 {
             if let trail = CometTrail.sampling(
@@ -343,7 +464,15 @@ nonisolated struct GestureChoreography: Sendable {
             let lit = Easing.segment(t, visit - 0.05, visit + 0.02) * (1 - Easing.segment(t, visit + 0.25, visit + 0.6))
             glow[letter] = max(glow[letter] ?? 0, lit)
         }
+        if let initial = tracedLetters.first {
+            let tapped = 0.8 * Easing.bump(Easing.segment(t, first - 0.02, first + 0.3))
+            let held = Easing.segment(t, second - 0.02, second + 0.04) * (1 - Easing.segment(t, start + 0.25, start + 0.6))
+            glow[initial] = max(glow[initial] ?? 0, tapped, held)
+        }
         frame.keyGlow = glow
+        captioned(
+            &frame, [("Tap", 0.04, first + 0.26), ("Tap and hold", first + 0.26, start), ("Slide", start, end), ("Lift", end, end + 0.6)],
+            at: t)
         if demo == .sentence {
             var index = -1
             frame.reveals = demo.tracedWords.map { word in
