@@ -94,7 +94,7 @@ struct HintBar: View {
             hints.append(Hint(glyph: .symbol("character.cursor.ibeam"), label: "replaces selection"))
         }
         hints.append(Hint(glyph: .symbol("arrow.up"), label: "send", isProminent: !typing.draft.isEmpty))
-        hints.append(Hint(glyph: .symbol("arrow.down"), label: "close"))
+        hints.append(Hint(glyph: .text("3↓"), label: "close"))
         return hints
     }
 
