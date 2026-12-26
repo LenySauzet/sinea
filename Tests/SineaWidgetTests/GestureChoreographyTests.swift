@@ -154,6 +154,21 @@ struct GestureChoreographyTests {
         }
     }
 
+    @Test func theKeyboardSpringsOpenWhenTheSwipeFiresAndShutWhenItCloses() {
+        for demo in [GestureDemo.openAnywhere, .openFromPill] {
+            let open = GestureChoreography(demo: demo)
+            #expect(open.frame(at: GestureChoreography.fireTime).unfold == 0)
+            #expect(stride(from: 0.8, through: 1.3, by: 0.01).contains { open.frame(at: $0).unfold > 1 })
+            #expect(abs(open.frame(at: 2.2).unfold - 1) < 0.01)
+            #expect(open.restingFrame.unfold == 1)
+        }
+        let close = GestureChoreography(demo: .close)
+        #expect(close.frame(at: 0.3).unfold == 1)
+        #expect(abs(close.frame(at: 2.2).unfold) < 0.01)
+        #expect(close.restingFrame.unfold == 0)
+        #expect(GestureChoreography(demo: .send).frame(at: 1.5).unfold == 0)
+    }
+
     @Test func thePhaseCountsTwentyFourStepsPerLoop() {
         #expect(GesturePhase(send.frame(at: 0)).step == 1)
         #expect(GesturePhase(send.frame(at: send.loopDuration / 2)).step == 13)

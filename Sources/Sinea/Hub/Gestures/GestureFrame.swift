@@ -11,6 +11,7 @@ nonisolated struct GestureFrame: Equatable, Sendable {
     var keycapPress: [Double] = []
     var isFiring = false
     var effect = 0.0
+    var unfold = 0.0
     var reveals: [Double] = []
     var caret = 0.0
     var progress = 0.0

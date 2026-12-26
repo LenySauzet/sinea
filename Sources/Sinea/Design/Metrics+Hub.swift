@@ -27,7 +27,7 @@ nonisolated extension Metrics {
         static let sidebarRowHeight: CGFloat = 34
         static let titlebarHeight: CGFloat = 46
         static let gestureListWidth: CGFloat = 246
-        static let gestureStageHeight: CGFloat = 284
+        static let gestureStageHeight: CGFloat = 320
         static let activityCell: CGFloat = 13
         static let activityColumnGap: CGFloat = 4
         static let activityRowGap: CGFloat = 3

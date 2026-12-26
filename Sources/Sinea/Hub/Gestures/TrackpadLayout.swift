@@ -1,9 +1,10 @@
 import CoreGraphics
 
 nonisolated struct TrackpadLayout: Equatable, Sendable {
-    static let stage = CGSize(width: 404, height: 236)
+    static let stage = CGSize(width: 404, height: 212)
+    static let padHeight: CGFloat = 176
     static let aspect: CGFloat = 0.62
-    static let cornerRadius: CGFloat = 16
+    static let cornerRadius: CGFloat = 18
 
     let pad: CGRect
     let rows: [String]
@@ -14,11 +15,9 @@ nonisolated struct TrackpadLayout: Equatable, Sendable {
     }
 
     init(stage: CGSize, rows: [String] = ["qwertyuiop", "asdfghjkl", "zxcvbnm"]) {
-        let height = stage.height * 0.78
+        let height = min(Self.padHeight, stage.height * 0.84)
         let width = min(stage.width * 0.84, height / Self.aspect)
-        self.init(
-            pad: CGRect(x: (stage.width - width) / 2, y: (stage.height - height) / 2 - stage.height * 0.02, width: width, height: height),
-            rows: rows)
+        self.init(pad: CGRect(x: (stage.width - width) / 2, y: (stage.height - height) / 2, width: width, height: height), rows: rows)
     }
 
     var center: CGPoint { CGPoint(x: pad.midX, y: pad.midY) }

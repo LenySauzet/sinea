@@ -1,10 +1,11 @@
-import CoreGraphics
+import SwiftUI
 
 nonisolated struct GestureChoreography: Sendable {
     static let swipeWindow = 0.2
     static let traceWindow = 0.28
     static let stripFadeIn = 0.15
     static let stripFadeOut = 0.2
+    static let fireTime = 0.72
 
     let demo: GestureDemo
     let layout: TrackpadLayout
@@ -37,6 +38,7 @@ nonisolated struct GestureChoreography: Sendable {
         frame.isResting = true
         frame.fingers = frame.fingers.map { Finger(position: $0.position) }
         frame.effect = 1
+        frame.unfold = demo.opensKeyboard && demo != .close ? 1 : 0
         frame.reveals = frame.reveals.map { _ in 1 }
         frame.caret = 1
         frame.keycapPress = frame.keycapPress.map { _ in 0 }
@@ -80,14 +82,19 @@ nonisolated struct GestureChoreography: Sendable {
         let w = layout.pad.width
         switch demo {
         case .openAnywhere:
-            return swipe(count: 3, from: CGPoint(x: c.x, y: c.y - h * 0.25), by: CGVector(dx: 0, dy: h * 0.5), at: t)
+            var frame = swipe(count: 3, from: CGPoint(x: c.x, y: c.y - h * 0.25), by: CGVector(dx: 0, dy: h * 0.5), at: t)
+            frame.unfold = unfold(at: t)
+            return frame
         case .close:
-            return swipe(count: 2, from: CGPoint(x: c.x, y: c.y - h * 0.25), by: CGVector(dx: 0, dy: h * 0.5), at: t)
+            var frame = swipe(count: 2, from: CGPoint(x: c.x, y: c.y - h * 0.25), by: CGVector(dx: 0, dy: h * 0.5), at: t)
+            frame.unfold = unfold(at: t)
+            return frame
         case .send:
             return swipe(count: 2, from: CGPoint(x: c.x, y: c.y + h * 0.25), by: CGVector(dx: 0, dy: -h * 0.5), at: t)
         case .openFromPill:
             var frame = swipe(count: 2, from: CGPoint(x: c.x, y: pillRect.midY - 4), by: CGVector(dx: 0, dy: -h * 0.42), at: t)
             frame.padPill = 1 - 0.65 * frame.effect
+            frame.unfold = unfold(at: t)
             return frame
         case .deleteLetter, .deleteWord, .undo, .redo:
             return perform(demo.editCommand?.primaryMotion ?? .twoFingerTap, at: t)
@@ -103,6 +110,12 @@ nonisolated struct GestureChoreography: Sendable {
         case .trace, .sentence:
             return trace(at: t)
         }
+    }
+
+    private func unfold(at t: Double) -> Double {
+        let elapsed = max(t - Self.fireTime, 0)
+        guard demo == .close else { return Motion.morphSpring.value(target: 1.0, time: elapsed) }
+        return 1 - Motion.settleSpring.value(target: 1.0, time: elapsed)
     }
 
     var pillRect: CGRect {
@@ -148,7 +161,7 @@ nonisolated struct GestureChoreography: Sendable {
             frame.ripples.append(Ripple(center: base, progress: Easing.segment(t, 0.04, 0.42)))
         }
         frame.isFiring = t > 0.70 && t < 0.95
-        frame.effect = Easing.settle(Easing.segment(t, 0.72, 1.20))
+        frame.effect = Easing.settle(Easing.segment(t, Self.fireTime, 1.20))
         return frame
     }
 

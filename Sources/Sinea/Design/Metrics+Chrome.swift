@@ -3,7 +3,7 @@ import CoreGraphics
 nonisolated extension Metrics {
     enum ReleaseNotes {
         static let width: CGFloat = 500
-        static let plateHeight: CGFloat = 176
+        static let plateHeight: CGFloat = 224
         static let listHeight: CGFloat = 410
         static let symbolTile: CGFloat = 34
         static let pillHeight: CGFloat = 22

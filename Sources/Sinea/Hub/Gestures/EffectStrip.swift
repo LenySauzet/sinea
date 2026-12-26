@@ -15,22 +15,13 @@ struct EffectStrip: View {
         Group {
             switch demo {
             case .openAnywhere, .openFromPill, .close:
-                MiniWidget(morph: morph, opacity: demo == .openAnywhere ? frame.effect : 1)
-                    .offset(y: demo == .openAnywhere ? 8 * (1 - frame.effect) : 0)
+                MiniWidget(openness: frame.unfold)
             default:
                 capsule
             }
         }
         .opacity(opacity)
-        .frame(height: 40)
         .accessibilityHidden(true)
-    }
-
-    private var morph: Double {
-        switch demo {
-        case .close: 1 - frame.effect
-        default: frame.effect
-        }
     }
 
     private var capsule: some View {
@@ -41,8 +32,15 @@ struct EffectStrip: View {
             .fixedSize()
             .padding(.horizontal, 14)
             .frame(minWidth: 72, minHeight: Self.height)
-            .background(Capsule(style: .continuous).fill(Color(hex: 0x15151F)))
-            .overlay(Capsule(style: .continuous).strokeBorder(.white.opacity(0.08), lineWidth: 0.5))
+            .background(
+                Capsule(style: .continuous)
+                    .fill(LinearGradient(colors: [Color(hex: 0x1D1D26), Color(hex: 0x14141A)], startPoint: .top, endPoint: .bottom))
+                    .shadow(color: .black.opacity(0.5), radius: 10, y: 6)
+            )
+            .overlay(
+                Capsule(style: .continuous).strokeBorder(
+                    LinearGradient(colors: [.white.opacity(0.16), .white.opacity(0.05)], startPoint: .top, endPoint: .bottom),
+                    lineWidth: 0.75))
     }
 
     @ViewBuilder

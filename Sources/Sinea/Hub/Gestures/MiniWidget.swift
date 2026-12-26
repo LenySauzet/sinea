@@ -1,38 +1,104 @@
+import SineaCore
 import SwiftUI
 
 struct MiniWidget: View {
-    private static let pill = CGSize(width: 46, height: 10)
-    private static let panel = CGSize(width: 176, height: 36)
+    static let scale: CGFloat = 0.4
+    private static let layout = KeyboardLayout.make(.qwerty)
+    private static let keyboard = Metrics.keyboardSize(layout)
+    static let panel = CGSize(
+        width: (keyboard.width + Metrics.panelPadding * 2) * scale,
+        height: (keyboard.height + Metrics.draftMinimumHeight + Metrics.panelPadding * 2) * scale)
 
-    let morph: Double
-    var opacity = 1.0
+    let openness: Double
 
     var body: some View {
-        let m = CGFloat(morph)
-        let width = Self.pill.width + (Self.panel.width - Self.pill.width) * m
-        let height = Self.pill.height + (Self.panel.height - Self.pill.height) * m
-        let radius = height / 2 + (9 - Self.panel.height / 2) * m
+        let open = CGFloat(max(openness, 0))
+        let settled = min(open, 1)
+        let pill = Metrics.pillRestingSize
+        let width = pill.width + (Self.panel.width - pill.width) * open
+        let height = pill.height + (Self.panel.height - pill.height) * open
+        let radius = pill.height / 2 + (Metrics.panelRadius * Self.scale - pill.height / 2) * settled
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
-        shape
-            .fill(Color(hex: 0x15151F))
-            .overlay(shape.strokeBorder(.white.opacity(0.12 + 0.1 * (1 - m)), lineWidth: 0.75))
-            .overlay {
-                VStack(spacing: 2.5) {
-                    ForEach(0..<3, id: \.self) { row in
-                        HStack(spacing: 2.5) {
-                            ForEach(0..<(10 - row), id: \.self) { _ in
-                                RoundedRectangle(cornerRadius: 1.5, style: .continuous)
-                                    .fill(.white.opacity(0.16))
-                                    .frame(width: 12, height: 7)
-                            }
-                        }
-                    }
+        let reveal = Easing.segment(openness, 0.3, 1)
+        ZStack(alignment: .bottom) {
+            shape.fill(LinearGradient(colors: [Color(hex: 0x1B1B23), Color(hex: 0x111116)], startPoint: .top, endPoint: .bottom))
+            composer
+                .frame(width: Self.panel.width, height: Self.panel.height)
+                .scaleEffect(0.97 + 0.03 * reveal, anchor: .bottom)
+                .blur(radius: 20 * Self.scale * (1 - reveal))
+                .opacity(reveal)
+        }
+        .frame(width: width, height: height)
+        .clipShape(shape)
+        .overlay(shape.strokeBorder(.white.opacity(0.22 - 0.12 * settled), lineWidth: 0.75))
+        .overlay(
+            shape.inset(by: 0.75).stroke(
+                LinearGradient(colors: [.white.opacity(0.1 * settled), .clear], startPoint: .top, endPoint: .center), lineWidth: 0.75)
+        )
+        .shadow(color: .black.opacity(0.6), radius: 16, y: 10)
+        .background {
+            EllipticalGradient(colors: [GestureCanvas.accent.opacity(0.55), GestureCanvas.accent.opacity(0)])
+                .frame(width: width * 1.25, height: height * 0.9)
+                .offset(y: height * 0.32)
+                .opacity(reveal)
+        }
+        .frame(width: Self.panel.width, height: Self.panel.height, alignment: .bottom)
+    }
+
+    private var composer: some View {
+        let pitch = Metrics.keyPitch * Self.scale
+        return VStack(alignment: .leading, spacing: 0) {
+            RoundedRectangle(cornerRadius: 0.5)
+                .fill(Palette.caret)
+                .frame(width: 1, height: Metrics.draftLineHeight * Self.scale)
+                .shadow(color: Palette.caret.opacity(0.9), radius: 3)
+                .padding(.horizontal, Metrics.panelPadding * Self.scale + 2)
+                .frame(height: Metrics.draftMinimumHeight * Self.scale)
+            ZStack(alignment: .topLeading) {
+                ForEach(Self.layout.keys) { key in
+                    cap(key)
+                        .frame(width: CGFloat(key.width) * pitch - Metrics.keyGap * Self.scale, height: pitch - Metrics.keyGap * Self.scale)
+                        .position(x: CGFloat(key.center.x) * pitch, y: CGFloat(key.center.y) * pitch)
                 }
-                .scaleEffect(0.85 + 0.15 * m)
-                .opacity(Easing.segment(morph, 0.45, 1))
             }
-            .frame(width: width, height: height)
-            .frame(height: Self.panel.height)
-            .opacity(opacity)
+            .frame(width: Self.keyboard.width * Self.scale, height: Self.keyboard.height * Self.scale)
+        }
+        .padding(Metrics.panelPadding * Self.scale)
+    }
+
+    private func cap(_ key: Key) -> some View {
+        let shape = RoundedRectangle(cornerRadius: Metrics.keyRadius * Self.scale, style: .continuous)
+        return
+            shape
+            .fill(key.letter == nil ? Palette.functionKeyFill : Palette.keyFill)
+            .strokeBorder(
+                LinearGradient(colors: [.white.opacity(0.1), Palette.keyStroke.opacity(0.4)], startPoint: .top, endPoint: .bottom),
+                lineWidth: 0.5
+            )
+            .overlay { label(key.role) }
+    }
+
+    @ViewBuilder
+    private func label(_ role: Key.Role) -> some View {
+        switch role {
+        case .letter(let character), .symbol(let character):
+            Text(String(character))
+                .font(.system(size: 16 * Self.scale, weight: .medium))
+                .foregroundStyle(Palette.ink.opacity(0.88))
+        case .space:
+            EmptyView()
+        case .shift:
+            symbol("shift")
+        case .backspace:
+            symbol("delete.left")
+        case .newline:
+            symbol("return")
+        }
+    }
+
+    private func symbol(_ name: String) -> some View {
+        Image(systemName: name)
+            .font(.system(size: 13 * Self.scale, weight: .medium))
+            .foregroundStyle(Palette.secondaryText)
     }
 }

@@ -10,6 +10,7 @@ struct HomeSection: View {
     let openKeyboard: () -> Void
     var today: Day?
     @State private var width: CGFloat = 0
+    @State private var feedHeight: CGFloat = 0
     @FocusState private var isSearchFocused: Bool
 
     private var currentDay: Day {
@@ -31,8 +32,14 @@ struct HomeSection: View {
                         history.pageEntrance(3)
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    .onGeometryChange(for: CGFloat.self) {
+                        $0.size.height
+                    } action: {
+                        feedHeight = $0
+                    }
                     insights(isStacked: true)
                         .frame(width: Metrics.Home.asideWidth)
+                        .pinnedWhileScrolling(below: Metrics.Hub.pagePadding.top, within: feedHeight)
                         .pageEntrance(2)
                 }
             } else {

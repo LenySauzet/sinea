@@ -18,6 +18,13 @@ nonisolated enum GestureDemo: String, CaseIterable, Hashable, Sendable {
         self == .sentence ? 4.2 : 2.4
     }
 
+    var opensKeyboard: Bool {
+        switch self {
+        case .openAnywhere, .openFromPill, .close: true
+        default: false
+        }
+    }
+
     var showsKeyboard: Bool {
         switch self {
         case .trace, .sentence, .typeKey: true

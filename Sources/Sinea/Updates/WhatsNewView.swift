@@ -2,6 +2,7 @@ import SwiftUI
 
 struct WhatsNewView: View {
     var load: () async -> WhatsNew? = { await WhatsNew.load() }
+    var bundle = Bundle.main
     let dismiss: () -> Void
     @State private var notes: WhatsNew?
     @State private var isLoaded = false
@@ -22,7 +23,7 @@ struct WhatsNewView: View {
                         }
                     }
                     .padding(.horizontal, Space.xxl - Space.xs)
-                    .padding(.top, Space.xl + Space.xxs)
+                    .padding(.top, Space.l)
                     .padding(.bottom, Space.s)
                     .rigidScrollEdges()
                 }
@@ -55,9 +56,8 @@ struct WhatsNewView: View {
     }
 
     private var header: some View {
-        ZStack(alignment: .bottomLeading) {
-            ExposurePlate(mood: .dawn, ribbons: 28)
-            LinearGradient(colors: [.clear, .black.opacity(0.4)], startPoint: .center, endPoint: .bottom)
+        PlateBackdrop(plate: .insights, ribbons: 28, bundle: bundle) { _ in
+            LinearGradient(stops: Self.blend, startPoint: .top, endPoint: .bottom)
             VStack(alignment: .leading, spacing: Space.s + 2) {
                 Text(notes.map { "Version \($0.version)" } ?? " ")
                     .font(.system(size: 11, weight: .semibold))
@@ -65,21 +65,29 @@ struct WhatsNewView: View {
                     .foregroundStyle(Palette.Ink.onWell)
                     .padding(.horizontal, Space.s + 1)
                     .frame(height: Metrics.ReleaseNotes.pillHeight)
-                    .background(Capsule().fill(.white.opacity(0.14)))
+                    .background(Capsule().fill(.black.opacity(0.28)))
+                    .background(Capsule().fill(.ultraThinMaterial).environment(\.colorScheme, .dark))
                     .overlay(Capsule().strokeBorder(.white.opacity(0.22), lineWidth: 0.5))
                     .opacity(notes == nil ? 0 : 1)
                 Text("What’s New")
-                    .font(.system(size: 28, weight: .semibold))
-                    .tracking(-0.6)
-                    .foregroundStyle(Palette.Ink.onWell)
+                    .font(.system(size: 30, weight: .semibold))
+                    .tracking(-0.7)
+                    .foregroundStyle(Palette.Ink.primary)
                     .accessibilityAddTraits(.isHeader)
             }
             .padding(.horizontal, Space.xxl - Space.xs)
-            .padding(.bottom, Space.xl)
+            .padding(.bottom, Space.xs)
         }
         .frame(height: Metrics.ReleaseNotes.plateHeight)
         .clipped()
     }
+
+    private static let blend: [Gradient.Stop] =
+        (0...10).map { step in
+            let t = Double(step) / 10
+            let eased = t * t * (3 - 2 * t)
+            return Gradient.Stop(color: Palette.Surface.panel.opacity(eased), location: 0.3 + 0.62 * t)
+        } + [Gradient.Stop(color: Palette.Surface.panel, location: 1)]
 
     private func row(_ feature: WhatsNew.Feature) -> some View {
         HStack(alignment: .top, spacing: Space.m + 2) {

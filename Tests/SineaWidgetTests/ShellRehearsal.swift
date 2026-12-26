@@ -67,6 +67,35 @@ struct ShellRehearsal {
         }
     }
 
+    @Test(arguments: [false, true]) func homeScrolled(dark: Bool) async {
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        fixture.settings.appearance = dark ? .dark : .light
+        fixture.hub.section = .home
+        for (state, distance) in [("scrolled", 240.0), ("scrolled-end", 100_000.0)] {
+            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            window.setFrameAutosaveName("")
+            window.setContentSize(NSSize(width: 1_280, height: 640))
+            window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
+            window.orderFrontRegardless()
+            try? await Task.sleep(for: .milliseconds(900))
+            if let scrollView = window.contentView.map(Self.scrollViews)?.max(by: { $0.bounds.height < $1.bounds.height }),
+                let document = scrollView.documentView
+            {
+                let clip = scrollView.contentView
+                let top = -clip.contentInsets.top
+                let bottom = document.frame.height - clip.bounds.height
+                clip.scroll(to: NSPoint(x: 0, y: min(top + distance, bottom)))
+                scrollView.reflectScrolledClipView(clip)
+            }
+            await ShellStage.film(window, "home-\(state)", dark: dark, settle: .milliseconds(600))
+        }
+    }
+
+    private static func scrollViews(in view: NSView) -> [NSScrollView] {
+        (view as? NSScrollView).map { [$0] } ?? view.subviews.flatMap(scrollViews)
+    }
+
     @Test(arguments: [false, true]) func hubSidebar(dark: Bool) async {
         let fixture = ShellFixture()
         fixture.populateHub()
@@ -208,10 +237,11 @@ struct ShellRehearsal {
         await ShellStage.snapshot(panels, size: CGSize(width: 940, height: 640), "inbox", dark: dark, settle: .milliseconds(1_500))
     }
 
-    @Test(arguments: [false, true]) func whatsNew(dark: Bool) async {
+    @Test(arguments: [false, true]) func whatsNew(dark: Bool) async throws {
         let resources = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Resources/WhatsNew.md")
         let notes = WhatsNew.parse((try? String(contentsOf: resources, encoding: .utf8)) ?? "").first
-        let sheet = WhatsNewView(load: { notes }) {}
+        let photos = try PlateBundle.local() ?? .main
+        let sheet = WhatsNewView(load: { notes }, bundle: photos) {}
             .clipShape(RoundedRectangle(cornerRadius: Radius.stage, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Radius.stage, style: .continuous).strokeBorder(Palette.Line.separator, lineWidth: 0.5))
             .elevation(.sheet)
@@ -738,6 +768,18 @@ struct ShellRehearsal {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Palette.Surface.panel)
         await ShellStage.snapshot(board, size: CGSize(width: 760, height: 420), "home-rows", dark: dark)
+    }
+
+    @Test(arguments: [false, true]) func gestures(dark: Bool) async {
+        await ShellStage.snapshot(GestureBoard(), size: GestureBoard.size, "kit-gestures", dark: dark, settle: .milliseconds(1_000))
+        let fixture = ShellFixture()
+        fixture.populateHub()
+        fixture.settings.appearance = dark ? .dark : .light
+        fixture.hub.section = .gestures
+        for demo in [GestureDemo.openAnywhere, .close, .trace, .send] {
+            fixture.hub.gestureDemo = demo
+            await filmHub(fixture, "hub-gestures-\(demo.rawValue)", dark: dark)
+        }
     }
 
     @Test(arguments: [false, true]) func banners(dark: Bool) async throws {
