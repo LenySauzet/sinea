@@ -11,7 +11,6 @@ struct RichTooltip: ViewModifier {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isScrolling) private var isScrolling
     @Environment(\.tooltipBounds) private var bounds
-    @State private var bubble = CGRect.null
 
     func body(content: Content) -> some View {
         let shown = isEnabled && (pinned?.isHovered ?? isShown)
@@ -28,12 +27,9 @@ struct RichTooltip: ViewModifier {
                         .fixedSize()
                         .frame(width: beside ? 0 : nil, alignment: .leading)
                         .offset(x: beside ? 8 : 0, y: above ? -lift : lift)
-                        .onGeometryChange(for: CGRect.self) {
-                            $0.frame(in: .global)
-                        } action: {
-                            bubble = $0
+                        .visualEffect { [bounds = bounds.insetBy(dx: Metrics.tooltipMargin, dy: 0)] content, proxy in
+                            content.offset(x: Self.shift(proxy.frame(in: .global), into: bounds))
                         }
-                        .offset(x: fit(bubble))
                         .transition(
                             reduceMotion
                                 ? .opacity : .opacity.combined(with: drift(beside: beside, above: above)).animation(Motion.tooltipIn)
@@ -46,11 +42,10 @@ struct RichTooltip: ViewModifier {
             .accessibilityHint(isEnabled ? text : "")
     }
 
-    private func fit(_ frame: CGRect) -> CGFloat {
-        guard !bounds.isInfinite, !frame.isNull else { return 0 }
-        let inset = bounds.insetBy(dx: Metrics.tooltipMargin, dy: 0)
-        if frame.maxX > inset.maxX { return max(inset.maxX - frame.maxX, inset.minX - frame.minX) }
-        return frame.minX < inset.minX ? inset.minX - frame.minX : 0
+    private nonisolated static func shift(_ frame: CGRect, into bounds: CGRect) -> CGFloat {
+        guard !bounds.isInfinite, !bounds.isNull, !frame.isNull else { return 0 }
+        if frame.maxX > bounds.maxX { return max(bounds.maxX - frame.maxX, bounds.minX - frame.minX) }
+        return frame.minX < bounds.minX ? bounds.minX - frame.minX : 0
     }
 
     private func drift(beside: Bool, above: Bool) -> AnyTransition {

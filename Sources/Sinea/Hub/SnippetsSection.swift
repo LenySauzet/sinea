@@ -80,6 +80,10 @@ struct SnippetsSection: View {
         .focusable()
         .focused($isListFocused)
         .onChange(of: isListFocused) { if !isListFocused { selection = [] } }
+        .onClickOutside {
+            selection = []
+            isListFocused = false
+        }
         .focusEffectDisabled()
         .onMoveCommand { move($0, in: snippets) }
         .onDeleteCommand { if !selected.isEmpty { remove(selected) } }
@@ -109,7 +113,7 @@ struct SnippetsSection: View {
             let binding = Binding {
                 draft ?? current
             } set: {
-                draft = $0
+                if draft != nil { draft = $0 }
             }
             SnippetEditor(draft: binding, snippets: settings.snippets, save: saveDraft, cancel: cancelEditing)
         }

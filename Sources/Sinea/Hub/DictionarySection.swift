@@ -141,6 +141,10 @@ struct DictionarySection: View {
         .focusable()
         .focused($isListFocused)
         .onChange(of: isListFocused) { if !isListFocused { selection = [] } }
+        .onClickOutside {
+            selection = []
+            isListFocused = false
+        }
         .focusEffectDisabled()
         .onMoveCommand { move($0, in: entries) }
         .onDeleteCommand { removeSelection() }
