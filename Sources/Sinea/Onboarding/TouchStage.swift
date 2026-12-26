@@ -1,7 +1,6 @@
 import SwiftUI
 
 struct TouchStage: View {
-    private static let aspectRatio: CGFloat = 1.6
     private static let demos: [GestureDemo] = [.openAnywhere, .close]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -10,23 +9,24 @@ struct TouchStage: View {
     var body: some View {
         TimelineView(.animation(paused: reduceMotion)) { context in
             let (demo, time) = moment(at: context.date.timeIntervalSince(start))
-            Canvas { canvas, size in
-                let pad = CGRect(origin: .zero, size: size).insetBy(dx: 1, dy: 1)
-                GestureCanvas.drawPad(pad, in: &canvas)
-                let choreography = GestureChoreography(demo: demo, layout: TrackpadLayout(pad: pad))
-                let frame = reduceMotion ? choreography.restingFrame : choreography.frame(at: time)
-                GestureCanvas.draw(frame, of: choreography, in: &canvas)
-            }
-            .overlay(alignment: .bottom) {
+            VStack(spacing: Space.s) {
+                GeometryReader { proxy in
+                    let scale = min(proxy.size.width / GestureScene.size.width, proxy.size.height / GestureScene.size.height)
+                    GestureScene(demo: demo, time: reduceMotion ? nil : time)
+                        .scaleEffect(scale)
+                        .frame(width: proxy.size.width, height: proxy.size.height)
+                }
                 Text(demo == .close ? "Two fingers down to close" : "Three fingers down to open")
                     .textRole(.callout)
                     .foregroundStyle(Palette.Ink.onWellSecondary)
                     .contentTransition(.opacity)
-                    .padding(.bottom, Space.m)
                     .animation(Motion.adaptive(Motion.state, reduceMotion: reduceMotion), value: demo)
             }
+            .padding(.vertical, Space.m)
         }
-        .aspectRatio(Self.aspectRatio, contentMode: .fit)
+        .background {
+            StageSpotlight().clipShape(RoundedRectangle(cornerRadius: Radius.stage, style: .continuous))
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("Three fingers swipe down to open Sinea, two fingers swipe down to close it")
     }

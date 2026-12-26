@@ -2,10 +2,13 @@ import CoreGraphics
 
 nonisolated struct TracePath: Sendable {
     static let samplesPerSegment = 24
+    private static let dwell = 0.35
+    private static let cruise = 0.3
 
     let points: [CGPoint]
     let lengths: [CGFloat]
     let stops: [CGFloat]
+    let beats: [Double]
 
     init(through anchors: [CGPoint]) {
         var dense: [CGPoint] = []
@@ -32,6 +35,21 @@ nonisolated struct TracePath: Sendable {
         self.lengths = lengths
         let total = max(lengths.last ?? 0, 0.0001)
         stops = anchorIndices.map { lengths[$0] / total }
+        var elapsed = [0.0]
+        for index in anchorIndices.indices.dropFirst() {
+            let span = Double(lengths[anchorIndices[index]] - lengths[anchorIndices[index - 1]])
+            elapsed.append(elapsed[index - 1] + pow(span, 0.7) + Self.dwell * pow(Double(total) / Double(max(anchors.count - 1, 1)), 0.7))
+        }
+        let duration = max(elapsed.last ?? 1, 0.0001)
+        beats = elapsed.map { $0 / duration }
+    }
+
+    func fraction(atBeat beat: Double) -> Double {
+        let u = min(max(beat, 0), 1)
+        guard beats.count > 1, let segment = beats.indices.dropFirst().first(where: { beats[$0] >= u }) else { return u }
+        let local = (u - beats[segment - 1]) / max(beats[segment] - beats[segment - 1], 0.0001)
+        let eased = Self.cruise * local + (1 - Self.cruise) * Easing.easeInOut(local)
+        return Double(stops[segment - 1]) + Double(stops[segment] - stops[segment - 1]) * eased
     }
 
     var length: CGFloat { lengths.last ?? 0 }

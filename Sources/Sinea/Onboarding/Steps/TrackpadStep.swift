@@ -25,7 +25,6 @@ struct TrackpadStep: View {
                         .foregroundStyle(Palette.Ink.onWellSecondary)
                 } else {
                     TouchStage()
-                        .padding(.vertical, Space.l)
                 }
             }
             .frame(height: Metrics.Onboarding.stageSize.height)

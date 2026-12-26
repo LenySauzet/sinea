@@ -4,7 +4,7 @@ import SwiftUI
 
 struct GestureBoard: View {
     static let columns = 4
-    static let cardWidth: CGFloat = 330
+    static let cardWidth: CGFloat = 300
 
     static var size: CGSize {
         let rows = (cards.count + columns - 1) / columns
@@ -12,8 +12,14 @@ struct GestureBoard: View {
     }
 
     private static let cards: [(demo: GestureDemo, time: Double?, label: String)] = GestureDemo.allCases.flatMap { demo in
-        let played = demo == .sentence ? 3.6 : 1.2
-        return [(demo, nil, "\(demo.rawValue) · rest"), (demo, played, "\(demo.rawValue) · \(played) s")]
+        let moments: [Double] =
+            switch demo {
+            case .sentence: [1.3, 2.6, 3.9]
+            case .trace: [0.7, 1.2, 2.2]
+            case .moveCursor: [0.4, 1.1, 2.0]
+            default: [0.45, 0.8, 1.6]
+            }
+        return [(demo, nil, "\(demo.rawValue) · rest")] + moments.map { (demo, $0, "\(demo.rawValue) · \($0) s") }
     }
 
     private static var cardHeight: CGFloat {
@@ -31,7 +37,7 @@ struct GestureBoard: View {
                             GestureScene(demo: card.demo, time: card.time)
                                 .scaleEffect(scale, anchor: .topLeading)
                                 .frame(width: Self.cardWidth, height: Self.cardHeight, alignment: .topLeading)
-                                .background(Palette.Surface.well)
+                                .background { StageSpotlight().background(Palette.Surface.well) }
                                 .clipShape(RoundedRectangle(cornerRadius: Radius.card, style: .continuous))
                                 .environment(\.colorScheme, .dark)
                             Text(card.label)

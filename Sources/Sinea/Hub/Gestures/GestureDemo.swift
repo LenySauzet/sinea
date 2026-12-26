@@ -1,3 +1,5 @@
+import SineaCore
+
 nonisolated enum GestureDemo: String, CaseIterable, Hashable, Sendable {
     case openAnywhere
     case openFromPill
@@ -15,7 +17,11 @@ nonisolated enum GestureDemo: String, CaseIterable, Hashable, Sendable {
     case otherReadings
 
     var loopDuration: Double {
-        self == .sentence ? 4.2 : 2.4
+        switch self {
+        case .sentence: 4.4
+        case .trace: 2.8
+        default: 2.6
+        }
     }
 
     var opensKeyboard: Bool {
@@ -25,15 +31,8 @@ nonisolated enum GestureDemo: String, CaseIterable, Hashable, Sendable {
         }
     }
 
-    var showsKeyboard: Bool {
-        switch self {
-        case .trace, .sentence, .typeKey: true
-        default: false
-        }
-    }
-
-    var keyboardRows: [String] {
-        self == .sentence ? ["azertyuiop", "qsdfghjklm", "wxcvbn"] : ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+    var layoutID: LayoutID {
+        self == .sentence ? .azerty : .qwerty
     }
 
     var tracedWords: [String] {
@@ -42,6 +41,10 @@ nonisolated enum GestureDemo: String, CaseIterable, Hashable, Sendable {
         case .sentence: ["on", "se", "voit"]
         default: []
         }
+    }
+
+    var readings: [String] {
+        self == .otherReadings ? ["good", "food", "hood"] : []
     }
 
     var keycaps: [String] {

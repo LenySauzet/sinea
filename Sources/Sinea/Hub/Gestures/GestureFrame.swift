@@ -3,11 +3,13 @@ import CoreGraphics
 nonisolated struct GestureFrame: Equatable, Sendable {
     var fingers: [Finger] = []
     var trails: [CometTrail] = []
+    var screenTrails: [CometTrail] = []
     var ripples: [Ripple] = []
     var guides: [[CGPoint]] = []
     var keyGlow: [Character: Double] = [:]
-    var ticks: [CGPoint] = []
-    var padPill = 0.0
+    var pressedKey: Character?
+    var keyPress = 0.0
+    var pointer: CGPoint?
     var keycapPress: [Double] = []
     var isFiring = false
     var effect = 0.0

@@ -6,23 +6,17 @@ nonisolated enum GestureCanvas {
     static let rippleRing = Color(hex: 0xB3A2FF)
     static let accent = Color(hex: 0x7357F6)
 
-    static func draw(_ frame: GestureFrame, of choreography: GestureChoreography, in context: inout GraphicsContext) {
+    static func drawTouches(_ frame: GestureFrame, of choreography: GestureChoreography, in context: inout GraphicsContext) {
         let layout = choreography.layout
         let demo = choreography.demo
         if demo.keycaps.isEmpty {
             drawPad(layout.pad, in: &context)
         }
-        if demo.showsKeyboard {
-            drawKeyboard(layout, glow: frame.keyGlow, in: &context)
-        }
-        if frame.padPill > 0 {
-            let pill = Path(roundedRect: choreography.pillRect, cornerRadius: choreography.pillRect.height / 2, style: .continuous)
-            context.fill(pill, with: .color(Color(hex: 0x2A2A3A).opacity(frame.padPill)))
-            context.stroke(pill, with: .color(.white.opacity(0.28 * frame.padPill)), lineWidth: 0.75)
-        }
-        drawKeycaps(demo.keycaps, press: frame.keycapPress, center: layout.center, in: &context)
-        for guide in frame.guides where guide.count > 1 {
-            drawGuide(guide, strength: frame.isResting ? 1 : 0.7, in: &context)
+        drawKeycaps(demo.keycaps, press: frame.keycapPress, center: layout.padCenter, in: &context)
+        if frame.isResting || !demo.tracedWords.isEmpty {
+            for guide in frame.guides where guide.count > 1 {
+                drawGuide(guide, strength: frame.isResting ? 1 : 0.7, in: &context)
+            }
         }
         for trail in frame.trails {
             trail.draw(in: context)
@@ -35,18 +29,39 @@ nonisolated enum GestureCanvas {
         for ripple in frame.ripples where ripple.isVisible {
             drawRipple(ripple, in: &context)
         }
-        for tick in frame.ticks {
-            let ring = Path(ellipseIn: CGRect(x: tick.x - 3.5, y: tick.y - 3.5, width: 7, height: 7))
-            context.fill(ring, with: .color(Palette.trailEnd.opacity(0.35)))
-            context.fill(Path(ellipseIn: CGRect(x: tick.x - 1.75, y: tick.y - 1.75, width: 3.5, height: 3.5)), with: .color(.white))
-        }
         for finger in frame.fingers where finger.opacity > 0.01 {
             drawFinger(finger, in: &context)
         }
     }
 
+    static func drawScreen(_ frame: GestureFrame, in context: inout GraphicsContext) {
+        for trail in frame.screenTrails {
+            trail.draw(in: context)
+        }
+        if let pointer = frame.pointer {
+            drawPointer(at: pointer, opacity: 1 - Easing.segment(frame.effect, 0.1, 0.5), in: &context)
+        }
+    }
+
+    static func drawPointer(at tip: CGPoint, opacity: Double, in context: inout GraphicsContext) {
+        guard opacity > 0.01 else { return }
+        let outline: [CGPoint] = [
+            CGPoint(x: 0, y: 0), CGPoint(x: 0, y: 15), CGPoint(x: 3.6, y: 11.6), CGPoint(x: 6.2, y: 17.2), CGPoint(x: 8.6, y: 16.2),
+            CGPoint(x: 6.1, y: 10.7), CGPoint(x: 10.8, y: 10.7),
+        ]
+        var arrow = Path()
+        arrow.addLines(outline.map { CGPoint(x: tip.x + $0.x, y: tip.y + $0.y) })
+        arrow.closeSubpath()
+        context.drawLayer { layer in
+            layer.opacity = opacity
+            layer.addFilter(.shadow(color: .black.opacity(0.5), radius: 2, y: 1))
+            layer.fill(arrow, with: .color(.black))
+            layer.stroke(arrow, with: .color(.white), style: StrokeStyle(lineWidth: 1.1, lineJoin: .round))
+        }
+    }
+
     static func drawPad(_ pad: CGRect, in context: inout GraphicsContext) {
-        let radius = TrackpadLayout.cornerRadius
+        let radius = StageLayout.padCornerRadius
         let shape = Path(roundedRect: pad, cornerRadius: radius, style: .continuous)
         context.drawLayer { shadow in
             shadow.addFilter(.shadow(color: .black.opacity(0.55), radius: 18, y: 12))
@@ -85,31 +100,6 @@ nonisolated enum GestureCanvas {
                 Gradient(colors: [.white.opacity(0.03 * strength), .white.opacity(0.13 * strength)]), startPoint: guide[0],
                 endPoint: guide[guide.count - 1]),
             style: StrokeStyle(lineWidth: 1, lineCap: .round, lineJoin: .round))
-    }
-
-    static func drawKeyboard(_ layout: TrackpadLayout, glow: [Character: Double], in context: inout GraphicsContext) {
-        let size = layout.keySize
-        for key in layout.keys {
-            let lit = glow[key.letter] ?? 0
-            let rect = CGRect(x: key.center.x - size / 2, y: key.center.y - size / 2, width: size, height: size)
-            let shape = Path(roundedRect: rect, cornerRadius: 5, style: .continuous)
-            context.fill(shape, with: .color(.white.opacity(0.04 * (1 - lit))))
-            context.stroke(shape, with: .color(.white.opacity(0.05 * (1 - lit))), lineWidth: 0.5)
-            if lit > 0 {
-                context.drawLayer { glow in
-                    glow.addFilter(.blur(radius: 6))
-                    glow.opacity = 0.5 * lit
-                    glow.fill(shape, with: .color(accent))
-                }
-                context.fill(shape, with: .color(accent.opacity(0.55 * lit)))
-                context.stroke(shape, with: .color(.white.opacity(0.25 * lit)), lineWidth: 0.5)
-            }
-            context.draw(
-                Text(String(key.letter).uppercased())
-                    .font(.system(size: size * 0.4, weight: .medium))
-                    .foregroundStyle(.white.opacity(0.28 + 0.67 * lit)),
-                at: key.center)
-        }
     }
 
     static func drawKeycaps(_ labels: [String], press: [Double], center: CGPoint, in context: inout GraphicsContext) {

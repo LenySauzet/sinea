@@ -21,7 +21,9 @@ struct GestureStage: View {
             .frame(width: proxy.size.width, height: proxy.size.height)
         }
         .accessibilityHidden(true)
-        .background(Palette.Surface.well)
+        .background {
+            StageSpotlight().background(Palette.Surface.well)
+        }
         .overlay(alignment: .topTrailing) {
             if reduceMotion, isPlaying {
                 Button("Play", systemImage: "play.fill") { pass = .now }
