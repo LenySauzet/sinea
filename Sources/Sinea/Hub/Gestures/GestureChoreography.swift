@@ -128,7 +128,7 @@ nonisolated struct GestureChoreography: Sendable {
             frame.unfold = opening(at: t, from: Self.fireTime)
             return frame
         case .close where beat == 0:
-            var frame = swipe(count: 2, from: CGPoint(x: c.x, y: c.y - h * 0.24), by: CGVector(dx: 0, dy: h * 0.48), at: t)
+            var frame = swipe(count: 3, from: CGPoint(x: c.x, y: c.y - h * 0.24), by: CGVector(dx: 0, dy: h * 0.48), at: t)
             frame.unfold = closing(at: t, from: Self.fireTime)
             return frame
         case .close:
@@ -167,7 +167,7 @@ nonisolated struct GestureChoreography: Sendable {
     }
 
     private func departure(at t: Double) -> Double {
-        Easing.cubic(0.4, 0, 0.2, 1, Easing.segment(t, Self.fireTime, Self.fireTime + 0.8))
+        Easing.cubic(0.3, 0, 0.3, 1, Easing.segment(t, Self.fireTime, Self.fireTime + 1.1))
     }
 
     private func opening(at t: Double, from start: Double) -> Double {

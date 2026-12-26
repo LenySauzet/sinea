@@ -76,8 +76,8 @@ struct GestureChoreographyTests {
         #expect(send.frame(at: 0.7).isFiring)
         #expect(!send.frame(at: 0.95).isFiring)
         #expect(send.frame(at: 0.6).effect == 0)
-        #expect(send.frame(at: 1.2).effect > 0.85)
-        #expect(send.frame(at: 1.45).effect == 1)
+        #expect(send.frame(at: 1.45).effect > 0.85)
+        #expect(send.frame(at: 1.75).effect == 1)
     }
 
     @Test func theLoopRepeatsExactlyAndTheDraftResetsAcrossTheSeam() {
@@ -236,6 +236,7 @@ struct GestureChoreographyTests {
         let close = GestureChoreography(demo: .close)
         #expect(close.loopDuration == 4.4)
         #expect(close.frame(at: 1).pointer == nil)
+        #expect(close.frame(at: 0.5).fingers.count == 3)
         let click = close.frame(at: 2.2 + GestureChoreography.outsideClick)
         #expect(!close.layout.panel.contains(click.pointer!.position))
         #expect(click.unfold == 1)

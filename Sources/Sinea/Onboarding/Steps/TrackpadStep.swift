@@ -60,7 +60,8 @@ struct TrackpadStep: View {
                 .textRole(.callout)
         case .works:
             StatusLabel(
-                hasClosed ? "Perfect. You can open and close Sinea anytime." : "It works. Now swipe down with two fingers to close it.",
+                hasClosed
+                    ? "Perfect. You can open and close Sinea anytime." : "It works. Now swipe down with three fingers again to close it.",
                 status: .success
             )
             .textRole(.callout)

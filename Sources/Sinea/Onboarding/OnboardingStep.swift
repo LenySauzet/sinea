@@ -23,7 +23,7 @@ enum OnboardingStep: Int, CaseIterable, Identifiable, Comparable {
         switch self {
         case .welcome: "Trace words on your trackpad, one-handed, in any app.\nSinea cleans them up on this Mac and types them for you."
         case .permissions: "macOS asks once. Sinea types only the text you send,\nand nothing you write leaves this Mac."
-        case .trackpad: "Swipe down with three fingers to open Sinea,\nand with two fingers to close it."
+        case .trackpad: "Swipe down with three fingers to open Sinea,\nand again to close it."
         case .firstSentence: "Open Sinea and trace a word, or a whole sentence in one stroke.\nSwipe up with two fingers to send it."
         case .summon: "Use the shortcut or the gesture, in any app."
         case .done: Self.readyMessage(shortcut: .optionSpace, opensWithSwipe: true)

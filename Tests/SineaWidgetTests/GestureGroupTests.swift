@@ -19,6 +19,6 @@ struct GestureGroupTests {
         #expect(open[0].spokenDescription == "Open anywhere. Swipe down with three fingers, in any app. Turned off in Settings.")
         #expect(
             open[2].spokenDescription
-                == "Close. Swipe down with two fingers, or click outside. Swiping cancels a trace first. Keys: esc, or Command W.")
+                == "Close. Swipe down with three fingers again, or click outside. Keys: esc, or Command W.")
     }
 }
