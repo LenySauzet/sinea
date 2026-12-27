@@ -6,6 +6,7 @@ struct BannerBoard: View {
     static let size = CGSize(width: 1_180, height: 920)
 
     let photo: Bundle
+    let procedural: Bundle
 
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
@@ -42,8 +43,9 @@ struct BannerBoard: View {
                     }
                     labeled("Home · bundled photo") {
                         Banner(
-                            plate: .home, headline: "One word, *a whole address.*", message: "Loaded from Plates/home.jpg.",
-                            bundle: photo)
+                            plate: .home, headline: "One word, *a whole address.*", message: "Loaded from Plates/home.jpg."
+                        )
+                        .environment(\.plateBundle, photo)
                     }
                 }
             }
@@ -51,9 +53,10 @@ struct BannerBoard: View {
         .padding(28)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.Surface.panel)
+        .environment(\.plateBundle, procedural)
     }
 
-    private func labeled(_ title: String, @ViewBuilder banner: () -> Banner) -> some View {
+    private func labeled(_ title: String, @ViewBuilder banner: () -> some View) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title).textRole(.label).foregroundStyle(Palette.Ink.tertiary)
             banner()

@@ -5,8 +5,6 @@ import SwiftUI
 struct PhotoBannerBoard: View {
     static let size = CGSize(width: 1_660, height: 1_180)
 
-    let photos: Bundle
-
     var body: some View {
         VStack(alignment: .leading, spacing: 18) {
             Text("Page banners, photographed").textRole(.page)
@@ -30,27 +28,27 @@ struct PhotoBannerBoard: View {
         case .home:
             Banner(
                 plate: plate, headline: Discovery.dictionary.headline, message: Discovery.dictionary.message,
-                action: Banner.Action(title: Discovery.dictionary.actionTitle) {}, bundle: photos)
+                action: Banner.Action(title: Discovery.dictionary.actionTitle) {})
         case .insights:
             Banner(
                 plate: plate, headline: "Your progress *starts here.*",
                 message: "Write a few sentences. After about 50 traced words you’ll see how often Sinea gets them right on the first try.",
-                action: Banner.Action(title: "Open Keyboard") {}, bundle: photos)
+                action: Banner.Action(title: "Open Keyboard") {})
         case .practice:
             Banner(
                 plate: plate, headline: "One stroke, *one sentence.*",
                 message: "Trace each sentence without lifting your finger. Sinea shows the words it read, so you know what to work on.",
-                chips: ["Feedback after every sentence", "Pick up where you left off"], bundle: photos)
+                chips: ["Feedback after every sentence", "Pick up where you left off"])
         case .dictionary:
             Banner(
                 plate: plate, headline: "Teach Sinea *your words.*",
                 message: "Add a word once, then trace it like any other. Sinea also learns the words you write often.",
-                chips: ["Figma", "Kubernetes", "Montréal", "SwiftUI"], bundle: photos)
+                chips: ["Figma", "Kubernetes", "Montréal", "SwiftUI"])
         case .snippets:
             Banner(
                 plate: plate, headline: "Short words, *long texts.*",
                 message: "An address, a signature, a link you paste all day: give it a short word and trace that instead.",
-                chips: ["addr → 12 rue des Lilas", "sig → your signature"], bundle: photos)
+                chips: ["addr → 12 rue des Lilas", "sig → your signature"])
         }
     }
 }

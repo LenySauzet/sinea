@@ -6,6 +6,7 @@ import SwiftUI
 
 enum ShellStage {
     nonisolated static let output = WidgetStage.output
+    static let plates = (try? PlateBundle.local()) ?? .main
     static let fonts = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Resources/Fonts")
     private static let registersFonts: Void = {
         let files = (try? FileManager.default.contentsOfDirectory(at: fonts, includingPropertiesForKeys: nil)) ?? []
@@ -62,7 +63,7 @@ enum ShellStage {
     static func snapshot(_ content: some View, size: CGSize, _ name: String, dark: Bool, settle: Duration = .milliseconds(700)) async {
         _ = NSApplication.shared
         registerFonts()
-        let view = NSHostingView(rootView: content.frame(width: size.width, height: size.height))
+        let view = NSHostingView(rootView: content.frame(width: size.width, height: size.height).environment(\.plateBundle, plates))
         let window = NSWindow(contentRect: NSRect(origin: .zero, size: size), styleMask: [.borderless], backing: .buffered, defer: false)
         window.contentView = view
         window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
@@ -81,7 +82,7 @@ enum ShellStage {
     }
 
     static func window(_ content: some View, title: String) -> NSWindow {
-        let hosting = NSHostingController(rootView: content)
+        let hosting = NSHostingController(rootView: content.environment(\.plateBundle, plates))
         hosting.sceneBridgingOptions = [.toolbars, .title]
         let window = NSWindow(contentViewController: hosting)
         window.styleMask = [.titled, .closable, .miniaturizable]

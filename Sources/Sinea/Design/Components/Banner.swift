@@ -14,14 +14,13 @@ struct Banner: View {
     let message: String
     var chips: [String] = []
     var action: Action?
-    var bundle = Bundle.main
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
     @Environment(\.colorSchemeContrast) private var contrast
 
     var body: some View {
         let shape = RoundedRectangle(cornerRadius: Radius.card, style: .continuous)
-        PlateBackdrop(plate: plate, bundle: bundle) { isPhoto in
+        PlateBackdrop(plate: plate) { isPhoto in
             scrim(isPhoto: isPhoto)
             text(shadow: .black.opacity(isPhoto ? 0.4 : 0))
         }

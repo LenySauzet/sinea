@@ -5,11 +5,13 @@ final class HubWindow: NSObject, NSWindowDelegate {
     static let identifier = NSUserInterfaceItemIdentifier("hub")
 
     let model: HubModel
+    private let plates: Bundle
     private let makeView: () -> HubView
     private(set) var window: NSWindow?
 
-    init(model: HubModel, makeView: @escaping () -> HubView) {
+    init(model: HubModel, plates: Bundle = .main, makeView: @escaping () -> HubView) {
         self.model = model
+        self.plates = plates
         self.makeView = makeView
     }
 
@@ -33,7 +35,8 @@ final class HubWindow: NSObject, NSWindowDelegate {
 
     func makeWindow() -> NSWindow {
         let hands = PointingHands()
-        let hosting = NSHostingController(rootView: makeView().modifier(TooltipBounds()).environment(\.pointingHands, hands))
+        let hosting = NSHostingController(
+            rootView: makeView().modifier(TooltipBounds()).environment(\.pointingHands, hands).environment(\.plateBundle, plates))
         hosting.sceneBridgingOptions = [.title]
         hosting.view.setFrameSize(Metrics.Hub.idealSize)
         let window = PointerWindow(contentViewController: hosting)

@@ -2,7 +2,6 @@ import SwiftUI
 
 struct WhatsNewView: View {
     var load: () async -> WhatsNew? = { await WhatsNew.load() }
-    var bundle = Bundle.main
     let dismiss: () -> Void
     @State private var notes: WhatsNew?
     @State private var isLoaded = false
@@ -56,7 +55,7 @@ struct WhatsNewView: View {
     }
 
     private var header: some View {
-        PlateBackdrop(plate: .insights, ribbons: 28, bundle: bundle) { _ in
+        PlateBackdrop(plate: .insights, ribbons: 28) { _ in
             LinearGradient(stops: Self.blend, startPoint: .top, endPoint: .bottom)
             VStack(alignment: .leading, spacing: Space.s + 2) {
                 Text(notes.map { "Version \($0.version)" } ?? " ")

@@ -17,7 +17,7 @@ struct ShellRehearsal {
         for section in HubSection.allCases {
             for (state, fixture) in [("empty", fresh), ("populated", used)] where section != .gestures || state == "populated" {
                 fixture.hub.section = section
-                let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+                let window = HubWindow(model: fixture.hub, plates: ShellStage.plates) { fixture.hubView }.makeWindow()
                 window.setContentSize(Metrics.Hub.idealSize)
                 await ShellStage.film(window, "hub-\(section.rawValue)-\(state)", dark: dark)
             }
@@ -30,7 +30,7 @@ struct ShellRehearsal {
             if populated { fixture.populateHub() }
             fixture.settings.appearance = dark ? .dark : .light
             fixture.hub.section = section
-            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            let window = HubWindow(model: fixture.hub, plates: ShellStage.plates) { fixture.hubView }.makeWindow()
             window.setContentSize(Metrics.Hub.idealSize)
             Task {
                 try? await Task.sleep(for: .milliseconds(400))
@@ -47,7 +47,7 @@ struct ShellRehearsal {
         fixture.settings.appearance = dark ? .dark : .light
         for section in HubSection.allCases {
             fixture.hub.section = section
-            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            let window = HubWindow(model: fixture.hub, plates: ShellStage.plates) { fixture.hubView }.makeWindow()
             window.setFrameAutosaveName("")
             window.setContentSize(NSSize(width: 1_660, height: 1_000))
             await ShellStage.film(window, "hub-\(section.rawValue)-wide", dark: dark)
@@ -77,7 +77,7 @@ struct ShellRehearsal {
         ] {
             fixture.settings.appearance = dark ? .dark : .light
             fixture.hub.section = .home
-            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            let window = HubWindow(model: fixture.hub, plates: ShellStage.plates) { fixture.hubView }.makeWindow()
             window.setFrameAutosaveName("")
             window.setContentSize(size)
             await ShellStage.film(window, "home-\(state)", dark: dark)
@@ -90,7 +90,7 @@ struct ShellRehearsal {
         fixture.settings.appearance = dark ? .dark : .light
         fixture.hub.section = .home
         for (state, distance) in [("scrolled", 240.0), ("scrolled-end", 100_000.0)] {
-            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            let window = HubWindow(model: fixture.hub, plates: ShellStage.plates) { fixture.hubView }.makeWindow()
             window.setFrameAutosaveName("")
             window.setContentSize(NSSize(width: 1_280, height: 640))
             window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
@@ -133,7 +133,7 @@ struct ShellRehearsal {
         fixture.hub.showsSettings = false
         for (from, frame) in [(false, 90), (false, 180), (true, 90), (true, 180)] {
             fixture.hub.isSidebarCollapsed = from
-            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            let window = HubWindow(model: fixture.hub, plates: ShellStage.plates) { fixture.hubView }.makeWindow()
             window.setContentSize(Metrics.Hub.idealSize)
             window.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
             window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
@@ -257,8 +257,7 @@ struct ShellRehearsal {
     @Test(arguments: [false, true]) func whatsNew(dark: Bool) async throws {
         let resources = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../Resources/WhatsNew.md")
         let notes = WhatsNew.parse((try? String(contentsOf: resources, encoding: .utf8)) ?? "").first
-        let photos = try PlateBundle.local() ?? .main
-        let sheet = WhatsNewView(load: { notes }, bundle: photos) {}
+        let sheet = WhatsNewView(load: { notes }) {}
             .clipShape(RoundedRectangle(cornerRadius: Radius.stage, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: Radius.stage, style: .continuous).strokeBorder(Palette.Line.separator, lineWidth: 0.5))
             .elevation(.sheet)
@@ -445,7 +444,7 @@ struct ShellRehearsal {
         let narrow = ShellFixture()
         narrow.settings.appearance = dark ? .dark : .light
         narrow.gettingStarted.reach(some)
-        let window = HubWindow(model: narrow.hub) { narrow.hubView }.makeWindow()
+        let window = HubWindow(model: narrow.hub, plates: ShellStage.plates) { narrow.hubView }.makeWindow()
         window.setFrameAutosaveName("")
         window.setContentSize(Metrics.Hub.minimumSize)
         await ShellStage.film(window, "sidebar-getting-started-narrow", dark: dark)
@@ -469,21 +468,21 @@ struct ShellRehearsal {
         english.settings.appearance = .light
         english.settings.language = .english
         english.hub.section = .practice
-        let englishWindow = HubWindow(model: english.hub) { english.hubView }.makeWindow()
+        let englishWindow = HubWindow(model: english.hub, plates: ShellStage.plates) { english.hubView }.makeWindow()
         englishWindow.setContentSize(Metrics.Hub.idealSize)
         await ShellStage.film(englishWindow, "hub-practice-english", dark: false)
         let active = ShellFixture()
         active.populateHub()
         active.hubActions.isPracticing = { true }
         active.hub.section = .practice
-        let activeWindow = HubWindow(model: active.hub) { active.hubView }.makeWindow()
+        let activeWindow = HubWindow(model: active.hub, plates: ShellStage.plates) { active.hubView }.makeWindow()
         activeWindow.setContentSize(Metrics.Hub.idealSize)
         await ShellStage.film(activeWindow, "hub-practice-active", dark: true)
         let gestures = ShellFixture()
         gestures.settings.appearance = .light
         gestures.settings.opensWithSwipe = false
         gestures.hub.section = .gestures
-        let window = HubWindow(model: gestures.hub) { gestures.hubView }.makeWindow()
+        let window = HubWindow(model: gestures.hub, plates: ShellStage.plates) { gestures.hubView }.makeWindow()
         window.setFrameAutosaveName("")
         window.setContentSize(Metrics.Hub.minimumSize)
         await ShellStage.film(window, "hub-gestures-narrow", dark: false)
@@ -510,7 +509,7 @@ struct ShellRehearsal {
             if populated { fixture.populateHub() }
             fixture.settings.appearance = dark ? .dark : .light
             fixture.hub.section = .practice
-            let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+            let window = HubWindow(model: fixture.hub, plates: ShellStage.plates) { fixture.hubView }.makeWindow()
             window.setFrameAutosaveName("")
             window.setContentSize(NSSize(width: Metrics.Hub.idealSize.width, height: 1_400))
             await ShellStage.film(window, "practice-\(populated ? "history" : "empty")", dark: dark)
@@ -602,7 +601,7 @@ struct ShellRehearsal {
             await filmHub(fixture, "settings-\(tab.rawValue)-problems", dark: false)
         }
         fixture.hub.showSettings(.general)
-        let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+        let window = HubWindow(model: fixture.hub, plates: ShellStage.plates) { fixture.hubView }.makeWindow()
         window.setFrameAutosaveName("")
         window.setContentSize(Metrics.Hub.minimumSize)
         await ShellStage.film(window, "settings-general-narrow", dark: true)
@@ -660,7 +659,7 @@ struct ShellRehearsal {
     }
 
     private func filmHub(_ fixture: ShellFixture, _ name: String, dark: Bool) async {
-        let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+        let window = HubWindow(model: fixture.hub, plates: ShellStage.plates) { fixture.hubView }.makeWindow()
         window.setContentSize(Metrics.Hub.idealSize)
         await ShellStage.film(window, name, dark: dark)
     }
@@ -770,7 +769,7 @@ struct ShellRehearsal {
         let fixture = ShellFixture()
         fixture.populateHub()
         fixture.hub.section = .snippets
-        let window = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+        let window = HubWindow(model: fixture.hub, plates: ShellStage.plates) { fixture.hubView }.makeWindow()
         window.setContentSize(Metrics.Hub.idealSize)
         window.setFrameOrigin(NSPoint(x: -9000, y: -9000))
         window.orderFrontRegardless()
@@ -853,22 +852,23 @@ struct ShellRehearsal {
             await filmHub(fixture, "hub-gestures-\(demo.rawValue)", dark: dark)
         }
         fixture.hub.gestureDemo = .trace
-        let wide = HubWindow(model: fixture.hub) { fixture.hubView }.makeWindow()
+        let wide = HubWindow(model: fixture.hub, plates: ShellStage.plates) { fixture.hubView }.makeWindow()
         wide.setFrameAutosaveName("")
         wide.setContentSize(NSSize(width: 1_900, height: Metrics.Hub.idealSize.height))
         await ShellStage.film(wide, "hub-gestures-wide", dark: dark)
     }
 
     @Test(arguments: [false, true]) func banners(dark: Bool) async throws {
-        let photo = try PlateBundle.make(.home)
-        let board = BannerBoard(photo: photo ?? .main)
+        let photo = try #require(try PlateBundle.make(.home))
+        let procedural = try #require(try PlateBundle.empty())
+        let board = BannerBoard(photo: photo, procedural: procedural)
         await ShellStage.snapshot(board, size: BannerBoard.size, "kit-banners", dark: dark, settle: .milliseconds(2_500))
     }
 
     @Test(arguments: [false, true]) func photoBanners(dark: Bool) async throws {
-        guard let photos = try PlateBundle.local() else { return }
+        guard Plate.home.photoURL(in: ShellStage.plates) != nil else { return }
         await ShellStage.snapshot(
-            PhotoBannerBoard(photos: photos), size: PhotoBannerBoard.size, "kit-banners-photo", dark: dark, settle: .milliseconds(2_500))
+            PhotoBannerBoard(), size: PhotoBannerBoard.size, "kit-banners-photo", dark: dark, settle: .milliseconds(2_500))
     }
 
     @Test func plates() async {

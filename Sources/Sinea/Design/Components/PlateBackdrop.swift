@@ -3,10 +3,10 @@ import SwiftUI
 struct PlateBackdrop<Overlay: View>: View {
     let plate: Plate
     var ribbons = 46
-    var bundle = Bundle.main
     @ViewBuilder let overlay: (_ isPhoto: Bool) -> Overlay
     @State private var photo: CGImage?
     @State private var isPhotoUnreadable = false
+    @Environment(\.plateBundle) private var bundle
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
