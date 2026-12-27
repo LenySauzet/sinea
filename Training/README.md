@@ -1,22 +1,22 @@
-# Flow : décodeur de phrases tracées d'un seul trait
+# Flow: reading a sentence traced in one stroke
 
-Pipeline d'entraînement du mode Flow : un trait continu sur le clavier devient une phrase, sans lever le doigt entre les mots.
+The training pipeline of whole-sentence tracing: one continuous stroke over the keyboard becomes a sentence, without lifting the finger between words.
 
-## Principe
+## How it works
 
-1. **Réseau** (`flow/model.py`) : un encodeur convolutif avec deux couches d'attention lit le trait rééchantillonné tous les 0,1 touche et donne, toutes les 4 positions, la probabilité de chaque touche (sortie CTC, 26 touches + blanc). Les lettres doublées et la lettre partagée entre deux mots ne sont émises qu'une fois.
-2. **Décodeur** (`flow/decode.py`, porté en Swift dans `Sources/SineaFlow`) : recherche en faisceau dans l'arbre des mots du lexique, qui décide lui-même où finit chaque mot, avec un modèle de langue n-grammes.
-3. **Modèle de langue** (`flow/lmbuild.py`, format dans `flow/language.py`) : comptes sur Tatoeba et OpenSubtitles, format binaire `GLM1` projeté en mémoire par l'app ; `flow/prune.py` retire les n-grammes que le repli prédit déjà.
-4. **Données** (`flow/synth.py`, `flow/data.py`) : phrases synthétiques calibrées sur tes tracés réels (`flow/calibrate.py`, `flow/compare.py`), dont une partie des mots remplacés par tes vrais tracés de mots.
+1. **Network** (`flow/model.py`): a convolutional encoder with two attention layers reads the stroke, resampled every 0.1 key, and gives every 4 steps the probability of each key (CTC output, 26 keys and a blank). Doubled letters and a letter shared by two words are emitted once.
+2. **Decoder** (`flow/decode.py`, ported to Swift in `Sources/SineaFlow`): a beam search over the trie of the lexicon's words, which decides where each word ends, with an n-gram language model.
+3. **Language model** (`flow/lmbuild.py`, format in `flow/language.py`): counts over Tatoeba and OpenSubtitles, in the binary `GLM1` format the app maps into memory; `flow/prune.py` drops the n-grams the back-off already predicts.
+4. **Data** (`flow/synth.py`, `flow/data.py`): synthetic sentences calibrated on real traces (`flow/calibrate.py`, `flow/compare.py`), some of their words replaced by real traced words.
 
-## Tes tracés réels
+## Real traces
 
-- `flow/repair.py` repère les phrases dont le tracé ne correspond pas au texte (fin oubliée, mot sauté) en comparant, pour chaque variante raccourcie, la probabilité d'alignement du réseau ; les réparations sûres vont dans `repairs.json`.
-- Les phrases sont réparties d'après leur rang dans `Resources/Phrases/fr.txt` : rang mod 5 = 0 pour le test, 1 pour la validation, le reste pour l'entraînement (`--recorded`).
-- `flow/evaluate.py` mesure un point de contrôle sur la validation avec le décodeur Python.
-- Le banc Swift règle les poids du décodeur sur la validation et les mesure sur le test : `SineaBench --flow-tune FlowDecoder.mlpackage` écrit `FlowDecoder.json`, à copier dans `Resources/Flow/weights.json`.
+- `flow/repair.py` finds the sentences whose stroke does not match the text (a forgotten ending, a skipped word) by comparing the network's alignment probability for each shortened variant; safe repairs go to `repairs.json`.
+- Sentences are split by their rank in `Resources/Phrases/fr.txt`: rank mod 5 = 0 for test, 1 for validation, the rest for training (`--recorded`).
+- `flow/evaluate.py` measures a checkpoint on validation with the Python decoder.
+- The Swift bench tunes the decoder's weights on validation and measures them on test: `SineaBench --flow-tune FlowDecoder.mlpackage` writes `FlowDecoder.json`, to copy to `Resources/Flow/weights.json`.
 
-## Commandes
+## Commands
 
 ```sh
 swift run -c release SineaBench --export-lexicon ~/Library/Caches/Sinea/flow/lexicon-fr.txt
@@ -27,6 +27,6 @@ uv run python -m flow.lmbuild
 cd .. && swift run -c release SineaBench --flow FlowDecoder.mlpackage --failures
 ```
 
-`--flow`, `--flow-tune` et `--flow-revise` prennent le nom d'un modèle de `~/Library/Caches/Sinea/flow`, pas un chemin.
+`--flow`, `--flow-tune` and `--flow-revise` take the name of a model in `~/Library/Caches/Sinea/flow`, not a path.
 
-Les fichiers de travail vont dans `~/Library/Caches/Sinea/flow` ; le modèle retenu (`FlowDecoder.mlpackage`, `keyboard.json`, `language-fr.glm`) se copie ensuite dans `Resources/Flow`. Les phrases de `Resources/Phrases/fr.txt` sont exclues de l'entraînement et du modèle de langue : elles servent de test.
+Working files go to `~/Library/Caches/Sinea/flow`; the chosen model (`FlowDecoder.mlpackage`, `keyboard.json`, `language-fr.glm`) is then copied to `Resources/Flow`. The sentences of `Resources/Phrases/fr.txt` are kept out of the training data and the language model: they are the test set.

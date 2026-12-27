@@ -14,7 +14,7 @@
 
 ## Flow network
 
-`Resources/Flow/FlowDecoder.mlpackage` is distributed. It was trained by `Training/flow/train.py` on synthetic traces of French sentences from [Tatoeba](https://tatoeba.org), licensed under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/). Tatoeba sentences are the work of the Tatoeba contributors.
+`Resources/Flow/FlowDecoder.mlpackage` is distributed. It was trained by `Training/flow/train.py` on synthetic traces of French sentences from [Tatoeba](https://tatoeba.org), licensed under [CC BY 2.0 FR](https://creativecommons.org/licenses/by/2.0/fr/), calibrated on and mixed with traces recorded by the author. Tatoeba sentences are the work of the Tatoeba contributors.
 
 ## Language model (not distributed)
 

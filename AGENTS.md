@@ -1,6 +1,6 @@
 # Sinea
 
-macOS 26+ menu-bar app: a floating keyboard you write on by swiping on the trackpad, then the text is inserted into the frontmost app. SwiftPM only (no Xcode project), Swift 6.4 toolchain (Xcode 27.3), Swift 6 language mode. The README is the French, user-facing document; this file is for contributors and coding agents.
+macOS 26+ menu-bar app: a floating keyboard you write on by swiping on the trackpad, then the text is inserted into the frontmost app. SwiftPM only (no Xcode project), Swift 6.4 toolchain (Xcode 27.3), Swift 6 language mode. The README is the user-facing document; this file is for contributors and coding agents.
 
 ## Commands
 
@@ -31,7 +31,7 @@ macOS 26+ menu-bar app: a floating keyboard you write on by swiping on the track
 
 ## Language model
 
-`Resources/Flow/language-fr.glm` (about 250 MB) is built from Tatoeba and OpenSubtitles and is not distributed: it is git-ignored and rebuilt with `flow.lmbuild` then `flow.prune` (exact commands and corpus locations in the README, "Modèle de langue"). `Resources/Flow/language-fr.glm.sha256` is committed and checked by `bundle.sh`; update it when you retrain. Without the file, the app still runs with whole-sentence tracing disabled (`DecoderStore.loadFlowParts` returns nil), and no test needs it.
+`Resources/Flow/language-fr.glm` (about 250 MB) is built from Tatoeba and OpenSubtitles and is not distributed: it is git-ignored and rebuilt with `flow.lmbuild` then `flow.prune` (exact commands and corpus locations in the README, "Language model"). `Resources/Flow/language-fr.glm.sha256` is committed and checked by `bundle.sh`; update it when you retrain. Without the file, the app still runs with whole-sentence tracing disabled (`DecoderStore.loadFlowParts` returns nil), and no test needs it.
 
 ## Conventions (hard rules)
 
