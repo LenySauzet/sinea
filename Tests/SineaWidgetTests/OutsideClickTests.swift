@@ -21,10 +21,15 @@ struct OutsideClickTests {
             contentRect: NSRect(x: -9000, y: -9000, width: 200, height: 200), styleMask: .borderless, backing: .buffered, defer: false)
         window.contentView = NSHostingView(rootView: content)
         window.orderFrontRegardless()
-        try? await Task.sleep(for: .milliseconds(300))
+        let outside = NSPoint(x: 100, y: 50)
+        for _ in 0..<40 where counter.clicks == 0 {
+            try? await Task.sleep(for: .milliseconds(50))
+            click(at: outside, in: window)
+        }
+        counter.clicks = 0
         click(at: NSPoint(x: 100, y: 150), in: window)
         #expect(counter.clicks == 0)
-        click(at: NSPoint(x: 100, y: 50), in: window)
+        click(at: outside, in: window)
         #expect(counter.clicks == 1)
         window.orderOut(nil)
     }
